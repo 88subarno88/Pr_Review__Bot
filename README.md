@@ -279,6 +279,9 @@ examples/badcode.py         # deliberately bad code for trying the bot
 ## Reproduce
 
 ```bash
+# 0. environment (https://docs.astral.sh/uv)
+uv sync --group eval && source .venv/bin/activate
+
 # 1. build dataset
 cd finetune && python data/build_dataset.py        # needs GITHUB_TOKEN
 
@@ -289,14 +292,25 @@ cd finetune && python data/build_dataset.py        # needs GITHUB_TOKEN
 ollama create pr-reviewer -f Modelfile
 
 # 4. evaluate
-set -a; source .env; set +a
+set -a; source ../.env; set +a                     # copy .env.example first
 python src/evaluate.py        # writes results/comparison.md
 
 # 5. run the bot
 BACKEND=local REPO_NAME=owner/repo PR_NUMBER=N python ../scripts/review_pr.py
 ```
 
+After changing dependencies in `pyproject.toml`, re-export the Action's
+`requirements.txt`:
+
+```bash
+uv export -q --no-dev --no-hashes --no-annotate -o requirements.txt
+```
+
 ## Stack
 
 Qwen2.5-Coder-3B · QLoRA / Unsloth · PyTorch · GGUF / llama.cpp · Ollama ·
 PyGithub · rouge-score · sacrebleu · Gemini API
+
+## License
+
+[MIT](LICENSE)

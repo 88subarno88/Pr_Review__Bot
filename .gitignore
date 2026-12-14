@@ -1,9 +1,19 @@
+# Virtual environments
+.venv/
+
+# Secrets
 .env
-finetune/.env
-finetune/gguf/
-finetune/adapters/
-finetune/results/preds_cache.json
+.env.*
+!.env.example
+
+# Python caches
 __pycache__/
 *.pyc
-.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Model files and regenerated data
+finetune/gguf/
+finetune/adapters/
 finetune/data/raw/
+finetune/results/preds_cache.json

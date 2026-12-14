@@ -5,6 +5,9 @@ from google import genai
 from google.genai import types
 from github import Github
 
+# Keep in sync with finetune/src/config.py.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
 
 def get_file_context(repo, filename: str, ref: str) -> str:
     try:
@@ -58,12 +61,12 @@ def review_with_gemini(system_prompt: str, prompt: str) -> str:
         http_options=types.HttpOptions(api_version="v1"),
     )
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model=GEMINI_MODEL,
         contents=[types.Content(
             role="user",
             parts=[types.Part(text=f"SYSTEM INSTRUCTIONS:\n{system_prompt}\n\n---\n\n{prompt}")],
         )],
-        config=types.GenerateContentConfig(temperature=0.2, max_output_tokens=8200),
+        config=types.GenerateContentConfig(max_output_tokens=8200),
     )
     return response.text
 
