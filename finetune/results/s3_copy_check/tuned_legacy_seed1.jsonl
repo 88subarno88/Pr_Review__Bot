@@ -1,0 +1,142 @@
+{"review": "Can we add a test for the same thing but with `useSearchParams()`? It's similar to this error."}
+{"review": "Should this be moved to the test? I don't think we should have precision overrides in tests."}
+{"review": "Why is this different from `r`? It seems like it should be identical to `h`."}
+{"review": "Why did we decide to change this? I don't think it's a good idea."}
+{"review": "We could also do this with a `Promise.all` on each pending file's promise, but that would be more complex to reason about in terms of cancellation (see below)."}
+{"review": "The `destroy()` call is unnecessary. The stream will be destroyed when it finishes anyway (by Node.js)."}
+{"review": "The `position` state in the Timeline component was updated to be based on the new list of unique suspenders. This should fix this issue, but I'm still a bit concerned that it might cause other issues if we're relying too heavily on position for navigation between nodes."}
+{"review": "The test is missing a `key` on the element. This causes hydration to fail because it cannot find an existing node in the DOM that matches this key. The fix would be to add a unique `id` prop and then use `document.getElementById()` instead of `querySelector()`."}
+{"review": "Should we add more test cases?"}
+{"review": "Why do we have this check? It seems to be a bug in `register!` and should not exist."}
+{"review": "Why do we need to change this? I don't think it's a good idea. We should keep the original value as much as possible."}
+{"review": "Why is it here?"}
+{"review": "We should probably be using an enum instead of u8 for this. It's more idiomatic and we don't have to worry about overflow."}
+{"review": "Should be `element.id`?"}
+{"review": "Why not use a bitfield instead? That would be more efficient."}
+{"review": "Can we just make this a flat config? It's not worth the extra complexity."}
+{"review": "nit: this should be a test case in `test_hessian.py` and not here."}
+{"review": "Should we just move this check into `maybe_fake_layout_constraints`? It's a bit confusing to have it here."}
+{"review": "The `expr` is not used anywhere in this function. It should be removed?"}
+{"review": "Can you add more context about why this is an error? I'm not sure what the right thing to do here is."}
+{"review": "`gitSha` is not used anywhere, right? It's just a field that we write to the snapshot. We could remove it from `SnapshotMetadata`."}
+{"review": "Why not just call `n` directly?"}
+{"review": "Should this be a `Vc<Box<dyn Any>>`? It's not clear to me that we need the full trait object."}
+{"review": "Should be removed since it's in the same file as `TensorImpl`?"}
+{"review": "Why do we call this function here? It seems like it should be called in `startGestureTransition` instead."}
+{"review": "We should probably just link this directly to [Instant Navigation](/docs/app/guides/instant-navigation) instead? It has more context about what runtime prefetching is and how you use it."}
+{"review": "Should this be in the `tol` dict?"}
+{"review": "Should this say something about `next.config.js`?"}
+{"review": "The description is not very helpful. It should be something like: This API cannot be safely memoized because it returns functions which are incompatible with React's memoization strategy. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized. **Recommendation:** Add \"use no memo\" directive to opt-out of memoization:"}
+{"review": "score_mod_graph_module should be checked here as well. If it's not there, then we can't do the vectorization for sure."}
+{"review": "We should probably move this to the `common-build` script. It's a bit of an odd place for it, but I don't want to break existing builds by moving it."}
+{"review": "The `RawValue` is a bit of an anti-pattern. It's not clear to me why we need it, but I'm guessing that the deserialization path for this type was too complex or error-prone without using RawValue? If so then maybe there should be another way to do this instead of relying on serde_json::value::RawValue"}
+{"review": "Can we add some more context about why this check is needed? I'm guessing it's because the flex attention kernel doesn't do partial mesh placement, so if you pass in a partially sharded Q/K/V then that would be an invalid input."}
+{"review": "We should probably not be using `React.act` here. It's a bit of an anti-pattern in this test because it doesn't actually do anything useful (it just waits for all timers). We can remove the call and then we don't have to worry about timing issues when running these tests."}
+{"review": "Why not just pass the arena to `eval`?"}
+{"review": "The canaries are not needed, they should be removed before the release of 4.0.0"}
+{"review": "Why do you need to make this change? It seems like it should be fine."}
+{"review": "We should probably make this a separate PR. It's not clear to me why we want the behavior here and what it does in general."}
+{"review": "We should be able to use `input_orig.contiguous()` here. It's a bit more efficient and we don't have any reason for it not being contiguous in the first place."}
+{"review": "We should probably pass the root object as well. It's not a huge deal but it would be more consistent with how we handle other cases where `rootObject` is passed in (e.g., for arrays)."}
+{"review": "Should this be in a separate file?"}
+{"review": "The `max` is a bit arbitrary. I think we should use the same cache size as in `useTabifiedOutput`. If you have any ideas on how to determine an appropriate value for this let me know!"}
+{"review": "Why do we need this function? Why can't you just call `chunk.debugInfo.push({ awaited: ... })` directly here instead of creating a new function to wrap it in?"}
+{"review": "nit: this is a bit of an anti-pattern to use `kind` as the key. it's better to have one object and pass that around instead"}
+{"review": "Should we just drop this error? It's not a real error, it was an experimental feature that never made it into production and has been removed from `experimental.ts`."}
+{"review": "Can you add some docs for these functions? It's not obvious what they do."}
+{"review": "Should this be exported as a named export?"}
+{"review": "Why not just put this in the same file? It's a bit of an oddity that we have two files with similar names but different implementations."}
+{"review": "We should probably make sure that the `parent` is a DOM node. Otherwise we could get weird behavior when trying to measure non-DOM nodes (e.g., portals)."}
+{"review": "We should also add a test for the `crossOrigin` attribute."}
+{"review": "Should this be py if node.type == CUGRAPH_NODE_KIND_BATCH_MEM_OP: ... else: return cuda.driver.cuGraphNodeGetType(node) ?"}
+{"review": "We should probably keep a separate dict of nodes that we can update instead. The current approach would be O(n^2)."}
+{"review": "I think this can be removed. The `noop` trait is only used by the derive macro now, and we don't use it anymore."}
+{"review": "Why not just do this? if (isPageReady) { } else { // render nothing or a loading indicator instead of the actual content. } This way we don't have to worry about rendering stale data when it's ready and then again once it becomes available, which is what you're doing now with `children` being conditionally rendered based on state changes."}
+{"review": "We should probably do this for all the other render functions too."}
+{"review": "We should probably make a separate function for marking the end time of an operation. It's used twice now and it would be good to have one place where we can update this if needed in future."}
+{"review": "The `max` is not the same as what we use in PyTorch. The PyTorch version uses a different scale and offset to compute this value, so it's slightly larger than yours (2^53 + 1). This should be fine for now but I'll double check if there are any other issues with using `max` instead of the original formula"}
+{"review": "Can you add some more context about the version of C++? I think it's a good idea to be explicit here, but we should also make sure that this is consistent with what other docs say (e.g., https://pytorch.org/get-started/locally/)"}
+{"review": "nit: this should be `val = next(it)`"}
+{"review": "Can you add more test cases? For example when `c` is falsy."}
+{"review": "Why do we need this check? If `items` was empty then it shouldn't have created a menu."}
+{"review": "The check is probably not needed. The CUDA/XPU kernels are already guarded by `if (outDtype != at::kFloat && outDtype != at::kHalf)` and `if (!isBf16(outDtype))` in the source code, so we don't need to add an extra guard here."}
+{"review": "The `id` is not needed here. Just use the default value directly"}
+{"review": "Why do you need to check `offscreenSubtreeWasHidden` here? It seems like it should be checked before calling this function, right?"}
+{"review": "Can you add the same comment to `std::sort` in `reduction_dispatch_cpu.cpp`, so that we don't forget?"}
+{"review": "Should we add this to `lower_pointwise_subgraph`? It's not a good idea for the HOP wrapper to have device-specific logic in it, right?"}
+{"review": "We should also add a test for this in `validateNoDerivedComputationsInEffects.ts` (the same way we have tests for the other cases)."}
+{"review": "We should probably set this to `undefined` instead of `-1.1`. It's not a valid time, so it will be ignored by the rest of the code."}
+{"review": "Why is `shallow-mutable` a different kind? It seems like the same thing."}
+{"review": "The same issue applies here. We should add a test for these types as well."}
+{"review": "Why not just `Duplicate`? It's a bit confusing to have two variants with similar names, but different semantics."}
+{"review": "Why do we not count these?"}
+{"review": "Can you move these imports into their respective files? It's a bit annoying to have them in every file."}
+{"review": "We should probably do this in a separate PR, but I think we can just use `torch._functorch.meta.get_output_meta` instead of `_create_grouped_mm_output_tensor`. It's already sym-safe and produces the same layout."}
+{"review": "Shouldn't you also do something similar for arrays?"}
+{"review": "I'm not sure why this was removed. It's used in the `release` script and is needed for publishing to NPM."}
+{"review": "The `ast` module is already imported in the top of this file. So we can remove it here."}
+{"review": "Should be `device=torch.cuda.current_device()`"}
+{"review": "The `register*` functions are not part of the public API. They should be removed from this file and moved to a different location (e.g., in another module). This will make it easier for us to remove them later when we deprecate these APIs."}
+{"review": "Can we use the `expanded` state to decide whether or not to show the editor? If so then this can be removed. export default function ConfigEditor({ expanded }: { expanded: boolean }) { const dispatch = useStoreDispatch(); const configString = useStore((store) => store.config); const [monaco, setMonaco] = useState<Monaco | null>(null);"}
+{"review": "We should probably be using `config.addoption` to add the hardware requirement option. This would allow us to use it across all test runners (e.g., pytest, tox)."}
+{"review": "Why do we gate this test? It's not a regression."}
+{"review": "The comment about these being \"reclassified\" seems wrong to me? They are not really classified as anything - they just get a new name."}
+{"review": "Should this be `donate_fake_nodes`?"}
+{"review": "We should probably not be calling this here. It's a bit of an anti-pattern to call it in the middle of rendering since we don't know if there are more events that need flushing or not. Instead, let's just move all event handling into `renderRootSync` and then when you're done with your render loop (e.g., after calling `commitRoot`) you can call this function."}
+{"review": "Can you add a comment about why we need `std::views`? It's not clear to me from the code."}
+{"review": "Why do we need to change this? The only reason I can think of is that the `false` value was previously unused."}
+{"review": "this should be uint8_t * to avoid a warning."}
+{"review": "We should probably make this a separate test function. It's not really testing the same thing as `test_invalid_function_name` and it would be nice to have more tests for corrupt cache files in general."}
+{"review": "Why are we running this test in the main suite? It's only relevant for turbopack, right?"}
+{"review": "should we make this a boolean? it's either on or off."}
+{"review": "I'm not sure why we need to do a self-invoking arrow function here. It's just adding an extra layer of indirection that is unnecessary?"}
+{"review": "The actual durations of the legacy suspense nodes are different. The new ones have a longer duration because they include the time spent in `useMemo` and `useState`."}
+{"review": "Why do we skip this in lint mode? It seems like it should be a bug that the linter doesn't catch these."}
+{"review": "Why did you comment this out? It's not a valid reason to disable the test."}
+{"review": "Should this be xreplacing with the `unbacked` version of each variable? If not, then we should probably have a test that checks for unbacking."}
+{"review": "We should probably move this check to the `throwIfInfiniteUpdateLoopDetected` function. That way we can call it from both places and avoid duplicating code."}
+{"review": "Why do we need this function? It seems like it could be inlined into `findOptionalPlaces` or something similar"}
+{"review": "this should be `isinstance(synthetic_base_info_for_output, tuple)` right? because if it's just one value then we don't have any metadata to compare."}
+{"review": "nit - this was already done in the original PR."}
+{"review": "We should probably use `isPending` instead of checking that there are no pending transitions? That way we don't have to update this logic every time a new one is added."}
+{"review": "Why do we need to call this function with `seed=True`? It seems like it should be fine without that."}
+{"review": "this is a weird one. it's not actually testing the accelerator dist backend but rather that `torch.distributed` has been initialized which we don't want to do in this test because then it would be using real communication and not fake comm. so i'm removing this decorator for now since there are other tests already doing similar things"}
+{"review": "Should we add a test for this? I'm not sure if the behavior of `err` changing from an exception to None is intentional or just a bug in CPython that should be fixed first before porting."}
+{"review": "nit: this comment is a bit confusing. `write` returns `(file, size)` and not just `size`. So maybe we should rename it?"}
+{"review": "Can we add some context to this? I think it's a good thing that the user is aware of what they missed."}
+{"review": "Why did we add this? It's not in the PR description."}
+{"review": "Can we add some more context here? What is the purpose of this file and what does it contain?"}
+{"review": "Can we just have a `makeParamClientHookHangingPromise` function? It's not really client hook related."}
+{"review": "The original code has a bug. It should be `for name, hook in list(self._post_instantiate_hooks.items()):` to avoid deleting the hooks while iterating over them."}
+{"review": "The `useMemo` is unnecessary here. The value of the dependency array doesn't change so it's always recalculated with the same arguments every time."}
+{"review": "Should be `const`?"}
+{"review": "The `quack` cache dir is used for the quack compiler. This should be moved to a new env var since it's not related to cutedsl."}
+{"review": "We should probably do this in a separate pass, so that we don't have to re-visit all nodes."}
+{"review": "The perf counter is a bit of an anti-pattern. It's better to use `torch.cuda.current_stream().elapsed_time(0)` which gives the elapsed time in milliseconds since CUDA was initialized, and it also works on CPU streams (which are not supported by torch-perf)."}
+{"review": "Can we remove `enable` prefix? It's not needed."}
+{"review": "`std::has_single_bit()` is not available in CUDA 10.3 which this codebase still supports."}
+{"review": "We should probably add a comment here to explain why we're checking `isFiberHydrated` instead of just using the memoized state. It's not clear from reading this code that it was intentional to check both at once, and I think there is some confusion about what these flags mean in relation to each other."}
+{"review": "Can you add comments to the heuristics? It's hard for me to understand what they are doing without looking at the original code."}
+{"review": "The comment is no longer relevant. The issue was fixed in a later PR (see the diff hunk)."}
+{"review": "Should this be imported via `torch`? I think it's a good idea to avoid importing anything directly from the std lib."}
+{"review": "The new format is more precise and avoids the problem of `sourceURL` being a file path. The old one was problematic because it could be an eval'd function, which would have no filename in Node.js (e.g., when using `--eval`). In that case we fall back to `null`, but if you're trying to debug something like this: javascript > console.log(require('fs').readFileSync('/etc/passwd')) RangeError: Maximum call stack size exceeded at <anonymous"}
+{"review": "The `from_*` methods are a bit confusing. Why not just use the constructor? It's also nice to have an explicit docstring for what each argument is supposed to be and how it should behave."}
+{"review": "We should probably move this check into `validateMutableAccess` instead of duplicating it here. It's already there in the original version but we removed that function and then added a new one with an identical implementation."}
+{"review": "Why do we need to flatten here? The `eval` function already returns a result."}
+{"review": "Why do we only check for `useEffect` events? Shouldn't this be a generic function that checks the event type and then calls it on each of its arguments?"}
+{"review": "Why do we not use a single function for this? It seems like it should be able to accept an iterable of buffers and return the correct dtype."}
+{"review": "Why is the `__NEXT_PRIVATE_RENDER_WORKER` check here? It seems like it should be in the worker instead."}
+{"review": "s/seq/slot?"}
+{"review": "Shouldn't these be `_ShardingPlaceholder(i)` for `i = 2,3`?"}
+{"review": "Should we add `animation` to the list of animations that are not part of a transition? It seems like it should be included in this case."}
+{"review": "Shouldn't we be passing `null` for the root object? It seems like this function is only called on non-root objects."}
+{"review": "Can we use a `SmallVec` here? It's not clear to me if this is the right size for it."}
+{"review": "Should this be a `bool` instead of an enum? It's only used as a boolean."}
+{"review": "The `Tensor` overload is not supported by the new batching rules. It should be removed before merging this PR."}
+{"review": "Can you add a test where the `use()` is called twice? It should only warn once."}
+{"review": "Can you add a comment here? It's not obvious that this is the right thing to do."}
+{"review": "Can we just change this to `ValueKind.Mutated`? It seems like a good fit."}
+{"review": "We should probably make this a macro instead of hardcoding the min normal value."}
+{"review": "I think we can just remove this comment, since it's already covered by the test case in `mutateTransitiveConditionally`?"}
+{"review": "Should we add a description here? It's not obvious what these rules are for without it."}
+{"review": "We should probably move the label check into `logSuspenseNode` instead. It's not a good idea to have different behavior depending on what we're logging, because it makes debugging harder."}

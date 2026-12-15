@@ -1,0 +1,142 @@
+{"review": "This is a bit confusing. The error message should say something like `usePathname() requires all route params to be provided, but the following param(s) are missing from the current request path: \"two\"`"}
+{"review": "This is a bit of an odd one. The precision override for `torch.half` was added in #97364 but the test didn't get updated until now. It's probably better to add this as a new parametrization instead, so that we don't have to update it every time someone adds another dtype?"}
+{"review": "This comment is a bit confusing to me - why would we emit rootVaryParams once? If it's because they're only emitted on render, then that seems like the wrong reason to do this. It should be done when you know all of them are available (e.g., during prerender)."}
+{"review": "This is a bit of an edge case, but we should probably just add `rsc` to the list. It's not worth adding another special-case check for this."}
+{"review": "This comment should be updated to reflect that we now queue queuedFields on pendingFiles instead of a separate array."}
+{"review": "This is a bit of an odd fix. The `busboy` docs say that if you call `.destroy()` on it before all parts have been parsed, then any remaining files are deleted from the filesystem (or whatever storage they're using). I'm not sure why this would be useful for us though?"}
+{"review": "This comment should be updated to reflect the new behavior."}
+{"review": "This is a bit of an anti-pattern. We should be using the actual element here, not trying to recreate it with `React.createElement`."}
+{"review": "This test case is a bit weird. Why not just use `null` for all of them? It's already tested in the other tests, so this one seems redundant."}
+{"review": "This is a good idea, but I think we should use `u32` instead. It's not clear to me if there are any cases where you'd have more than 65k items registered (I don't know what the max number of shaders in a shader module would be)."}
+{"review": "This is a bug in the test. The `scalar_workaround` should be removed since it's not needed anymore."}
+{"review": "This is a temporary fix for https://github.com/facebook/react/issues/29685 (we should be able to remove it when the issue gets fixed)."}
+{"review": "This comment could be clearer. It's hard to understand what this code does without reading it, but I think we should add some more context here about why `MAX` has a u8 bound and how that works with the macro."}
+{"review": "This is a bit confusing. The name `getIndexOfLowestDescendant` suggests that it returns the index of the lowest element in an array (which would be zero). But then we return `null`. Also, this function should probably take an ID instead of an Element object as argument."}
+{"review": "This is a bit confusing. The mask should be 2^31 - 1, right?"}
+{"review": "This is a bit of an anti-pattern. We should be using the same config for both versions and then just use `--fix-legacy` to fix all errors that are only present in legacy mode (which I think there aren't any). This way we don't have two configs with different rules, which makes it harder to reason about what each one does"}
+{"review": "This is a good test but it would be better if we could use the `torch._check_fn` helper to check that this function actually compiles. This will also help us verify that nested functions are being lowered correctly and not just passing through as regular torch functions."}
+{"review": "This is a bit of an anti-pattern. We should probably just move this to the lowering module instead?"}
+{"review": "This is a bit of an odd place to check for `SymInt` nodes. It would be better to move this into the caller so that we can avoid creating unnecessary SymExprs in cases where they are not needed (e.g., when calling `_local_scalar_dense`)."}
+{"review": "This should be `Ok(self.origin.clone().await?)`"}
+{"review": "This should be `gitCommit`?"}
+{"review": "This is a bit of an anti-pattern. We should just use `registerServerReference` instead?"}
+{"review": "This should be `Vc<Box<dyn Emitter>>`?"}
+{"review": "This is a good candidate for the same fix as in #94536. We should be able to remove this file from `exclude_patterns` and then add it back if we detect that there are no tests using it (e.g., via git diff)."}
+{"review": "This looks like a bug. The `viewTransition` function is called with the wrong arguments, it should be passed an array of events and not just one event."}
+{"review": "This is not entirely accurate - we don't actually pre-render these pages but rather render them at request time and cache their response for later use (similar to instant). The static shell doesn't include any runtime data, so it remains a fallback."}
+{"review": "This is a bit of an odd one. The `tol` decorator doesn't take keyword arguments so this should be removed?"}
+{"review": "I think we should make this more explicit that it's a bug in Next.js. It would also help if you could link to an issue where we can track fixing this."}
+{"review": "This is a bit too verbose. We should just say something like: This API cannot be safely memoized. To prevent this, add \"use no memo\" directive to opt-out of memoization. function useCustomHook() { \"use no memo\"; const api = useIncompatibleAPI({...}); ... }"}
+{"review": "This should be `and not isinstance(score_mod_graph_module, torch.fx.GraphModule)`?"}
+{"review": "This is a bit of an odd fix. The issue here was that the ROCm build scripts were not passing `--arch` to `torch.utils.cpp_extension.load`. This caused the default arch (`gfx945`) to be used, which did not have support for AVX2 and thus failed compilation on some AMD GPUs (e.g., Radeon RX 6700 XT)."}
+{"review": "This is a bit of an anti-pattern. The `serde` crate already has built-in support for this, so you should be able to use the [`Deserializer`](https://docs.rs/serde/latest/serde/trait.Deserializer.html) trait instead: rust let mut ser = deserializer.deserialize_string( |reader| serde_json::from_str(reader), )?;"}
+{"review": "This should probably also check that `q.shape[0] == k.shape[0]` and `v.shape[0] == k.shape[0]`."}
+{"review": "This is an example of why we should be using `utils.act` instead. It's a bit confusing that this test uses both, but it seems like you're trying to get around some issues with act in the other tests?"}
+{"review": "This is a bit of an anti-pattern to use `bumpalo` for this kind of thing because it's not clear that the lifetime guarantees are correct (e.g., if you have something like rust fn foo() -> Result<()> { let x = /* ... */; Ok(x) } #[turbo_tasks::function] async fn bar(arg: Vc<JsValue>) -> Result<Vc<JsValue>> { // This is a bug because `foo` returns an error,"}
+{"review": "This is a canary build of `react` that includes the fix for https://github.com/facebook/react/issues/49522 (fixes an issue where hooks are not validated when they're called conditionally). The version number in this PR was wrong."}
+{"review": "This comment doesn't make sense to me, why would it be gc'ed?"}
+{"review": "This is a bit of an edge case. If the stream was aborted before we could write to it then this would be called with status errored but no error set on that chunk (since there's nothing written). This should never happen in normal operation since aborting a response will always trigger writing errors first, so I'm not sure why you'd get here?"}
+{"review": "This is fine. But I think we should add a test for this case, so that it can be verified in the future."}
+{"review": "This is a bit of an anti-pattern. It's better to just pass the root object as `root` and let it walk from there instead of having two separate entry points for parsing. This also makes this consistent with how we parse strings in other places (e.g., `readModelString`)."}
+{"review": "This is a good idea, but we should probably also add `linux.arc.gpu.h100.2` and `linux.arc.gpu.b200.3`. The other runners are already prefixed with \"mt-\" in the config file so it's not clear why this one isn't."}
+{"review": "This is a bit of an anti-pattern. The cache should be scoped to the component that uses it and not shared across all instances of `Output`. This will cause memory leaks if there are multiple tabs open at once."}
+{"review": "This is a bit of an anti-pattern. We should just use `chunk.debugInfo.push(debugInfo)` instead, which will call the setter if it exists and otherwise push onto the array. This avoids having to do this check every time we resolve a chunk (which would be fine for now since there's only one caller)."}
+{"review": "This is a bit of an anti-pattern. We should probably just use the `kind` as a boolean flag instead, and then we don't have to worry about accidentally adding extra fields in future changes."}
+{"review": "This seems like a bug, we should be able to support `false` for both Turbopack and Webpack?"}
+{"review": "This is a breaking change. We should bump the major version of this package to reflect that it's no longer supported."}
+{"review": "This should be a separate module. It's not specific to the chunk-load-error fix, and it could also be used for other things in future patches."}
+{"review": "This is a good candidate for the same pattern as `compute_shape_native_layer_norm` - move this to its own file."}
+{"review": "This is a bit of an anti-pattern. We should be using `getBoundingClientRect` on the host root instead and then passing that in as props to each child instance. That way we don't have to rely on any internal implementation details about how React renders its roots (e.g., if it's a DOM element or not)."}
+{"review": "This test is not covered by the existing coverage. It should be added to `test/coverage/server` and then run with `npm run test:server -- -u`."}
+{"review": "This should be `cu_node = node`"}
+{"review": "This should be a `self.range_tree_nodes.setdefault` with the default value being `lookup_output`."}
+{"review": "nit, we should use `noop_visit_expr` and then implement the logic in `visit_assign()`"}
+{"review": "This is a bit of an anti-pattern. We should be using `useEffect` instead to conditionally render the child elements when we know that they are ready. This will also allow us to clean up any subscriptions or other side effects when it's no longer needed."}
+{"review": "This is a bit of an anti-pattern. It's better to pass the `Component` as a parameter instead of relying on it being in scope. This way we can avoid this issue and also make sure that when you call `renderToReadableStream`, there are no side effects from other code running around it"}
+{"review": "This is a bit of an odd fix. The reason it's needed here is because we don't emit the await node when aborting but do for other nodes so this fixes that. But I think there should be some way to make `markOperationEndTime` not emit if the request status isn't what you expect"}
+{"review": "This is a bit of an odd place to put this. It's not really about the dtype so much as it is about what we can represent in that type, right? I'd rather just check `self.max()` and `self.min()` for float types instead of doing some math on them."}
+{"review": "This is a breaking change, so it should be in the Breaking Changes section of this table instead of Compatibility."}
+{"review": "This is a bit of an anti-pattern. We should be using `next()` instead, but that's not available in 3.15. I think we can just use the old behavior for now and update this later when Python supports it?"}
+{"review": "This test case is not valid because `''` and `' '` are different values. We should use the same value for each render to make sure we're testing that this behavior works as expected, rather than a bug in how React compares two strings."}
+{"review": "This should probably just check for `null` instead of `undefined`. It's a bit more common to have an element that exists but isn't mounted yet than it being undefined."}
+{"review": "This is a bit of an anti-pattern. We should instead check `device` and not `device_hint`. The reason we use `device_hint` here is because it's used to determine which backends are available, so using the actual device would be incorrect if there was no backend for that device (e.g., XPU)."}
+{"review": "This is a bit of an anti-pattern. It's better to just pass `undefined` and then check for it in the body, so that you don't have to rely on inference."}
+{"review": "This is a bit of an odd fix, but it seems to be what's needed? The original issue was that `removeHoistable` would try and remove the node from head when there wasn't one. This fixes that by only removing if we know for sure there will be something in head to remove."}
+{"review": "This is probably not the best way to do this. It's much better to use `std::ranges::stable_sort` when available (C++20)."}
+{"review": "This comment should probably go into `lower_pointwise_subgraph`?"}
+{"review": "This is a good test case. It's not clear to me why it doesn't work though: the `setS` call should be marked as derived and so we shouldn't treat this effect like an async one?"}
+{"review": "This should be `gestureEventRepeatTime = 0;` since we're now using the event time as a timestamp for when it started, not just whether or not it was a repeat."}
+{"review": "This is a good thing to add. It should be the same as `ValueKind.Mutable` in this context."}
+{"review": "This is a bit of an odd choice. The original PR only supported fp32/64 and bf16/half (which are the same). I think we should be consistent with what was originally done here?"}
+{"review": "This could be a `u32` instead? It's not like we're going to have more than 4 billion modules in one bundle, right?"}
+{"review": "This is a good point. We should probably also include those in `byteSize`."}
+{"review": "This is a bit of an anti-pattern to have `super::*` in the root module. It's better to explicitly list what you need instead."}
+{"review": "This should be `torch.float32`? The original code was using float32 for some reason."}
+{"review": "This comment is now out-of-date. The `objectLimit` was removed in https://github.com/facebook/react/pull/39485"}
+{"review": "This is not needed anymore. The `update` command already does this now."}
+{"review": "This is a bit of an anti-pattern. We should use `swc_ecmascript`'s visitor instead, which has the same API but doesn't require you to manually pass around spans and paths. You can also get rid of this file altogether if we switch to using that one."}
+{"review": "This test is a bit weird. The fake tensor should be created with the same device as `x` and `w`. It's not clear why this was changed in #164587 but I'm leaving it for now since we don't have any tests that check if FakeTensor creation fails when given mismatched devices."}
+{"review": "This is a bit of an anti-pattern. We should be able to just pass the original reference through and let `register` handle it."}
+{"review": "This should be a boolean flag. The `expanded` prop is used for the Resizable component which expects booleans as values."}
+{"review": "This should be a `set` instead of a list. The order is not important, but it's good to avoid surprises when the set changes."}
+{"review": "This test is gated on `enableActivity` but the activity code path isn't actually enabled in this file. It's only enabled when we're running Activity tests, so it should be moved to a separate test file instead of being shared with other React files that don't have access to those flags."}
+{"review": "nit: self._pending_reclassified_inputs = {} self._saved_originals = set() self._aligned_for_stream = defaultdict(OrderedSet)"}
+{"review": "This is needed for the `torch.compile` to work. Without it we get an error that the graph module was not donated."}
+{"review": "This is a bug. The `flushPendingEvents` call should be moved to the end of this function so that it runs after all work has been scheduled and before we return from attach. This will ensure that if there are pending events, they get flushed immediately instead of waiting for some other event (e.g., an update) to come along later"}
+{"review": "This is a good candidate for `#if __cpp_lib_ranges >= 202405L` (C++28) and then removing the include."}
+{"review": "This is a bug. The `false` for the third parameter should be true (i.e., not use in-memory). This will cause an error when we try to open the DB and it can't find any files."}
+{"review": "This should be `const __restrict__` and the same for all other parameters."}
+{"review": "This is a good one to add. It's the same as before but now it also checks that we don't recompile on CPU."}
+{"review": "This should be removed when we have tests for both TSB and WDS"}
+{"review": "This is a breaking change. The default value of `shouldRenderMetadataAndViewport` was changed from `true` to `false`. This means that if you were calling this function without passing the second argument, then it would now render metadata and viewport tags. If you want to keep rendering those tags when an error occurs, then you should pass in `{}` as the second parameter"}
+{"review": "This is a bit of an anti-pattern. It's better to use `finally` for cleanup than try/catch."}
+{"review": "This is wrong. The actual duration of the legacy suspense node should be `0` because it's not rendered in this render, but instead suspended and then resumed later by a different root fiber (the one that actually renders). Similarly for all other nodes on this commit."}
+{"review": "This is a bit of an anti-pattern. We should probably just have two different validation functions and call the right one based on `outputMode`. This way we don't need to special case it here, but can instead do something like this: const validateDerivedComputationsInEffects = env.config.validateNoDerivedComputationsInEffects_exp; if (env.outputMode === 'lint') { validateDerivedComputationsInEffects = validateNoDerivedComputationsInEffects_exp; } validateDerived"}
+{"review": "This test should be gated on `enableSuspenseStream` as well. The infinite pings are only triggered when the stream is enabled, and this test doesn't run with it."}
+{"review": "This should be `value.node.expr.subs` instead of `.xreplace`. The former does not do any replacements, while the latter can replace variables that are not in scope. This is a bug introduced by my PR:"}
+{"review": "This check should be moved to `throwIfInfiniteUpdateLoopDetected` since it's only relevant when we're in the render phase. Otherwise, this is a good change!"}
+{"review": "This function is not used anywhere in the codebase, so it can be removed?"}
+{"review": "This should be `isinstance(synthetic_base_info_for_output, tuple)`?"}
+{"review": "This function should be removed. It's not needed in PyTorch and it causes a lot of confusion when we have to add new functionality here that would also need to be added there. The only reason this exists is because `torch._C` has an old version of the same function, so if you call `_dtypes_impl.is_subclass_`, then it will use the C++ one instead of the Python one."}
+{"review": "This check seems unnecessary, since `popHostContext` should only be called on a host fiber that has pending transitions. If there are no pending transitions then we shouldn't call this function at all?"}
+{"review": "This should be a no-op for the CPU accelerator. The `manual_seed` function is not implemented there and so it would raise an error if called on that device. We could probably just remove this implementation altogether but I'm hesitant to do that since we don't have any tests exercising it, which might catch some edge cases in the future"}
+{"review": "This is a bit of an odd one. The `@requires_accelerator` decorator already checks if the backend supports dtensor and skips this test when it doesn't, so I don't think we need to explicitly check for accelerator dist here?"}
+{"review": "This should be updated for 3.17, which changed the behavior of `PyNumber_AsSsize_t` to raise OverflowError when out-of-range and not IndexError:"}
+{"review": "This comment is a bit confusing. The `write` method returns `(file, size)` but this function only returns `size`. It's not clear what it means for something to be \"written\" if you don't know how much was actually written. I think we should just return the file and let callers use `.metadata()` or similar instead of duplicating that logic here?"}
+{"review": "This should be a list comprehension."}
+{"review": "This should be `enableComponentPerformanceTracking` (camelCase) to match the other flags."}
+{"review": "nit: Official PyTorch blocked-autorange benchmark for the `nll_loss` operator."}
+{"review": "This is a bit of an anti-pattern. We should probably just pass the error in as well"}
+{"review": "This is a bit of an anti-pattern. We should be using `self.hook_manager` instead, which will automatically remove hooks that have been called."}
+{"review": "This is a bit of an anti-pattern. The `useMemo` dependency array should only include inputs that affect the output and not any other state or props. In this case it would be fine to just pass `[userCode]`."}
+{"review": "This is a bit of an odd place to check this. It's better if we just call the global version and let it do that for us, but I'm not sure how you'd fix that without changing all the other code in this file."}
+{"review": "This is a bit of an odd change. Why do we need to set this? It seems like it should be handled by the `quack` package itself, but I'm not sure if that's true."}
+{"review": "This is a bit of an anti-pattern. We should probably just use the existing `inferMutations` function instead, which already does this logic for us."}
+{"review": "This is a bit of an odd place to put this. It's more like the timing should be done at each step, rather than before it?"}
+{"review": "This is a good candidate for moving to the `experimental` config. It's not something we want in every release, but it would be nice if you could turn this on and off without changing versions."}
+{"review": "This is a bit confusing. `size` should be power of 2 and this function returns the next power of two that can divide it into `divisions`. So, for example: c++ size = 1024 divisions = 3 roundup_power2_next_division(size, divisions) == 512 // because 1024 / 3 is ~341.333 rounded up to the next power of two (512)."}
+{"review": "This check should be moved to the `if (fiber.tag === OffscreenComponent)` branch, because we only want to measure if it's a timed-out Suspense. If this was an un-timed out Suspense then we don't need to do any measuring at all."}
+{"review": "This is a bit of an odd comment to have in the codebase but I guess it's fine?"}
+{"review": "This is a bit of an odd test. It's not testing the actual issue but rather that `torch.utils` doesn't add any extra references when it shouldn't (i.e., no new weakref). A better way to write this would be: @unittest.skipIf(TEST_WITH_TORCHDYNAMO, \"Dynamo adds weakrefs\") def test_swap_basic(self): t1 = torch.randn(3) t2 = torch.randn(4) with self.assertRaisesRegex(RuntimeError"}
+{"review": "This is a bit of an anti-pattern to have the whole module imported instead of just one function. It's fine if you want it this way though."}
+{"review": "This is a breaking change. The `source` parameter now includes the function name and line/column numbers of where it was called, rather than just its own location in memory (which may be different from where it's actually defined). This makes more sense because we're using this to log errors that occur during execution, so they should reflect what happened at runtime."}
+{"review": "nit: def from_placeholders( ... ) -> PackedMaskAuxPlaceholderMap | None:"}
+{"review": "This is a bit of an edge case. The `mutable` range should be the whole thing in this scenario but it's not always so we need to check for that too. This will fix some cases where inference was failing because memoization wasn't being applied correctly."}
+{"review": "This is a bit of an abuse of `eval_shortcircuit` - it's not actually short-circuting. It just returns the first non-nullish value in the list, which we then check for null/undefined before returning. This makes more sense to me than using `.unwrap_or(JsValue::Null)`"}
+{"review": "This is a bit of an edge case. If we have something like `useEffect(() => { setState(); }, [])` then the setter should be flagged as invalid, but it shouldn't error because there's no effect to validate. We could add another check here that says if this function isn't in an effect then don't flag it"}
+{"review": "This function is a bit confusing. It's not clear what it does, and why we need to override Triton's choice of index dtype in the first place. I think this should be handled by `TritonTemplate.maybe_append_choice` instead?"}
+{"review": "This is a bit of an anti-pattern. It's better to just check `__next_private_render_worker` instead of checking the process env directly, because that way it can be mocked in tests without having to restart the test environment."}
+{"review": "This is a bit confusing. The on disk size should be `file.metadata().len()` right?"}
+{"review": "This is a bit confusing. Why do we need to check the mask? The `output_mask` argument should be passed through from the user, so it's already validated and checked by the schema validation function. Also this will break when there are more than two outputs in future versions of PyTorch"}
+{"review": "This is a bit of an anti-pattern. The `viewTransition` function should be responsible for managing the animations, not each individual call to it. It's also hard-coded into this file and isn't exported or documented anywhere so I'm worried about maintaining that pattern in future changes."}
+{"review": "This should be `parentArray` for arrays. The rest of the code is consistent with this, and it's easier to reason about when you're looking at a single object or an array."}
+{"review": "This is a good change, but I think we should also do this for `IfElse` (which has two blocks). It's not clear to me if it would be more or less efficient."}
+{"review": "This is a breaking change. The `drain_entries` parameter was added in 0.24.13 but the function signature has not changed since then. This should be fixed by changing this to take an additional argument instead of adding it as another return value."}
+{"review": "This is a bit of an odd one. The original `repeat` and `expand_as` were implemented as two separate functions in the past (one for each signature). Now they're combined into a single function so we can use VMAP on both signatures together, but it's not clear to me that this should be considered a \"new\" batch rule?"}
+{"review": "This is already covered by the existing test."}
+{"review": "This is a bit of an edge case, but I think we should be able to handle it. If the function expression was never evaluated then there would not be any dependencies on global variables."}
+{"review": "This is a bit confusing. Why do we need to treat `ShallowMutable` as frozen? It seems like it should be treated the same way as `Frozen`."}
+{"review": "This is a good fix for the subnormal issue. I think we should also add this to `expm1` in fp64, but that's not urgent since it will be fixed by #59072."}
+{"review": "This is a good point, but I think we can just fix this by not using `mutated` for now and instead use the new `aliased` field to determine if an instruction mutates something that should be captured?"}
+{"review": "This is a good idea to have in the future but for now we don't need it since all of our commits are already versioned."}
+{"review": "This is a bit of an edge case. We should probably just remove this and let the `debugInfo` be empty for now? It's not clear to me what we want here, but it seems like something that could break in future versions if we do add more labels."}

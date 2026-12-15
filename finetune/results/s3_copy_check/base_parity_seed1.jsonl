@@ -1,0 +1,142 @@
+{"review": "Ensure that the error message includes a clear explanation of why `usePathname()` requires all route params to be provided, and provide an example of how to fix it."}
+{"review": "Remove `@dtypesIfCUDA(*floating_and_complex_types_and(torch.half))` and add it to the next line."}
+{"review": "Add a note explaining that `h` includes all root VaryParams emitted once, while `r` is used to track root vary params accessed anywhere in the response."}
+{"review": "Replace `|| ioInfo.name === 'rsc stream'` with `&&`. The second condition is redundant and should be removed."}
+{"review": "Consider adding a comment explaining why `bodyFinished` and `closed` are necessary, as they affect how pending files and queued fields are handled during processing."}
+{"review": "Invalidate `closed` when a file ends to prevent premature closing of the response."}
+{"review": "Add a comment about the potential loss of timeline position when toggling unique suspenders."}
+{"review": "Ensure that the mock `customElements` is restored after each test to avoid side effects."}
+{"review": "Add a check to handle cases where `result` is undefined or not a string."}
+{"review": "Add a comment to explain why `T::MAX_ID` is used as an assertion limit."}
+{"review": "Replace `scalar_workaround={\"slice_shape\": 42}` with `scalar_workaround={\"slice_shape\": slice_shape}` to ensure the workaround is dynamic based on input."}
+{"review": "This addition of `#[allow(clippy::redundant_closure_call)]` is unnecessary and should be removed. It suppresses a lint that doesn't apply to this specific code snippet."}
+{"review": "Ensure that the comment explains why `as u8` cast in `TinyVec::new(MAX)` is safe."}
+{"review": "Add a comment explaining the purpose of `isDescendantOf` and its usage."}
+{"review": "The use of bit manipulation constants for task flags is unnecessary and can lead to confusion. Consider using an enum or a struct instead, which would be more readable and maintainable in the long run."}
+{"review": "Consider using a single `configs` object instead of multiple nested objects for consistency and maintainability. This will simplify the code structure and reduce potential errors related to key collisions or missing configurations."}
+{"review": "Add a test for the nested Hessian module to ensure correctness."}
+{"review": "Consider adding a docstring to the `maybe_fake_layout_constraints` function explaining its purpose and usage. This will help other developers understand what this function does without having to read through the entire codebase."}
+{"review": "Add a check for `val` being an instance of `torch.SymInt`. If it is not, the code should handle this case appropriately."}
+{"review": "Add `Ok()` to the return statement."}
+{"review": "Ensure that the `nextVersion` field is optional and nullable, as it may not always be available."}
+{"review": "Remove unnecessary variables `n` and `w`. Use the imported modules directly."}
+{"review": "Consider adding a docstring to the `emit_options` method explaining its purpose and usage."}
+{"review": "Remove `TensorOptions` from the list of excluded patterns. It is not needed for compilation and can be included in the build process if required."}
+{"review": "Consider adding a check to ensure that `pendingViewTransitionEvents` is not null before attempting to iterate over it. This prevents potential errors if the array is empty or has been cleared prematurely."}
+{"review": "The `related` section should include links to all relevant documentation pages for clarity and completeness."}
+{"review": "Remove the trailing comma before `}`."}
+{"review": "The description should clearly explain that this access causes unintended tracing, not just indicate it."}
+{"review": "Replace the warning with a recommendation to add `use no memo` directive."}
+{"review": "Add a docstring to `select_packed_mask_intervals` explaining its purpose, parameters, and return value."}
+{"review": "Add a comment explaining the purpose of `export PYTORCH_ROCM_ARCH` and its value."}
+{"review": "Consider using `serde_json::Value` directly for deserialization to avoid the need for a transcode and potential issues with buffering. This would simplify handling of nodes that are not modeled as typed nodes in the AST."}
+{"review": "Add a docstring to `_spmd_type_flex_inputs` explaining its purpose, arguments, return value, and the strategy it implements."}
+{"review": "Add test setup code before rendering components. The `render` function from `@testing-library/react-dom/client` should be used instead of ReactDOM directly for consistent testing environment and better compatibility with other libraries like react-devtools-timeline."}
+{"review": "Use `self.alloc` instead of `bumpalo`."}
+{"review": "The change updates the `eslint-plugin-import` package to version 4.16.0, which includes improvements and bug fixes that may affect your project's linting rules. It also introduces a new plugin, `eslint-plugin-react-hooks`, with an updated version number. Ensure you test these changes thoroughly to avoid any potential issues in your codebase."}
+{"review": "Remove unnecessary comment about closing `response` in `_handleResponse`."}
+{"review": "The `if` statement should be placed before the call to `triggerErrorOnChunk`, otherwise it will always execute when an error occurs."}
+{"review": "Consider adding an `if` statement to handle the case where `input_orig` is already contiguous, as this can avoid unnecessary memory allocations."}
+{"review": "Ensure that the `_walkJSON` method is called with a valid path argument."}
+{"review": "Pin `linux.rocm.gpu.gfx950.1` and `linux.rocm.gpu.gfx950.2` runners to the `'mt-'` prefix, as they are specific to Meta ARC hardware. This ensures consistency across different build jobs regardless of fleet assignment."}
+{"review": "Use `use` instead of deprecated `import`."}
+{"review": "Replace `chunk` with `streamState` in the comment to clarify which object's debug info is being added."}
+{"review": "Add a comment explaining the purpose of this change."}
+{"review": "The change introduces new error messages for unsupported experimental CSS chunking options, which should be removed if running Next.js without Turbopack or Webpack."}
+{"review": "Ensure `parseConfigPragmaAsString` is properly documented and tested."}
+{"review": "Ensure that the `retryChunkLoadError` import is correctly imported and used within the code."}
+{"review": "Missing closing brace for `compute_shape_native_group_norm`."}
+{"review": "Ensure `parentRect` is defined before using it to avoid potential errors."}
+{"review": "The added test is incomplete and lacks the necessary setup to verify that `referrerPolicy` is included in the rendered image preload headers. The test should include a call to `renderToString` or similar method, as well as assertions on the output string to check for the presence of the referrer policy attribute."}
+{"review": "Add a docstring to `_get_node_type` explaining its purpose and why it's necessary."}
+{"review": "Remove `del range_tree.var_ranges[symbol]` as it's redundant and can lead to errors. The variable should already be in the dictionary due to previous operations."}
+{"review": "Consider adding a comment explaining the purpose of `root_identifier` and how it differs from other similar functions. Also, ensure that all identifiers are properly documented with docstrings or comments to clarify their usage."}
+{"review": "Add a check to ensure `isPageReady` is defined before using it."}
+{"review": "Consider refactoring `getPayload` to accept a callback function that returns the payload, as it's currently being used in an asynchronous manner. This will improve readability and maintainability of the code."}
+{"review": "The comment should address why the `markOperationEndTime` call is conditional based on request status."}
+{"review": "Ensure the size computation does not overflow when converting from `int64_t` to a floating-point type."}
+{"review": "Ensure the Python version range is correctly specified, especially for versions like `>=3.15` and `(3.15t experimental)`."}
+{"review": "Remove the unnecessary `null` variable and simplify the logic for handling null values in Python 3.15+."}
+{"review": "Consider using `useMemo` to memoize the result of the conditional expression for better performance."}
+{"review": "Check for potential errors when `ref` might be null. Ensure that you handle cases where `items` could be an empty array and the portal container might not exist before accessing its children."}
+{"review": "Add a comment to explain why this change is necessary and how it affects performance."}
+{"review": "The use of `id` as a type parameter in the exported function is redundant and can be simplified. The default value for `test` should directly specify the desired return type without using an unnecessary generic declaration."}
+{"review": "Review: Ensure `unmountHoistable` is only called when necessary to avoid potential errors during hidden state transitions."}
+{"review": "Add comments to explain the changes and why they are necessary."}
+{"review": "This change adds a comment explaining why pointwise associative_scan codegen is only supported on CUDA/XPU, and provides a link to an issue that addresses this limitation. This ensures clarity for future developers working with the HOP system."}
+{"review": "Remove the `@validateNoDerivedComputationsInEffects_exp` and `@loggerTestOnly` comments. They are not needed for this code snippet as it does not contain any derived computations in effects or logger tests only functionality."}
+{"review": "Change the condition to check `newEventTime` against `gestureEventRepeatTime`."}
+{"review": "Consider adding a comment explaining the purpose of this change or its impact on the codebase."}
+{"review": "Ensure that the new type `kHalf` is correctly handled in the dispatch for complex types."}
+{"review": "Add a comment explaining why `Duplicate` is needed and how it differs from other variants, to clarify its purpose and usage in the codebase."}
+{"review": "Remove or comment out the `// TODO` line as it is not implemented."}
+{"review": "Add a doc comment explaining the purpose of `#[allow]` and why it's necessary."}
+{"review": "Ensure that `scale_recipe_a` and `swizzle_a` are not empty lists."}
+{"review": "Add an explanation for why large strings are counted towards the object limit."}
+{"review": "Remove `updateStableVersionNumbers` from the list of required modules. It is not used in this code snippet and can be removed to simplify imports."}
+{"review": "This diff introduces several new dependencies and modules that are not immediately clear from the context. It's important to ensure these additions align with project goals, especially if they introduce significant changes or performance implications. Consider adding comments explaining why each dependency is needed and how it relates to the overall functionality of your codebase."}
+{"review": "Ensure that the `FakeDevice` is compatible with both CPU and CUDA devices when testing convolution operations."}
+{"review": "This change introduces unnecessary variables `n` and `w`, which are not used anywhere in the code. Consider removing them to simplify the logic."}
+{"review": "Add `React` import and use it for the return type of the component."}
+{"review": "Add a docstring to the `pytest_configure` function explaining its purpose and how it interacts with hardware requirements."}
+{"review": "Remove the `// @gate` comment as it is not needed for this change."}
+{"review": "Add docstring to explain why `self._pending_alignment_copies` needs to be an OrderedSet instead of just a set."}
+{"review": "Ensure `donate_graph_module` is set to `False` when not using AOT."}
+{"review": "The `flushPendingEvents` call should be moved to the end of the function after all updates have been processed. This ensures that pending events are flushed only once, at the very end of the rendering process."}
+{"review": "The inclusion of the `<ranges>` header is unnecessary and should be removed. This header introduces C++20 range-based algorithms that are not needed for this codebase's current implementation, potentially causing conflicts or inefficiencies in future updates."}
+{"review": "Change `false` to `true` for the third parameter in `Self::new`. This will enable persistence."}
+{"review": "Ensure that `nbytes` is a multiple of 32 for optimal performance."}
+{"review": "Add a docstring to the `test_corrupt_kernel_cache_recompiles` method explaining its purpose and expected behavior."}
+{"review": "Remove the unnecessary `describe.skip` when running tests in non-TurboPacks environments, as it will cause skipped tests to be reported."}
+{"review": "Ensure that `shouldRenderMetadataAndViewport` is documented and its default value is clearly explained."}
+{"review": "Add a comment to explain the purpose of `finally` block."}
+{"review": "Add a comment about the change in behavior for legacy Suspense."}
+{"review": "Consider adding a check to ensure that `validateNoDerivedComputationsInEffects` is only called when the output mode is 'lint'. This prevents unnecessary validation during production builds."}
+{"review": "Consider adding a more detailed explanation or example to the warning message, as it may not be immediately clear what constitutes an infinite Suspense ping loop."}
+{"review": "Ensure that the `hint_expr` in `_foreign_unbacked_symint_hint` correctly handles cases where `src_shape_env` might be `None`."}
+{"review": "Replace `NESTED_UPDATE_SYNC_LANE` with a more descriptive constant name."}
+{"review": "Ensure that the function `doesFunctionHaveVoidReturn` correctly identifies functions with a void return type by checking both explicit and implicit returns."}
+{"review": "Remove redundant code. The logic for checking if the original input was replaced by a synthetic base can be simplified."}
+{"review": "Add a docstring to the `issubclass_` function."}
+{"review": "Remove redundant code by directly setting `_currentValue` or `_currentValue2` based on `pending`."}
+{"review": "Add a docstring to the `manual_seed` function."}
+{"review": "Remove `@with_comms` decorator from the test function. It is not needed for this specific test case and can lead to unnecessary overhead or errors if used incorrectly in other tests."}
+{"review": "The function signatures should be consistent with Python's `int` type, using `int` instead of `VariableTracker`. Additionally, the docstring for `number_as_ssize_t` is missing a return value description."}
+{"review": "Consider adding a `write_to` method that takes an additional parameter for accumulating total byte counts. This would allow more flexibility and reduce boilerplate in calling code."}
+{"review": "The log message now includes a more detailed explanation of the reinplacing process, including missed opportunities and their potential impact on memory usage. This should help clarify what happened during the execution of the code."}
+{"review": "Consider adding a docstring or comment explaining the purpose of `enableComponentPerformanceTrack`."}
+{"review": "The docstring should include a description of the purpose and functionality of the code block being added."}
+{"review": "Consider renaming `makeClientHookHangingPromise` to `makeParamClientHookHangingPromise`, as it is more descriptive and aligns with the function's purpose. This change will improve code readability and maintainability by clearly indicating that this function handles client hook dynamic errors related to parameters."}
+{"review": "Ensure that the `list()` function is used to avoid modifying a dictionary while iterating over it."}
+{"review": "Ensure that the `useSession` function is properly initialized and handles potential errors or edge cases."}
+{"review": "Add a check for `config.global()` before accessing `KinetoThreadLocalState::getGlobal()`. This prevents potential crashes if the global state is not available."}
+{"review": "Consider adding a comment explaining the purpose of `QUACK_CACHE_DIR` and ensure it is relevant to the context."}
+{"review": "Ensure that the tracked places are correctly identified and used in subsequent logic."}
+{"review": "Consider adding a docstring to the `_swap_nodes` function explaining its purpose, parameters, and return value. This will help other developers understand how it works without having to read through the entire codebase."}
+{"review": "Remove the commented-out lines as they are not part of the current codebase."}
+{"review": "Use `std::bit_width` instead of `std::has_single_bit`."}
+{"review": "Replace `OffscreenComponent === -1` with `fiber.tag === OffscreenComponent`. This ensures that the code correctly identifies Suspense components, regardless of whether they are hydrated or not."}
+{"review": "Ensure that the logic for checking CUDNN depthwise workload with filter is correctly implemented and handles all edge cases thoroughly to avoid potential issues in production environments."}
+{"review": "Add a comment explaining why the `@unittest.skipIf` is necessary."}
+{"review": "Consider using `OrderedDict` instead of `OrderedSet`, as it provides a more consistent interface and is part of the standard library."}
+{"review": "Consider using a more descriptive name for the `ReactFunctionLocation` type to better reflect its purpose. For example, you could rename it to `ComponentLocation`. This change will improve code readability and maintainability by making the intent of this data structure clearer."}
+{"review": "The `from_placeholders` method should handle cases where there are no placeholders to avoid a potential KeyError."}
+{"review": "Remove the unnecessary check for `!isUnmemoized`. The condition is redundant because it's already covered by the previous checks."}
+{"review": "Use `eval_shortcircuit` for logical operators to simplify and improve readability."}
+{"review": "Remove the `else` block to avoid potential errors when `callee.identifier` is not a recognized event type."}
+{"review": "Add a docstring to `_flex_index_dtype_for_buffers` explaining its purpose and usage."}
+{"review": "Consider adding a check for `__NEXT_PUBLIC_REACT_ROOT` to handle cases where the worker is not present but React root might be available."}
+{"review": "Add a comment explaining why `seq` is needed."}
+{"review": "Add a comment explaining the purpose of `output_mask` and why it is necessary for determining which outputs are sharded."}
+{"review": "Add a comment explaining the purpose of `viewTransitionAnimations` and why this animation is being pushed into it."}
+{"review": "Consider adding a type annotation for `parentObject` to improve code clarity and maintainability."}
+{"review": "Consider using `&'static [EffectsBlock]` for the `then` and `r#else` fields in `IfElseMultiple`, as they are not expected to change after creation. This can help optimize memory usage by avoiding unnecessary allocations."}
+{"review": "Ensure that the `drain_entries` parameter is documented and clearly explained in the docstring. This will help users understand its purpose and usage effectively."}
+{"review": "Ensure that the `repeat_interleave` function handles broadcasting correctly when applied to a tensor and an integer."}
+{"review": "Ensure the warning is logged when `use()` returns a cached promise."}
+{"review": "Remove the `void` type annotation from the function signature. It's unnecessary and can lead to confusion about what the function returns."}
+{"review": "Remove the `case` for `ValueKind.ShallowMutable`. It is already covered by the existing `case` for `Frozen`."}
+{"review": "Replace `libdevice.expm1` with a custom implementation that handles subnormal numbers correctly, preserving eager's sign bit."}
+{"review": "Consider refactoring the mutation aliasing logic to handle `CreateFunction` effects separately, as it requires different handling compared to other types of mutations. This will ensure that function creation is correctly identified and marked for mutation tracking."}
+{"review": "The `globs` field is missing from the YAML front matter block. This will cause issues with parsing and rendering of the document in some contexts. Please add it to ensure proper formatting and functionality."}
+{"review": "Remove the `if` statement and its contents as they are not needed for logging blocking start events."}

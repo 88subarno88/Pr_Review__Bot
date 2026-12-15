@@ -1,0 +1,86 @@
+[
+  {
+    "model": "base",
+    "mode": "legacy",
+    "seed": 1,
+    "copied": 6,
+    "n": 142
+  },
+  {
+    "model": "base",
+    "mode": "legacy",
+    "seed": 2,
+    "copied": 6,
+    "n": 142
+  },
+  {
+    "model": "base",
+    "mode": "untemplated",
+    "seed": 1,
+    "copied": 64,
+    "n": 142
+  },
+  {
+    "model": "base",
+    "mode": "untemplated",
+    "seed": 2,
+    "copied": 88,
+    "n": 142
+  },
+  {
+    "model": "base",
+    "mode": "parity",
+    "seed": 1,
+    "copied": 3,
+    "n": 142
+  },
+  {
+    "model": "base",
+    "mode": "parity",
+    "seed": 2,
+    "copied": 3,
+    "n": 142
+  },
+  {
+    "model": "tuned",
+    "mode": "legacy",
+    "seed": 1,
+    "copied": 1,
+    "n": 142
+  },
+  {
+    "model": "tuned",
+    "mode": "legacy",
+    "seed": 2,
+    "copied": 1,
+    "n": 142
+  },
+  {
+    "model": "tuned",
+    "mode": "untemplated",
+    "seed": 1,
+    "copied": 73,
+    "n": 142
+  },
+  {
+    "model": "tuned",
+    "mode": "untemplated",
+    "seed": 2,
+    "copied": 66,
+    "n": 142
+  },
+  {
+    "model": "tuned",
+    "mode": "parity",
+    "seed": 1,
+    "copied": 2,
+    "n": 142
+  },
+  {
+    "model": "tuned",
+    "mode": "parity",
+    "seed": 2,
+    "copied": 2,
+    "n": 142
+  }
+]
