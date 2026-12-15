@@ -1,5 +1,10 @@
 """Every knob in one place. Be ready to justify each value in an interview."""
 
+from pathlib import Path
+
+# finetune/, so data paths work from any working directory.
+FINETUNE_DIR = Path(__file__).resolve().parents[1]
+
 # model
 MODEL_ID = "unsloth/Qwen2.5-Coder-3B-Instruct"  # code-pretrained, great for diffs
 MAX_SEQ_LEN = 2048
@@ -29,6 +34,6 @@ SYSTEM_PROMPT = (
 ADAPTER_DIR = "adapters/r16"
 RESULTS_DIR = "results"
 # Google retired gemini-2.5-flash on 2026-12-01 and serves this model instead.
-# Keep in sync with GEMINI_MODEL in scripts/review_pr.py.
+# Keep in sync with GEMINI_MODEL in review/bot.py; a test checks.
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 OLLAMA_MODEL = "pr-reviewer"

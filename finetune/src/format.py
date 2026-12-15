@@ -3,7 +3,7 @@ they can never drift. If they drift, eval numbers are lying."""
 
 import json
 
-from config import SYSTEM_PROMPT
+from config import FINETUNE_DIR, SYSTEM_PROMPT
 
 
 def load_jsonl(path):
@@ -43,7 +43,7 @@ def build_inference_prompt(diff_hunk: str, tokenizer):
 # --- few-shot "strong prompt" baseline -------------------------------------
 # Loaded from TRAIN (never test -> no leakage). train.jsonl is already shuffled
 # with a fixed seed, so the first N short examples are deterministic.
-def load_fewshot(n=3, path="data/train.jsonl"):
+def load_fewshot(n=3, path=FINETUNE_DIR / "data" / "train.jsonl"):
     rows = load_jsonl(path)
     picks = [r for r in rows if len(r["body"]) < 200 and len(r["diff_hunk"]) < 600]
     return picks[:n]

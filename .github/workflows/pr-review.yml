@@ -3,14 +3,11 @@ name: Ai assisted Pr review Bot
 on:
   pull_request:
     types: [opened, synchronize]
-    # paths-ignore:
-    #   - "**/*.md"
-    #   - "**/*.txt"
-    #   - ".gitignore"
-    #   - "LICENSE"
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
+
 jobs:
   review:
     runs-on: ubuntu-latest
@@ -18,19 +15,16 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.11"
-          cache: "pip"
-      - name: Install the dependencies
-        run: pip install -r requirements.txt
+      - name: Install the bot from the lock file
+        run: uv sync --frozen --no-dev
       - name: Run the review bot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO_NAME: ${{ github.repository }}
-        run: python scripts/review_pr.py
+        run: uv run --frozen --no-dev python -m review

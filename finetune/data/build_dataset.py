@@ -3,19 +3,22 @@ import os
 import random
 import re
 import time
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()  # reads .env (see .env.example) for the GitHub token
-
 GH = "https://api.github.com"
-TOKEN = os.environ["GITHUB_TOKEN"]
-HEADERS = {
-    "Authorization": f"Bearer {TOKEN}",
-    "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-}
+
+
+def github_headers() -> dict:
+    """Read the token when fetching, so importing this module needs no secrets."""
+    return {
+        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+
 
 REPOS = [
     ("facebook", "react"),
@@ -24,7 +27,7 @@ REPOS = [
     # if these stay noisy, try: ("rust-lang", "rust"), ("kubernetes", "kubernetes")
 ]
 
-OUT_DIR = "data"
+OUT_DIR = Path(__file__).resolve().parent
 TARGET_PAIRS = 2000
 PER_REPO_CAP = 600  # so one repo's review style doesn't dominate
 
@@ -61,7 +64,7 @@ def fetch_review_comments(owner, repo, max_pages=15):
     for page in range(1, max_pages + 1):
         r = requests.get(
             f"{GH}/repos/{owner}/{repo}/pulls/comments",
-            headers=HEADERS,
+            headers=github_headers(),
             params={"per_page": 100, "page": page, "sort": "created", "direction": "desc"},
         )
         # graceful rate-limit handling
@@ -124,7 +127,7 @@ def split_and_write(pairs, seed=42):
     n_test, n_val = int(0.10 * n), int(0.10 * n)
     test, val, train = pairs[:n_test], pairs[n_test : n_test + n_val], pairs[n_test + n_val :]
     for name, rows in [("train", train), ("val", val), ("test", test)]:
-        with open(f"{OUT_DIR}/{name}.jsonl", "w") as f:
+        with open(OUT_DIR / f"{name}.jsonl", "w") as f:
             for row in rows:
                 f.write(json.dumps(row) + "\n")
     print(f"train={len(train)}  val={len(val)}  test={len(test)}  (test is SACRED)")
@@ -132,6 +135,7 @@ def split_and_write(pairs, seed=42):
 
 #  main
 def main():
+    load_dotenv()  # reads .env (see .env.example) for the GitHub token
     seen, pairs = set(), []
     for owner, repo in REPOS:
         print(f"fetching {owner}/{repo} ...")

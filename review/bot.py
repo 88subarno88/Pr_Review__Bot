@@ -1,13 +1,24 @@
+"""The PR review bot: fetch a pull request, review it, post the review.
+
+Run with `python -m review`. Settings come from the environment (.env.example).
+"""
+
 import os
 import re
+from pathlib import Path
 
 import requests
 from github import Github
 from google import genai
 from google.genai import types
 
-# Keep in sync with finetune/src/config.py.
+# Keep in sync with finetune/src/config.py; a test checks.
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+SYSTEM_PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "system_prompt.txt"
+
+# Hunks reviewed per file by the local backend; the rest are skipped.
+MAX_HUNKS_PER_FILE = 6
 
 
 def get_file_context(repo, filename: str, ref: str) -> str:
@@ -47,7 +58,7 @@ def build_prompt(pr, files, repo, base_ref: str) -> str:
     return "\n".join(sections)
 
 
-def load_system_prompt(path: str = "prompts/system_prompt.txt") -> str:
+def load_system_prompt(path: Path = SYSTEM_PROMPT_PATH) -> str:
     try:
         with open(path) as fh:
             return fh.read()
@@ -90,20 +101,21 @@ def _clean(text: str) -> str:
     return text
 
 
+def split_hunks(patch: str) -> list[str]:
+    """Split a file's patch into its @@ hunks, the unit the local model was trained on."""
+    hunks = re.split(r"(?=^@@ )", patch, flags=re.M)
+    hunks = [h for h in hunks if h.strip().startswith("@@")]
+    return hunks or [patch]
+
+
 def review_with_local(files) -> str:
     endpoint = os.environ.get("OLLAMA_URL", "http://localhost:11434") + "/api/generate"
     sections = []
     for f in files:
         if not f.patch:
             continue
-        # split the file patch into individual @@ hunks (training distribution)
-        hunks = re.split(r"(?=^@@ )", f.patch, flags=re.M)
-        hunks = [h for h in hunks if h.strip().startswith("@@")]
-        if not hunks:
-            hunks = [f.patch]
-
         comments = []
-        for hunk in hunks[:6]:  # cap to avoid spamming huge PRs
+        for hunk in split_hunks(f.patch)[:MAX_HUNKS_PER_FILE]:
             r = requests.post(
                 endpoint,
                 json={
@@ -150,7 +162,3 @@ def main():
 
     pr.create_review(body=review_text, event="COMMENT")
     print("Review posted successfully.")
-
-
-if __name__ == "__main__":
-    main()

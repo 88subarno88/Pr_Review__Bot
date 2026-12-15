@@ -1,5 +1,7 @@
 # PR-Reviewer: A QLoRA Fine-Tuned, Self-Hosted Code Review Model
 
+[![CI](https://github.com/88subarno88/Pr_Review__Bot/actions/workflows/ci.yml/badge.svg)](https://github.com/88subarno88/Pr_Review__Bot/actions/workflows/ci.yml)
+
 A 3B open-weight model, fine-tuned with QLoRA on real GitHub PR review comments,
 served locally with Ollama, and plugged into a GitHub PR bot as a free
 alternative to the Gemini API.
@@ -28,7 +30,7 @@ baseline and a frontier API.
 
 ```mermaid
 flowchart TD
-    PR["GitHub PR<br/>(diff hunks)"] --> Bot["scripts/review_pr.py"]
+    PR["GitHub PR<br/>(diff hunks)"] --> Bot["python -m review"]
     Bot --> Switch{"BACKEND<br/>env var"}
 
     Switch -->|"gemini (default / CI)"| Gemini["Gemini API<br/>whole-PR context<br/>structured report"]
@@ -173,14 +175,14 @@ model returns a parameterized fix:
 
 ## The PR bot
 
-`scripts/review_pr.py` has two backends, picked by the `BACKEND` env var:
+The bot (`review/bot.py`) has two backends, picked by the `BACKEND` env var:
 
 ```bash
 # Gemini (default; used by the GitHub Action)
-REPO_NAME=owner/repo PR_NUMBER=6 python scripts/review_pr.py
+REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 
 # Local fine-tuned model (free, self-hosted)
-BACKEND=local REPO_NAME=owner/repo PR_NUMBER=6 python scripts/review_pr.py
+BACKEND=local REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 ```
 
 Both post a review to the PR. The local backend reviews one diff hunk at a time
@@ -262,7 +264,7 @@ The `BACKEND` switch lets you pick per run.
 ## Repo layout
 
 ```
-scripts/review_pr.py        # PR bot: Gemini + local backends
+review/bot.py               # PR bot: Gemini + local backends (python -m review)
 prompts/system_prompt.txt   # reviewer prompt (Gemini backend)
 finetune/
   data/build_dataset.py     # mine + filter GitHub review comments
@@ -274,6 +276,7 @@ finetune/
   adapters/                 # LoRA adapter (gitignored)
   results/legacy/           # v1 results, kept as a record (don't quote them)
 examples/badcode.py         # deliberately bad code for trying the bot
+tests/                      # unit tests (make check)
 ```
 
 ## Reproduce
@@ -296,14 +299,15 @@ set -a; source ../.env; set +a                     # copy .env.example first
 python src/evaluate.py        # writes results/comparison.md
 
 # 5. run the bot
-BACKEND=local REPO_NAME=owner/repo PR_NUMBER=N python ../scripts/review_pr.py
+cd .. && BACKEND=local REPO_NAME=owner/repo PR_NUMBER=N python -m review
 ```
 
-After changing dependencies in `pyproject.toml`, re-export the Action's
-`requirements.txt`:
+## Development
 
 ```bash
-uv export -q --no-dev --no-hashes --no-annotate -o requirements.txt
+uv sync --all-groups
+make check        # ruff and unit tests, offline; CI runs the same
+make format       # fix formatting and auto-fixable lint
 ```
 
 ## Stack
