@@ -6,7 +6,10 @@ import time
 import requests
 import sacrebleu
 from config import GEMINI_MODEL, OLLAMA_MODEL
+from metrics import copy_rate
 from rouge_score import rouge_scorer
+
+from review.prompting import LOCAL_OPTIONS, LOCAL_SYSTEM_PROMPT, local_prompt, user_turn
 
 OLLAMA = "http://localhost:11434/api/generate"
 TUNED_MODEL = OLLAMA_MODEL
@@ -17,18 +20,9 @@ TEST_PATH = "data/test.jsonl"
 JUDGE_N = 60
 CACHE = "results/preds_cache.json"
 
-SYSTEM = (
-    "You are a senior code reviewer. Given a code diff, write ONE short review "
-    "comment (1-2 sentences) about the single most important issue. Be specific."
-)
-
 
 def load(p):
     return [json.loads(line) for line in open(p)]
-
-
-def user_turn(diff):
-    return f"Review this change:\n```diff\n{diff}\n```"
 
 
 def clean(t):
@@ -55,11 +49,12 @@ def ollama_gen(model, diff):
         OLLAMA,
         json={
             "model": model,
-            "system": SYSTEM,
-            "prompt": user_turn(diff),
+            "prompt": local_prompt(diff),
+            "raw": True,
             "stream": False,
-            "options": {"temperature": 0.2, "num_predict": 100, "repeat_penalty": 1.2},
+            "options": LOCAL_OPTIONS,
         },
+        timeout=120,
     )
     r.raise_for_status()
     return clean(r.json().get("response", ""))
@@ -96,7 +91,7 @@ def gemini_call(system, user, max_tokens=120, retries=4):
 
 
 def gemini_gen(diff):
-    return clean(gemini_call(SYSTEM, user_turn(diff)))
+    return clean(gemini_call(LOCAL_SYSTEM_PROMPT, user_turn(diff)))
 
 
 # metrics
@@ -234,6 +229,9 @@ def main():
             "bleu": bleu,
             "judge": round(sum(js) / len(js), 2) if js else None,
             "judge_n": len(js),
+            "copy_rate": round(
+                copy_rate(p, [diffs[i] for i in judge_idx] if name == "gemini" else diffs), 3
+            ),
             "latency_s": cache["latency"].get(name),
         }
         print(f"{name}: rougeL={rl} bleu={bleu} judge={results[name]['judge']} (n={len(js)})")

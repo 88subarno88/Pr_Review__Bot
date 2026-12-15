@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from review.prompting import LOCAL_SYSTEM_PROMPT
+
 # finetune/, so data paths work from any working directory.
 FINETUNE_DIR = Path(__file__).resolve().parents[1]
 
@@ -24,11 +26,8 @@ WARMUP_RATIO = 0.03
 SEED = 42
 
 
-SYSTEM_PROMPT = (
-    "You are a senior code reviewer. Given a single code diff hunk, write ONE "
-    "concise, actionable review comment about the most important issue. "
-    "No greetings, no preamble, no markdown headers."
-)
+# The prompt v1 was trained with; training, eval and the bot all read it from here.
+SYSTEM_PROMPT = LOCAL_SYSTEM_PROMPT
 
 # paths/serving
 ADAPTER_DIR = "adapters/r16"

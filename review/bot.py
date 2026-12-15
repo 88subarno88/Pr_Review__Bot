@@ -12,6 +12,8 @@ from github import Github
 from google import genai
 from google.genai import types
 
+from review.prompting import LOCAL_OPTIONS, local_prompt
+
 # Keep in sync with finetune/src/config.py; a test checks.
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 
@@ -88,10 +90,6 @@ def review_with_gemini(system_prompt: str, prompt: str) -> str:
 
 
 # Local fine-tuned backend
-LOCAL_SYSTEM = (
-    "You are a senior code reviewer. Given a code diff, write ONE short review "
-    "comment (1-2 sentences) about the single most important issue. Be specific."
-)
 
 
 def _clean(text: str) -> str:
@@ -120,10 +118,10 @@ def review_with_local(files) -> str:
                 endpoint,
                 json={
                     "model": "pr-reviewer",
-                    "system": LOCAL_SYSTEM,
-                    "prompt": f"Review this change:\n```diff\n{hunk.strip()}\n```",
+                    "prompt": local_prompt(hunk.strip()),
+                    "raw": True,
                     "stream": False,
-                    "options": {"temperature": 0.2, "num_predict": 80, "repeat_penalty": 1.2},
+                    "options": LOCAL_OPTIONS,
                 },
             )
             r.raise_for_status()

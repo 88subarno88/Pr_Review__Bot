@@ -144,21 +144,17 @@ Validation loss dropped through both epochs, so the model did not overfit.
 
 ## Serving
 
-The adapter was exported to GGUF (`Q4_K_M`, ~1.9 GB) and loaded into Ollama with
-the system prompt baked in:
-
-```
-FROM ./gguf/qwen2.5-coder-3b-instruct.Q4_K_M.gguf
-SYSTEM "You are a senior code reviewer. Given a code diff, write ONE short review comment (1-2 sentences) about the single most important issue. Be specific. No code blocks, no preamble."
-PARAMETER temperature 0.2
-PARAMETER num_predict 80
-PARAMETER repeat_penalty 1.2
-```
+The adapter was exported to GGUF (`Q4_K_M`, ~1.9 GB) and loaded into Ollama
+(`finetune/Modelfile`):
 
 ```bash
 ollama create pr-reviewer -f Modelfile
-ollama run pr-reviewer
 ```
+
+The Modelfile sets no prompt of its own. The bot and the eval send Ollama a
+complete raw prompt from `review/prompting.py`: the system prompt, the diff and
+the chat template the model was trained with. Tests check this against the
+model's own chat template, so training and serving can't drift apart.
 
 Runs on a 6 GB GPU, ~1–2 seconds per hunk.
 
@@ -197,8 +193,9 @@ GitHub's servers and can't reach `localhost:11434`, so CI uses the API backend.
 ## Evaluation
 
 > **These results are being re-measured; don't rely on them.** The tuned model
-> copies the diff in about half of its outputs, some test rows overlap the training
-> data, and the Gemini row can't be traced to saved predictions.
+> was served without its chat template, so it copied the diff in about half of its
+> outputs; some test rows overlap the training data; and the Gemini row can't be
+> traced to saved predictions.
 > [What was wrong, with numbers](finetune/results/legacy/README.md).
 
 Three models, tested on the test split:
@@ -243,8 +240,10 @@ to write better reviews.
 
 ## Limitations
 
-- It often repeats the code instead of reviewing it: 68 of 142 test outputs copy 8
-  or more words in a row from the diff. The cause is being investigated.
+- The v1 evaluation served the fine-tuned model without its chat template, so it
+  copied the diff in 68 of 142 outputs. With the template it does so in 1–2. The
+  bot and the eval now send the exact training prompt
+  ([details](finetune/results/s3_copy_check/README.md)).
 - Trained on small single-hunk diffs, so it isn't suited to whole-PR audits.
 - Variance: on the same diff it sometimes gives the right fix and sometimes a
   plausible but wrong one. A first pass, not a replacement for human review.
@@ -265,12 +264,15 @@ The `BACKEND` switch lets you pick per run.
 
 ```
 review/bot.py               # PR bot: Gemini + local backends (python -m review)
+review/prompting.py         # local-model prompt, shared by training, eval and bot
 prompts/system_prompt.txt   # reviewer prompt (Gemini backend)
+prompts/local_reviewer.txt  # system prompt of the fine-tuned model
 finetune/
   data/build_dataset.py     # mine + filter GitHub review comments
   data/{train,val,test}.jsonl
+  src/train.py              # QLoRA fine-tune (Colab), loss on the comment only
   src/evaluate.py           # base vs tuned vs Gemini; ROUGE/BLEU + local judge
-  src/score_local.py        # local-only ROUGE/BLEU
+  src/copy_check.py         # how often each model copies the diff
   Modelfile                 # Ollama model definition
   gguf/                     # exported GGUF (gitignored)
   adapters/                 # LoRA adapter (gitignored)
@@ -288,8 +290,8 @@ uv sync --group eval && source .venv/bin/activate
 # 1. build dataset
 cd finetune && python data/build_dataset.py        # needs GITHUB_TOKEN
 
-# 2. train (Colab T4): QLoRA on Qwen2.5-Coder-3B, 2 epochs
-#    then export adapter -> GGUF (Q4_K_M)
+# 2. train on a GPU (Colab T4 works; setup steps are at the top of train.py)
+python src/train.py --out adapters/v1.1 --gguf
 
 # 3. serve
 ollama create pr-reviewer -f Modelfile

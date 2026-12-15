@@ -16,7 +16,16 @@ The base and tuned ROUGE-L, BLEU and judge scores can be recomputed exactly from
 1. **The tuned model often copies the diff instead of reviewing it.** 68 of its
    142 outputs repeat 8 or more consecutive words from the input diff. The base
    model does this in 5, the human comments in 2.
-2. **The BLEU gain comes mostly from those copies.** Base → tuned BLEU is
+
+   **Cause (found in S3): the tuned model was served without its chat template.**
+   Its Modelfile had no `TEMPLATE`, and Ollama evidently passed the bare text to the model,
+   which continued the diff. Re-running the same GGUF that way reproduces the June
+   numbers (66–73 copies, ROUGE-L 0.088–0.095, BLEU 2.6–2.9, 2–3 empty outputs);
+   with the template it copies in 1–2 of 142. The base model came from Ollama's
+   library with its template, so the comparison was unfair to the tuned model.
+   Details: [`../s3_copy_check/`](../s3_copy_check/README.md).
+2. **The BLEU gain comes mostly from those copies** (so it is an artefact of the
+   missing template, not of training). Base → tuned BLEU is
    1.19 → 2.67 on the 68 rows where the tuned model copied, and 1.62 → 1.99 on
    the other 74. It isn't evidence that the model learned the reviewers' wording.
 3. **The judge doesn't penalise copying.** Of the 20 judged tuned outputs, the 11
