@@ -16,9 +16,9 @@ baseline and a frontier API.
 - 2 epochs, 286 steps, 0.96% of params trained. Loss went down, no overfitting.
 - Exported to GGUF, runs on a 6 GB laptop GPU via Ollama at $0 per review.
 - Added to a GitHub PR bot with a `BACKEND=local` switch (the API path is unchanged).
-- Tested tuned vs. base vs. Gemini on a held-out set with ROUGE/BLEU and a local
-  LLM-judge. Result: fine-tuning changed the output style (BLEU 1.41 → 2.38), but
-  judge scores were within noise of the baseline at this sample size.
+- Tested tuned vs. base vs. Gemini with ROUGE/BLEU and a local LLM-judge. That
+  first evaluation turned out to be flawed and is being redone; see
+  [Evaluation](#evaluation).
 
 ---
 
@@ -147,10 +147,9 @@ the system prompt baked in:
 
 ```
 FROM ./gguf/qwen2.5-coder-3b-instruct.Q4_K_M.gguf
-SYSTEM "You are a senior code reviewer. Given a code diff, write ONE concise,
-        actionable review comment about the most important issue."
+SYSTEM "You are a senior code reviewer. Given a code diff, write ONE short review comment (1-2 sentences) about the single most important issue. Be specific. No code blocks, no preamble."
 PARAMETER temperature 0.2
-PARAMETER num_predict 100
+PARAMETER num_predict 80
 PARAMETER repeat_penalty 1.2
 ```
 
@@ -195,11 +194,16 @@ GitHub's servers and can't reach `localhost:11434`, so CI uses the API backend.
 
 ## Evaluation
 
-Three models, tested on the held-out set:
+> **These results are being re-measured; don't rely on them.** The tuned model
+> copies the diff in about half of its outputs, some test rows overlap the training
+> data, and the Gemini row can't be traced to saved predictions.
+> [What was wrong, with numbers](finetune/results/legacy/README.md).
+
+Three models, tested on the test split:
 
 - base — `qwen2.5-coder:3b`, untuned (same model and size, no fine-tuning)
 - tuned — the fine-tuned `pr-reviewer`
-- gemini — `gemini-2.5-flash`, the frontier reference
+- gemini — a Gemini Flash model, the frontier reference (which version isn't certain)
 
 Metrics:
 
@@ -214,42 +218,40 @@ Metrics:
 | tuned  | 0.090 | 2.38 | 2.9 | ~1–2s | $0 |
 | gemini | 0.061 | 0.00 | 2.9 | API   | API cost |
 
-*(Judge over 20 rows; ROUGE/BLEU over the held-out set.)*
+*(Judge over 20 rows; ROUGE/BLEU over 142 rows, except Gemini's, over 20.)*
 
 ### Reading the results
 
 ROUGE/BLEU don't work well here. All three score ~0.06–0.10 ROUGE-L because a
 correct review can be worded many ways — "this is a SQL injection" and
-"parameterize this query" are both right but share few words. Gemini's BLEU of
-0.00 is because its output (long reports) looks nothing like the short human
-comment, not because it's wrong. These metrics can't separate the models.
+"parameterize this query" are both right but share few words. These metrics can't
+separate the models. (In this evaluation Gemini got the same one-hunk,
+one-comment prompt as the local models, not the whole PR as in the bot.)
 
 On the judge, the three scores (3.2 / 2.9 / 2.9 over 20 rows) are too close to
 call. A few `1`s move a 20-row average by ~0.15, so the 0.3 gap between base and
 tuned is within noise. The takeaway: automatic scoring of free-form review is
 hard, and 20 rows is too small to detect small differences.
 
-What did change: BLEU went from 1.41 (base) to 2.38 (tuned), so the tuned model
-picked up more of the reviewers' wording. It also writes short, direct comments
-instead of the base model's longer, hedging ones. Fine-tuning moved style and
-format, which is what it's for. Deep, codebase-specific reasoning stays a
-frontier-model strength.
+BLEU went from 1.41 (base) to 2.38 (tuned), but most of that gain comes from rows
+where the tuned model copied the diff, so it doesn't show that the model learned
+to write better reviews.
 
 ---
 
 ## Limitations
 
-- Trained on small single-hunk diffs. On large multi-function patches it tends
-  to repeat the code instead of reviewing it. Best for per-hunk triage, not
-  whole-PR audits.
+- It often repeats the code instead of reviewing it: 68 of 142 test outputs copy 8
+  or more words in a row from the diff. The cause is being investigated.
+- Trained on small single-hunk diffs, so it isn't suited to whole-PR audits.
 - Variance: on the same diff it sometimes gives the right fix and sometimes a
   plausible but wrong one. A first pass, not a replacement for human review.
-- Small eval set (20–60 judged rows). Treat judge numbers as directional.
+- Small eval set (20 judged rows), and a judge that doesn't penalise copied code.
 
 ## Where each model fits
 
-- Local 3B: fast, free, private first-pass triage on small PRs. Catches common
-  issues (injection, missing guards, resource leaks) at no cost.
+- Local 3B: fast, free, private first-pass triage on small PRs. How many real
+  issues it catches hasn't been measured yet.
 - Gemini: full, structured audits with whole-PR context and stronger reasoning,
   at API cost and latency. Better for a final review.
 
@@ -270,14 +272,16 @@ finetune/
   Modelfile                 # Ollama model definition
   gguf/                     # exported GGUF (gitignored)
   adapters/                 # LoRA adapter (gitignored)
-  results/
-    comparison.md           # eval table
-    eval_scores.json
+  results/legacy/           # v1 results, kept as a record (don't quote them)
+examples/badcode.py         # deliberately bad code for trying the bot
 ```
 
 ## Reproduce
 
 ```bash
+# 0. environment (https://docs.astral.sh/uv)
+uv sync --group eval && source .venv/bin/activate
+
 # 1. build dataset
 cd finetune && python data/build_dataset.py        # needs GITHUB_TOKEN
 
@@ -288,14 +292,25 @@ cd finetune && python data/build_dataset.py        # needs GITHUB_TOKEN
 ollama create pr-reviewer -f Modelfile
 
 # 4. evaluate
-set -a; source .env; set +a
+set -a; source ../.env; set +a                     # copy .env.example first
 python src/evaluate.py        # writes results/comparison.md
 
 # 5. run the bot
 BACKEND=local REPO_NAME=owner/repo PR_NUMBER=N python ../scripts/review_pr.py
 ```
 
+After changing dependencies in `pyproject.toml`, re-export the Action's
+`requirements.txt`:
+
+```bash
+uv export -q --no-dev --no-hashes --no-annotate -o requirements.txt
+```
+
 ## Stack
 
 Qwen2.5-Coder-3B · QLoRA / Unsloth · PyTorch · GGUF / llama.cpp · Ollama ·
 PyGithub · rouge-score · sacrebleu · Gemini API
+
+## License
+
+[MIT](LICENSE)

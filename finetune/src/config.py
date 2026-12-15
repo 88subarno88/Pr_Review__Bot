@@ -7,7 +7,7 @@ MAX_SEQ_LEN = 2048
 # LoRA
 LORA_R = 16
 LORA_ALPHA = 32                # ~= 2 * r
-LORA_DROPOUT = 0.05
+LORA_DROPOUT = 0               # what the v1 adapter was trained with (adapter_config.json)
 TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj",
                   "gate_proj", "up_proj", "down_proj"]
 
@@ -29,10 +29,7 @@ SYSTEM_PROMPT = (
 # paths/serving
 ADAPTER_DIR = "adapters/r16"
 RESULTS_DIR = "results"
-GEMINI_MODEL = "gemini-2.5-flash"   
-OLLAMA_MODEL = "pr-reviewer"
-
-# --- eval / serving ---
-GEMINI_MODEL = "gemini-2.5-flash"
-GEMINI_COST_PER_1K = None   
+# Google retired gemini-2.5-flash on 2026-12-01 and serves this model instead.
+# Keep in sync with GEMINI_MODEL in scripts/review_pr.py.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 OLLAMA_MODEL = "pr-reviewer"

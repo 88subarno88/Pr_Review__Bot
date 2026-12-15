@@ -1,0 +1,43 @@
+[project]
+name = "pr-reviewer"
+version = "0.1.0"
+description = "GitHub PR review bot with a Gemini backend and a self-hosted, QLoRA fine-tuned 3B model."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+# What the bot (scripts/review_pr.py) needs. The GitHub Action installs these
+# from requirements.txt, which is exported from uv.lock (see the README).
+dependencies = [
+    "google-genai>=1.0",
+    "PyGithub>=2.1.1",
+    "requests>=2.31",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-socket>=0.7",
+    "respx>=0.21",
+    "ruff>=0.6",
+]
+# Dataset building and evaluation (finetune/data, finetune/src). The training
+# stack isn't here: it runs on Colab from finetune/requirements.txt.
+eval = [
+    "python-dotenv>=1.0",
+    "rouge-score>=0.1.2",
+    "sacrebleu>=2.4",
+]
+
+[tool.uv]
+# An application, not a library: install dependencies only.
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

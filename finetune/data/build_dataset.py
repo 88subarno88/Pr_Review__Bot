@@ -1,7 +1,7 @@
 import os, re, json, time, random, requests
 from dotenv import load_dotenv
 
-load_dotenv()                       # reads finetune/.env for github token
+load_dotenv()                       # reads .env (see .env.example) for the GitHub token
 
 GH = "https://api.github.com"
 TOKEN = os.environ["GITHUB_TOKEN"]

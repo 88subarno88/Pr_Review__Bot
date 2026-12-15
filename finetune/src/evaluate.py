@@ -2,10 +2,11 @@ import os, re, json, time, requests
 from rouge_score import rouge_scorer
 import sacrebleu
 
+from config import GEMINI_MODEL, OLLAMA_MODEL
+
 OLLAMA = "http://localhost:11434/api/generate"
-TUNED_MODEL = "pr-reviewer"
+TUNED_MODEL = OLLAMA_MODEL
 BASE_MODEL  = "qwen2.5-coder:3b"
-GEMINI_MODEL = "gemini-2.0-flash"
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
 JUDGE_MODEL = "qwen2.5:7b"           # local judge 
 TEST_PATH = "data/test.jsonl"
@@ -45,8 +46,7 @@ def gemini_call(system, user, max_tokens=120, retries=4):
     url = (f"https://generativelanguage.googleapis.com/v1/models/"
            f"{GEMINI_MODEL}:generateContent?key={GEMINI_KEY}")
     payload = {"contents":[{"parts":[{"text":f"{system}\n\n{user}"}]}],
-               "generationConfig":{"temperature":0.2,"maxOutputTokens":max_tokens,
-                                   "thinkingConfig":{"thinkingBudget":0}}}
+               "generationConfig":{"maxOutputTokens":max_tokens}}
     for a in range(retries):
         try:
             r = requests.post(url, json=payload, timeout=60)
