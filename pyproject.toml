@@ -5,8 +5,7 @@ description = "GitHub PR review bot with a Gemini backend and a self-hosted, QLo
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-# What the bot (scripts/review_pr.py) needs. The GitHub Action installs these
-# from requirements.txt, which is exported from uv.lock (see the README).
+# What the bot (python -m review) needs; the Action installs them from uv.lock.
 dependencies = [
     "google-genai>=1.0",
     "PyGithub>=2.1.1",
@@ -35,9 +34,17 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Deliberately broken demo input for the bot.
+extend-exclude = ["examples"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The fine-tune scripts are run from finetune/ as plain scripts, not a package;
+# tests import them by module name.
+pythonpath = [".", "tests", "finetune/src", "finetune/data"]
+# No test may touch the network.
+addopts = "--disable-socket"
+xfail_strict = true

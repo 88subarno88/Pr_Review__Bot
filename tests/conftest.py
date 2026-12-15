@@ -1,0 +1,49 @@
+"""Shared fakes. No test touches the network: pytest-socket blocks it."""
+
+from types import SimpleNamespace
+
+import pytest
+
+
+def make_file(filename="app.py", status="modified", patch="@@ -1,2 +1,2 @@\n-a = 1\n+a = 2\n"):
+    """A changed file as PyGithub's PullRequest.get_files() returns it."""
+    return SimpleNamespace(filename=filename, status=status, patch=patch)
+
+
+class FakePR:
+    """The parts of a PyGithub PullRequest the bot uses. Records posted reviews."""
+
+    def __init__(self, files, title="Fix bug", body="Fixes the thing.", number=7, base="main"):
+        self.title, self.body, self.number = title, body, number
+        self.base = SimpleNamespace(ref=base)
+        self._files = files
+        self.reviews = []
+
+    def get_files(self):
+        return list(self._files)
+
+    def create_review(self, **kwargs):
+        self.reviews.append(kwargs)
+
+
+class FakeRepo:
+    """Serves file contents at the base ref; a missing path raises like PyGithub."""
+
+    def __init__(self, contents=None, pr=None):
+        self.contents = contents or {}
+        self.pr = pr
+
+    def get_contents(self, path, ref):
+        if path not in self.contents:
+            raise FileNotFoundError(path)
+        return SimpleNamespace(decoded_content=self.contents[path].encode())
+
+    def get_pull(self, number):
+        return self.pr
+
+
+@pytest.fixture
+def bot_env(monkeypatch):
+    for key, value in {"GITHUB_TOKEN": "t", "REPO_NAME": "o/r", "PR_NUMBER": "7"}.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.delenv("BACKEND", raising=False)
