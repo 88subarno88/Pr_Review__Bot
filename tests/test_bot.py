@@ -84,7 +84,7 @@ def test_local_review_comments_per_hunk(monkeypatch):
     body = bot.review_with_local([make_file("a.py", patch=TWO_HUNKS)])
 
     assert len(ollama.prompts) == 2
-    assert ollama.prompts[1].startswith("Review this change:\n```diff\n@@ -10,2 +10,3 @@")
+    assert "Review this change:\n```diff\n@@ -10,2 +10,3 @@" in ollama.prompts[1]
     # Replies shorter than 5 characters are dropped.
     assert body == "### `a.py`\n- Off by one in the loop."
 

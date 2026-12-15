@@ -1,5 +1,8 @@
+# Load the fine-tuned model into Ollama: ollama create pr-reviewer -f Modelfile
+# No SYSTEM or TEMPLATE here on purpose: the bot and the eval send complete raw
+# prompts built by review/prompting.py, the same ones the model was trained on.
 FROM ./gguf/qwen2.5-coder-3b-instruct.Q4_K_M.gguf
-SYSTEM "You are a senior code reviewer. Given a code diff, write ONE short review comment (1-2 sentences) about the single most important issue. Be specific. No code blocks, no preamble."
 PARAMETER temperature 0.2
-PARAMETER num_predict 80
+PARAMETER num_predict 100
 PARAMETER repeat_penalty 1.2
+PARAMETER stop "<|im_end|>"

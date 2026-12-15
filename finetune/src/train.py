@@ -1,0 +1,120 @@
+"""QLoRA fine-tune of Qwen2.5-Coder-3B on PR review comments, with Unsloth.
+
+Runs on a Colab T4 (or any CUDA GPU with ~8 GB). From a fresh Colab runtime:
+
+    !git clone https://github.com/88subarno88/Pr_Review__Bot && %cd Pr_Review__Bot
+    !pip install -q -r finetune/requirements.txt && pip install -q --no-deps -e .
+    !python finetune/src/train.py --out finetune/adapters/v1.1 --gguf
+
+The loss covers only the review comment (the assistant turn). Without that mask
+the model also learns to reproduce the diff, which is what v1's outputs did.
+"""
+
+import argparse
+from pathlib import Path
+
+import config
+from format import to_text
+
+from review.prompting import END, INSTRUCTION_START, RESPONSE_START
+
+IGNORE_INDEX = -100
+
+
+def trained_text(input_ids, labels, tokenizer) -> str:
+    """The part of an example the loss is computed on, decoded."""
+    kept = [tok for tok, label in zip(input_ids, labels, strict=True) if label != IGNORE_INDEX]
+    return tokenizer.decode(kept)
+
+
+def check_response_only(example_text: str, trained: str) -> None:
+    """Fail fast unless exactly the comment (and its end marker) is trained on."""
+    response = example_text.rsplit(RESPONSE_START, 1)[1]
+    if trained.strip() != response.strip():
+        raise RuntimeError(
+            "Loss mask is wrong: expected only the assistant turn to be trained on.\n"
+            f"Expected: {response[:200]!r}\nGot:      {trained[:200]!r}"
+        )
+    if not response.rstrip().endswith(END):
+        raise RuntimeError(f"Assistant turn doesn't end with {END}: {response[-80:]!r}")
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--out", type=Path, required=True, help="where to save the LoRA adapter")
+    p.add_argument("--data", type=Path, default=config.FINETUNE_DIR / "data")
+    p.add_argument("--epochs", type=float, default=config.EPOCHS)
+    p.add_argument("--max-steps", type=int, default=-1, help="for a quick smoke run")
+    p.add_argument("--gguf", action="store_true", help="also export a Q4_K_M GGUF for Ollama")
+    p.add_argument("--wandb", action="store_true", help="log to Weights & Biases")
+    return p.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+
+    # Unsloth must be imported before transformers and TRL to patch them.
+    from unsloth import FastLanguageModel  # noqa: I001
+    from unsloth.chat_templates import train_on_responses_only
+    from datasets import load_dataset
+    from trl import SFTConfig, SFTTrainer
+
+    model, tokenizer = FastLanguageModel.from_pretrained(
+        config.MODEL_ID, max_seq_length=config.MAX_SEQ_LEN, load_in_4bit=True
+    )
+    model = FastLanguageModel.get_peft_model(
+        model,
+        r=config.LORA_R,
+        lora_alpha=config.LORA_ALPHA,
+        lora_dropout=config.LORA_DROPOUT,
+        target_modules=config.TARGET_MODULES,
+        use_gradient_checkpointing="unsloth",
+        random_state=config.SEED,
+    )
+
+    files = {"train": str(args.data / "train.jsonl"), "validation": str(args.data / "val.jsonl")}
+    data = load_dataset("json", data_files=files)
+    data = data.map(lambda row: to_text(row, tokenizer), remove_columns=["diff_hunk", "body"])
+
+    trainer = SFTTrainer(
+        model=model,
+        tokenizer=tokenizer,
+        train_dataset=data["train"],
+        eval_dataset=data["validation"],
+        args=SFTConfig(
+            output_dir=str(args.out / "checkpoints"),
+            dataset_text_field="text",
+            per_device_train_batch_size=config.BATCH_SIZE,
+            gradient_accumulation_steps=config.GRAD_ACCUM,
+            num_train_epochs=args.epochs,
+            max_steps=args.max_steps,
+            learning_rate=config.LEARNING_RATE,
+            warmup_ratio=config.WARMUP_RATIO,
+            lr_scheduler_type="linear",
+            optim="adamw_8bit",
+            logging_steps=10,
+            eval_strategy="steps",
+            eval_steps=50,
+            save_strategy="no",
+            seed=config.SEED,
+            report_to="wandb" if args.wandb else "none",
+        ),
+    )
+    trainer = train_on_responses_only(
+        trainer, instruction_part=INSTRUCTION_START, response_part=RESPONSE_START
+    )
+    first = trainer.train_dataset[0]
+    check_response_only(
+        tokenizer.decode(first["input_ids"]),
+        trained_text(first["input_ids"], first["labels"], tokenizer),
+    )
+
+    trainer.train()
+    model.save_pretrained(args.out)
+    tokenizer.save_pretrained(args.out)
+    if args.gguf:
+        model.save_pretrained_gguf(str(args.out / "gguf"), tokenizer, quantization_method="q4_k_m")
+
+
+if __name__ == "__main__":
+    main()
