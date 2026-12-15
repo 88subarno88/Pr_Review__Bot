@@ -1,21 +1,20 @@
 """Every knob in one place. Be ready to justify each value in an interview."""
 
 # model
-MODEL_ID = "unsloth/Qwen2.5-Coder-3B-Instruct"   # code-pretrained, great for diffs
+MODEL_ID = "unsloth/Qwen2.5-Coder-3B-Instruct"  # code-pretrained, great for diffs
 MAX_SEQ_LEN = 2048
 
 # LoRA
 LORA_R = 16
-LORA_ALPHA = 32                # ~= 2 * r
-LORA_DROPOUT = 0               # what the v1 adapter was trained with (adapter_config.json)
-TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj",
-                  "gate_proj", "up_proj", "down_proj"]
+LORA_ALPHA = 32  # ~= 2 * r
+LORA_DROPOUT = 0  # what the v1 adapter was trained with (adapter_config.json)
+TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
-# training 
+# training
 LEARNING_RATE = 2e-4
 EPOCHS = 2
 BATCH_SIZE = 2
-GRAD_ACCUM = 4                 # effective batch = 8
+GRAD_ACCUM = 4  # effective batch = 8
 WARMUP_RATIO = 0.03
 SEED = 42
 

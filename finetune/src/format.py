@@ -2,6 +2,7 @@
 they can never drift. If they drift, eval numbers are lying."""
 
 import json
+
 from config import SYSTEM_PROMPT
 
 
@@ -28,8 +29,9 @@ def build_messages(diff_hunk: str, body: str | None = None):
 def to_text(example, tokenizer):
     """Dataset row -> {'text': full chat string} for SFTTrainer (Phase 3)."""
     msgs = build_messages(example["diff_hunk"], example["body"])
-    return {"text": tokenizer.apply_chat_template(msgs, tokenize=False,
-                                                  add_generation_prompt=False)}
+    return {
+        "text": tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=False)
+    }
 
 
 def build_inference_prompt(diff_hunk: str, tokenizer):

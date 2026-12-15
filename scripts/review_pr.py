@@ -1,9 +1,10 @@
 import os
 import re
+
 import requests
+from github import Github
 from google import genai
 from google.genai import types
-from github import Github
 
 # Keep in sync with finetune/src/config.py.
 GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -48,10 +49,10 @@ def build_prompt(pr, files, repo, base_ref: str) -> str:
 
 def load_system_prompt(path: str = "prompts/system_prompt.txt") -> str:
     try:
-        with open(path, "r") as fh:
+        with open(path) as fh:
             return fh.read()
     except FileNotFoundError:
-        raise SystemExit(f"Error: system prompt not found at '{path}'.")
+        raise SystemExit(f"Error: system prompt not found at '{path}'.") from None
 
 
 # Gemini backend
@@ -62,10 +63,14 @@ def review_with_gemini(system_prompt: str, prompt: str) -> str:
     )
     response = client.models.generate_content(
         model=GEMINI_MODEL,
-        contents=[types.Content(
-            role="user",
-            parts=[types.Part(text=f"SYSTEM INSTRUCTIONS:\n{system_prompt}\n\n---\n\n{prompt}")],
-        )],
+        contents=[
+            types.Content(
+                role="user",
+                parts=[
+                    types.Part(text=f"SYSTEM INSTRUCTIONS:\n{system_prompt}\n\n---\n\n{prompt}")
+                ],
+            )
+        ],
         config=types.GenerateContentConfig(max_output_tokens=8200),
     )
     return response.text
@@ -92,20 +97,23 @@ def review_with_local(files) -> str:
         if not f.patch:
             continue
         # split the file patch into individual @@ hunks (training distribution)
-        hunks = re.split(r'(?=^@@ )', f.patch, flags=re.M)
+        hunks = re.split(r"(?=^@@ )", f.patch, flags=re.M)
         hunks = [h for h in hunks if h.strip().startswith("@@")]
         if not hunks:
             hunks = [f.patch]
 
         comments = []
-        for hunk in hunks[:6]:                    # cap to avoid spamming huge PRs
-            r = requests.post(endpoint, json={
-                "model": "pr-reviewer",
-                "system": LOCAL_SYSTEM,
-                "prompt": f"Review this change:\n```diff\n{hunk.strip()}\n```",
-                "stream": False,
-                "options": {"temperature": 0.2, "num_predict": 80, "repeat_penalty": 1.2},
-            })
+        for hunk in hunks[:6]:  # cap to avoid spamming huge PRs
+            r = requests.post(
+                endpoint,
+                json={
+                    "model": "pr-reviewer",
+                    "system": LOCAL_SYSTEM,
+                    "prompt": f"Review this change:\n```diff\n{hunk.strip()}\n```",
+                    "stream": False,
+                    "options": {"temperature": 0.2, "num_predict": 80, "repeat_penalty": 1.2},
+                },
+            )
             r.raise_for_status()
             c = _clean(r.json().get("response", ""))
             if len(c) >= 5:

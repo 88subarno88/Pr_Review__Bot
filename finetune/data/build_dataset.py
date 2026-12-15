@@ -1,7 +1,13 @@
-import os, re, json, time, random, requests
+import json
+import os
+import random
+import re
+import time
+
+import requests
 from dotenv import load_dotenv
 
-load_dotenv()                       # reads .env (see .env.example) for the GitHub token
+load_dotenv()  # reads .env (see .env.example) for the GitHub token
 
 GH = "https://api.github.com"
 TOKEN = os.environ["GITHUB_TOKEN"]
@@ -20,21 +26,33 @@ REPOS = [
 
 OUT_DIR = "data"
 TARGET_PAIRS = 2000
-PER_REPO_CAP = 600          # so one repo's review style doesn't dominate
+PER_REPO_CAP = 600  # so one repo's review style doesn't dominate
 
-KNOWN_BOTS = {"dependabot", "codecov", "sonarcloud", "github-actions",
-              "renovate", "greenkeeper", "vercel", "netlify"}
+KNOWN_BOTS = {
+    "dependabot",
+    "codecov",
+    "sonarcloud",
+    "github-actions",
+    "renovate",
+    "greenkeeper",
+    "vercel",
+    "netlify",
+}
 
 # non-actionable acknowledgements (author/reviewer chatter, not a review)
 ACK = re.compile(
     r"^\s*(lgtm|looks good|makes sense|good (idea|catch|point)|nice|thanks|thank you|"
     r"done|fixed|reverted|addressed|agreed|sounds good|will do|yep|yup|yeah|ok(ay)?|"
-    r"\+1|ditto|same as|got it|sg|sgtm)\b", re.I)
+    r"\+1|ditto|same as|got it|sg|sgtm)\b",
+    re.I,
+)
 
 # comments that depend on context NOT present in the hunk
 OFF_HUNK = re.compile(
     r"\b(addressed in|fixed in|see (the )?(other|previous|follow.?up)|"
-    r"as (mentioned|discussed) (above|below)|same as (above|below))\b", re.I)
+    r"as (mentioned|discussed) (above|below)|same as (above|below))\b",
+    re.I,
+)
 
 
 # fetch
@@ -44,8 +62,7 @@ def fetch_review_comments(owner, repo, max_pages=15):
         r = requests.get(
             f"{GH}/repos/{owner}/{repo}/pulls/comments",
             headers=HEADERS,
-            params={"per_page": 100, "page": page,
-                    "sort": "created", "direction": "desc"},
+            params={"per_page": 100, "page": page, "sort": "created", "direction": "desc"},
         )
         # graceful rate-limit handling
         if r.status_code == 403 and r.headers.get("X-RateLimit-Remaining") == "0":
@@ -77,25 +94,25 @@ def is_bot(comment) -> bool:
 def clean_body(body: str) -> str:
     if not body:
         return ""
-    body = re.sub(r"@\w[\w-]*", "", body)             # @mentions
-    body = re.sub(r"http\S+", "", body)               # URLs
+    body = re.sub(r"@\w[\w-]*", "", body)  # @mentions
+    body = re.sub(r"http\S+", "", body)  # URLs
     body = re.sub(r"^\s*>.*$", "", body, flags=re.M)  # quoted reply lines
-    body = re.sub(r"\s+", " ", body)                  # collapse whitespace
+    body = re.sub(r"\s+", " ", body)  # collapse whitespace
     return body.strip()
 
 
 def good_pair(diff_hunk: str, body: str) -> bool:
     if not diff_hunk.strip() or len(diff_hunk) > 1500:
         return False
-    if len(body) < 20 or len(body) > 400:             # raised floor 15 -> 20
+    if len(body) < 20 or len(body) > 400:  # raised floor 15 -> 20
         return False
-    if not re.search(r"[a-zA-Z]", body):              # nothing left after cleaning
+    if not re.search(r"[a-zA-Z]", body):  # nothing left after cleaning
         return False
-    if ":robot:" in body or body.startswith("🤖"):    # AI-bot replies
+    if ":robot:" in body or body.startswith("🤖"):  # AI-bot replies
         return False
-    if ACK.match(body):                               # non-actionable ack
+    if ACK.match(body):  # non-actionable ack
         return False
-    if OFF_HUNK.search(body):                          # needs missing context
+    if OFF_HUNK.search(body):  # needs missing context
         return False
     return True
 
@@ -105,7 +122,7 @@ def split_and_write(pairs, seed=42):
     random.Random(seed).shuffle(pairs)
     n = len(pairs)
     n_test, n_val = int(0.10 * n), int(0.10 * n)
-    test, val, train = pairs[:n_test], pairs[n_test:n_test + n_val], pairs[n_test + n_val:]
+    test, val, train = pairs[:n_test], pairs[n_test : n_test + n_val], pairs[n_test + n_val :]
     for name, rows in [("train", train), ("val", val), ("test", test)]:
         with open(f"{OUT_DIR}/{name}.jsonl", "w") as f:
             for row in rows:
@@ -125,7 +142,7 @@ def main():
                 break
             if is_bot(c):
                 continue
-            if c.get("in_reply_to_id"):       # thread reply, not an original review
+            if c.get("in_reply_to_id"):  # thread reply, not an original review
                 continue
             hunk = c.get("diff_hunk") or ""
             body = clean_body(c.get("body") or "")
