@@ -16,6 +16,8 @@ __pycache__/
 finetune/gguf/
 finetune/adapters/
 finetune/data/raw/
+# Resume cache of label_comments.py; the labels are in the split files.
+finetune/data/v2/labels.jsonl
 finetune/results/preds_cache.json
 
 # Clones of the benchmark seed repos (python -m bench.build fetches them).

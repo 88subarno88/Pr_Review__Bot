@@ -1,0 +1,40 @@
+{
+  "splits": {
+    "train": {
+      "rows": 9981,
+      "prs": 4025,
+      "sha256": "5b4c765fd81a0b369c75b1ce33a91acd130eb005b1a4c31d57fbddb6ed1f68cb"
+    },
+    "val": {
+      "rows": 1154,
+      "prs": 483,
+      "sha256": "e4e98ac33a4d350baefd469284d22956dbc2abbb5cb643321214b9f0ab8a5526"
+    },
+    "test": {
+      "rows": 1122,
+      "prs": 460,
+      "sha256": "63e5b92111d9c47251f8bc154e522582afa0718ee2df23faa848276b4240fe07"
+    },
+    "test_ood": {
+      "rows": 1000,
+      "prs": 422,
+      "sha256": "4a26f25ed36a3e4fe63417f41ff2c87aa7f61e927204f4a60b0f5e5c4b72408a"
+    }
+  },
+  "leakage": {
+    "shared_prs": 0,
+    "prefix_overlaps": 0,
+    "near_duplicate_overlaps": 0
+  },
+  "in_v1_data": {
+    "train": 469,
+    "val": 69,
+    "test": 70
+  },
+  "labeller": {
+    "model": "qwen2.5:7b",
+    "digest": "845dbda0ea48",
+    "prompt_sha256": "4c31c425b951f932",
+    "labelled": 13257
+  }
+}

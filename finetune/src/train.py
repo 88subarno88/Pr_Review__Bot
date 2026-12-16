@@ -42,7 +42,7 @@ def check_response_only(example_text: str, trained: str) -> None:
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--out", type=Path, required=True, help="where to save the LoRA adapter")
-    p.add_argument("--data", type=Path, default=config.FINETUNE_DIR / "data")
+    p.add_argument("--data", type=Path, default=config.FINETUNE_DIR / "data" / "v2")
     p.add_argument("--epochs", type=float, default=config.EPOCHS)
     p.add_argument("--max-steps", type=int, default=-1, help="for a quick smoke run")
     p.add_argument("--gguf", action="store_true", help="also export a Q4_K_M GGUF for Ollama")

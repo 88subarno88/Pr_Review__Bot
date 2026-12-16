@@ -16,7 +16,8 @@ TUNED_MODEL = OLLAMA_MODEL
 BASE_MODEL = "qwen2.5-coder:3b"
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
 JUDGE_MODEL = "qwen2.5:7b"  # local judge
-TEST_PATH = "data/test.jsonl"
+# v1's test set: this script reproduces the v1 evaluation (S7 replaces it).
+TEST_PATH = "data/v1/test.jsonl"
 JUDGE_N = 60
 CACHE = "results/preds_cache.json"
 

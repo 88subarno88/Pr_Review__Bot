@@ -45,4 +45,4 @@ cd finetune && python src/copy_check.py --seeds 1 2
 ```
 
 Files: `<model>_<mode>_seed<n>.jsonl` (one cleaned review per test row, in
-`data/test.jsonl` order) and `summary.json`.
+`data/v1/test.jsonl` order) and `summary.json`.

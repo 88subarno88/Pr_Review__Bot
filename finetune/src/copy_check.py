@@ -50,7 +50,7 @@ def main(argv=None):
     p.add_argument("--out", type=Path, default=FINETUNE_DIR / "results" / "s3_copy_check")
     args = p.parse_args(argv)
 
-    rows = load_jsonl(FINETUNE_DIR / "data" / "test.jsonl")
+    rows = load_jsonl(FINETUNE_DIR / "data" / "v1" / "test.jsonl")
     args.out.mkdir(parents=True, exist_ok=True)
     summary = []
     for name, model in MODELS.items():

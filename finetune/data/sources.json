@@ -1,0 +1,16 @@
+[
+  {"repo": "react/react", "licence": "MIT", "language": "JavaScript"},
+  {"repo": "vercel/next.js", "licence": "MIT", "language": "TypeScript", "pages": 80},
+  {"repo": "microsoft/vscode", "licence": "MIT", "language": "TypeScript", "pages": 200},
+  {"repo": "django/django", "licence": "BSD-3-Clause", "language": "Python"},
+  {"repo": "pandas-dev/pandas", "licence": "BSD-3-Clause", "language": "Python"},
+  {"repo": "huggingface/transformers", "licence": "Apache-2.0", "language": "Python", "pages": 60},
+  {"repo": "scikit-learn/scikit-learn", "licence": "BSD-3-Clause", "language": "Python"},
+  {"repo": "microsoft/TypeScript", "licence": "Apache-2.0", "language": "Go", "pages": 60},
+  {"repo": "kubernetes/kubernetes", "licence": "Apache-2.0", "language": "Go", "pages": 60},
+  {"repo": "prometheus/prometheus", "licence": "Apache-2.0", "language": "Go", "held_out": true},
+  {"repo": "rust-lang/rust", "licence": "Apache-2.0", "language": "Rust"},
+  {"repo": "tokio-rs/tokio", "licence": "MIT", "language": "Rust"},
+  {"repo": "astral-sh/ruff", "licence": "MIT", "language": "Rust"},
+  {"repo": "apache/kafka", "licence": "Apache-2.0", "language": "Java"}
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "step": "fetched",
+    "rows": 82000,
+    "by_repo": {
+      "react/react": 4000,
+      "vercel/next.js": 8000,
+      "microsoft/vscode": 20000,
+      "django/django": 4000,
+      "pandas-dev/pandas": 4000,
+      "huggingface/transformers": 6000,
+      "scikit-learn/scikit-learn": 4000,
+      "microsoft/TypeScript": 6000,
+      "kubernetes/kubernetes": 6000,
+      "prometheus/prometheus": 4000,
+      "rust-lang/rust": 4000,
+      "tokio-rs/tokio": 4000,
+      "astral-sh/ruff": 4000,
+      "apache/kafka": 4000
+    }
+  },
+  {
+    "step": "not a bot or Copilot",
+    "rows": 64021,
+    "by_repo": {
+      "react/react": 3914,
+      "vercel/next.js": 4261,
+      "microsoft/vscode": 8498,
+      "django/django": 3997,
+      "pandas-dev/pandas": 3926,
+      "huggingface/transformers": 5832,
+      "scikit-learn/scikit-learn": 3973,
+      "microsoft/TypeScript": 4213,
+      "kubernetes/kubernetes": 6000,
+      "prometheus/prometheus": 3721,
+      "rust-lang/rust": 3999,
+      "tokio-rs/tokio": 3991,
+      "astral-sh/ruff": 3858,
+      "apache/kafka": 3838
+    }
+  },
+  {
+    "step": "opens a thread (not a reply)",
+    "rows": 32013,
+    "by_repo": {
+      "react/react": 2415,
+      "vercel/next.js": 2697,
+      "microsoft/vscode": 1063,
+      "django/django": 2152,
+      "pandas-dev/pandas": 2259,
+      "huggingface/transformers": 3367,
+      "scikit-learn/scikit-learn": 2251,
+      "microsoft/TypeScript": 2112,
+      "kubernetes/kubernetes": 2721,
+      "prometheus/prometheus": 2258,
+      "rust-lang/rust": 2021,
+      "tokio-rs/tokio": 2105,
+      "astral-sh/ruff": 2518,
+      "apache/kafka": 2074
+    }
+  },
+  {
+    "step": "on a line, with a hunk",
+    "rows": 30808,
+    "by_repo": {
+      "react/react": 2365,
+      "vercel/next.js": 2536,
+      "microsoft/vscode": 1054,
+      "django/django": 2101,
+      "pandas-dev/pandas": 2214,
+      "huggingface/transformers": 3201,
+      "scikit-learn/scikit-learn": 2184,
+      "microsoft/TypeScript": 2064,
+      "kubernetes/kubernetes": 2609,
+      "prometheus/prometheus": 2223,
+      "rust-lang/rust": 1867,
+      "tokio-rs/tokio": 1998,
+      "astral-sh/ruff": 2411,
+      "apache/kafka": 1981
+    }
+  },
+  {
+    "step": "passes the text filters",
+    "rows": 17596,
+    "by_repo": {
+      "react/react": 1623,
+      "vercel/next.js": 1312,
+      "microsoft/vscode": 257,
+      "django/django": 1397,
+      "pandas-dev/pandas": 1702,
+      "huggingface/transformers": 1179,
+      "scikit-learn/scikit-learn": 1406,
+      "microsoft/TypeScript": 1449,
+      "kubernetes/kubernetes": 1237,
+      "prometheus/prometheus": 1176,
+      "rust-lang/rust": 1377,
+      "tokio-rs/tokio": 1313,
+      "astral-sh/ruff": 1163,
+      "apache/kafka": 1005
+    }
+  },
+  {
+    "step": "exact duplicates removed",
+    "rows": 17586,
+    "by_repo": {
+      "microsoft/TypeScript": 1448,
+      "react/react": 1620,
+      "tokio-rs/tokio": 1312,
+      "prometheus/prometheus": 1176,
+      "pandas-dev/pandas": 1701,
+      "django/django": 1396,
+      "scikit-learn/scikit-learn": 1406,
+      "astral-sh/ruff": 1163,
+      "vercel/next.js": 1311,
+      "microsoft/vscode": 257,
+      "apache/kafka": 1005,
+      "kubernetes/kubernetes": 1236,
+      "huggingface/transformers": 1178,
+      "rust-lang/rust": 1377
+    }
+  },
+  {
+    "step": "near duplicates removed",
+    "rows": 17490,
+    "by_repo": {
+      "microsoft/TypeScript": 1445,
+      "react/react": 1615,
+      "tokio-rs/tokio": 1286,
+      "prometheus/prometheus": 1167,
+      "pandas-dev/pandas": 1697,
+      "django/django": 1396,
+      "scikit-learn/scikit-learn": 1375,
+      "astral-sh/ruff": 1161,
+      "vercel/next.js": 1308,
+      "microsoft/vscode": 257,
+      "apache/kafka": 1003,
+      "kubernetes/kubernetes": 1226,
+      "huggingface/transformers": 1178,
+      "rust-lang/rust": 1376
+    }
+  },
+  {
+    "step": "at most 1000 per repo",
+    "rows": 13257,
+    "by_repo": {
+      "microsoft/TypeScript": 1000,
+      "react/react": 1000,
+      "tokio-rs/tokio": 1000,
+      "prometheus/prometheus": 1000,
+      "django/django": 1000,
+      "scikit-learn/scikit-learn": 1000,
+      "pandas-dev/pandas": 1000,
+      "astral-sh/ruff": 1000,
+      "microsoft/vscode": 257,
+      "vercel/next.js": 1000,
+      "apache/kafka": 1000,
+      "kubernetes/kubernetes": 1000,
+      "huggingface/transformers": 1000,
+      "rust-lang/rust": 1000
+    }
+  }
+]
