@@ -511,7 +511,7 @@ def test_legacy_outputs_reproduce_the_s3_copy_rate(tmp_path):
 
 def test_every_system_has_a_backend_and_free_text_flag():
     for name, spec in systems.SYSTEMS.items():
-        assert spec["backend"] in {"local", "gemini", "openai"}, name
+        assert spec["backend"] in {"local", "gemini", "openai", "claude-code"}, name
         assert isinstance(spec["free_text"], bool), name
 
 
@@ -561,3 +561,120 @@ def test_compare_shows_run_to_run_spread(tmp_path):
         judge.judge_seeded(judge.Run(name, tmp_path))
     text = compare.report(compare.load_runs(tmp_path, warn=lambda *_: None))
     assert "| same (structured) | 2 | 0.00 – 0.50 |" in text
+
+
+def test_a_spend_cap_stops_the_run_unfinished(tmp_path):
+    cases = by_title(load_suite("seeded", limit=5))
+    manifest = manifest_for("g", "seeded", cases, model="gemini-3.5-flash-lite")
+    manifest["system"]["backend"] = "gemini"
+    # Each fake review uses 100 input and 20 output tokens: $0.00008 at Gemini prices.
+    result = generate.run(
+        FakeSystem(), cases, tmp_path / "g", manifest, log=lambda *_: None, max_usd=0.0002
+    )
+    assert result["finished"] is None
+    assert len(generate.read_jsonl(tmp_path / "g" / "outputs.jsonl")) == 3
+
+
+def test_a_spend_cap_needs_a_known_price(tmp_path):
+    cases = by_title(load_suite("seeded", limit=1))
+    manifest = manifest_for("g", "seeded", cases, model="unpriced")
+    with pytest.raises(SystemExit, match="no price"):
+        generate.run(FakeSystem(), cases, tmp_path / "g", manifest, max_usd=1.0)
+
+
+# --- Claude Code systems (a fake `claude -p`) ----------------------------------------
+
+
+class FakeClaude:
+    """Stands in for subprocess.run of `claude -p`; replies with the given payloads."""
+
+    def __init__(self, *payloads):
+        self.payloads, self.calls = list(payloads), []
+
+    def __call__(self, cmd, **kwargs):
+        self.calls.append((cmd, kwargs))
+        payload = self.payloads.pop(0)
+        stdout = payload if isinstance(payload, str) else json.dumps(payload)
+        return subprocess.CompletedProcess(cmd, 0, stdout=stdout, stderr="")
+
+
+def claude_reply(result="", structured=None, cost=0.001, **extra):
+    usage = {"input_tokens": 2, "cache_creation_input_tokens": 900, "output_tokens": 40}
+    return {
+        "is_error": False,
+        "result": result,
+        "structured_output": structured,
+        "usage": usage,
+        "total_cost_usd": cost,
+    } | extra
+
+
+def test_claude_code_runs_with_none_of_the_users_setup():
+    fake = FakeClaude(claude_reply("Looks fine."))
+    reply = systems.claude_code("SYS", "the prompt", "claude-haiku-5-5", run=fake)
+    cmd, kwargs = fake.calls[0]
+    assert cmd[:4] == ["claude", "-p", "--model", "claude-haiku-5-5"]
+    for flag, value in (("--setting-sources", ""), ("--tools", ""), ("--system-prompt", "SYS")):
+        assert cmd[cmd.index(flag) + 1] == value
+    assert "--strict-mcp-config" in cmd and "--no-session-persistence" in cmd
+    assert kwargs["input"] == "the prompt" and kwargs["cwd"] == systems.EMPTY_DIR
+    assert (reply.text, reply.input_tokens, reply.output_tokens) == ("Looks fine.", 902, 40)
+    assert reply.cost_usd == 0.001
+
+
+def test_claude_code_json_review_becomes_findings():
+    found = {
+        "file": "a.py",
+        "line_start": 3,
+        "line_end": 3,
+        "severity": "high",
+        "category": "null_check",
+        "claim": "x can be None.",
+        "evidence": "",
+        "suggestion": "",
+        "confidence": 0.8,
+    }
+    fake = FakeClaude(claude_reply(structured={"summary": "s", "findings": [found]}))
+    backend = systems.ClaudeCodeBackend("claude-haiku-5-5", run=fake, system_prompt="S")
+    case = load_suite("seeded", limit=1)[0]
+    result = backend.review(case.request)
+    assert [f.category for f in result.findings] == ["null_check"]
+    assert "--json-schema" in fake.calls[0][0]
+    assert result.usage.cost_usd == 0.001
+
+
+def test_a_usage_limit_stops_the_run_and_it_resumes(tmp_path):
+    cases = by_title(load_suite("seeded", limit=3))
+    limit = {"is_error": True, "result": "Claude AI usage limit reached|1766000000"}
+    fake = FakeClaude(claude_reply("ok one"), limit)
+    backend = systems.ClaudeCodeHunkBackend("claude-haiku-5-5", run=fake, sleep=lambda s: None)
+    manifest = manifest_for("h", "seeded", cases, free_text=True)
+    result = generate.run(backend, cases, tmp_path / "h", manifest, log=lambda *_: None)
+    assert result["finished"] is None
+    rows = generate.read_jsonl(tmp_path / "h" / "outputs.jsonl")
+    assert len(rows) == 1 and rows[0]["cost_usd"] == 0.001
+    fake.payloads = [claude_reply("ok two"), claude_reply("ok three")]
+    result = generate.run(backend, cases, tmp_path / "h", manifest, log=lambda *_: None)
+    assert result["finished"] and result["counts"]["ok"] == 3
+
+
+def test_other_claude_code_failures_retry_then_count_as_errors(tmp_path):
+    fake = FakeClaude("not json", "still not json", "nope")
+    with pytest.raises(systems.ProviderError, match="3 tries"):
+        systems.claude_code("S", "U", "m", run=fake, sleep=lambda s: None)
+    assert len(fake.calls) == 3
+
+
+def test_workers_review_every_case_once(tmp_path):
+    cases = by_title(load_suite("seeded", limit=7))
+    system = FakeSystem()
+    manifest = manifest_for("w", "seeded", cases)
+    result = generate.run(system, cases, tmp_path / "w", manifest, log=lambda *_: None, workers=3)
+    rows = generate.read_jsonl(tmp_path / "w" / "outputs.jsonl")
+    assert sorted(r["case_id"] for r in rows) == sorted(c.id for c in cases)
+    assert system.calls == 7 and result["counts"]["ok"] == 7
+
+
+def test_reported_cost_wins_over_the_price_table():
+    row = {"input_tokens": 1_000_000, "output_tokens": 0, "cost_usd": 0.02}
+    assert m.cost_usd(row, {"input": 1.0, "output": 1.0}) == 0.02

@@ -23,7 +23,6 @@ from . import metrics as m
 from .generate import RUNS_DIR, read_jsonl
 from .suites import ROOT, file_sha256, load_suite
 
-PRICES = json.loads((Path(__file__).parent / "prices.json").read_text())["models"]
 README = ROOT / "README.md"
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 
@@ -73,16 +72,10 @@ def load_runs(runs_dir: Path, warn=print) -> list[dict]:
     return runs
 
 
-def price_of(system: dict) -> dict | None:
-    if system.get("backend") == "local":
-        return {"input": 0.0, "output": 0.0}
-    return PRICES.get(system.get("model"))
-
-
 def usage_cells(runs: list[dict]) -> list[str]:
     """Errors, $ per PR and latency p50 / p95 over all rows of the runs."""
     rows = [r for run in runs for r in run["rows"]]
-    price = price_of(runs[0]["manifest"]["system"])
+    price = m.price_of(runs[0]["manifest"]["system"])
     errors = sum(r["status"] == "error" for r in rows)
     cost = m.nanmean([m.cost_usd(r, price) for r in rows]) if price else math.nan
     latency = [r["latency_s"] for r in rows if r["status"] == "ok" and r["latency_s"]]

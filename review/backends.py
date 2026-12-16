@@ -58,6 +58,7 @@ class Completion:
     text: str
     input_tokens: int = 0
     output_tokens: int = 0
+    cost_usd: float | None = None
 
 
 class ReviewBackend(Protocol):
@@ -99,7 +100,7 @@ class JsonBackend:
 
     def _call(self, prompt: str, result: ReviewResult) -> str:
         reply = self.complete(self.system_prompt, prompt)
-        result.usage.add(reply.input_tokens, reply.output_tokens)
+        result.usage.add(reply.input_tokens, reply.output_tokens, reply.cost_usd)
         result.raw.append(reply.text)
         return reply.text
 
@@ -345,7 +346,7 @@ class LocalBackend:
                 else:
                     used += cost
                     reply = self.generate(hunk)
-                    result.usage.add(reply.input_tokens, reply.output_tokens)
+                    result.usage.add(reply.input_tokens, reply.output_tokens, reply.cost_usd)
                     result.raw.append(reply.text)
                     finding = hunk_finding(f.path, hunk, reply.text)
                     if finding:

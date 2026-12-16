@@ -14,10 +14,12 @@ import argparse
 import json
 
 from . import compare, generate, judge
-from .generate import RUNS_DIR
+from .generate import RUNS_DIR, read_jsonl
+from .metrics import cost_usd, price_of
 from .systems import SYSTEMS, chat_info, make_chat
 
-SYSTEMS_ALL = ["base-3b", "base-3b-3shot", "tuned-v1", "gemini-hunk", "gemini-pr"]
+# gemini-hunk and gemini-pr exist too; the baseline uses Haiku as the cloud model (S8).
+SYSTEMS_ALL = ["base-3b", "base-3b-3shot", "tuned-v1", "haiku-hunk", "haiku-pr"]
 SUITES = ["seeded", "real"]
 ANCHOR = "base-3b"
 
@@ -33,7 +35,23 @@ def state(rid: str) -> str:
     return "done" if json.loads(manifest.read_text()).get("finished") else "partial"
 
 
-def generate_all(systems: list[str], runs: int, suites: list[str]) -> None:
+# Backends billed per token. Claude Code runs on the user's plan: its limit is the
+# plan's usage limit, which stops a run (StopRun), so the dollar cap doesn't apply.
+PAID = {"gemini", "openai"}
+
+
+def spent_usd() -> float:
+    """What every paid run in eval/runs has cost so far."""
+    total = 0.0
+    for manifest in RUNS_DIR.glob("*/manifest.json"):
+        system = json.loads(manifest.read_text())["system"]
+        price = price_of(system)
+        if price and system.get("backend") in PAID:
+            total += sum(cost_usd(r, price) for r in read_jsonl(manifest.parent / "outputs.jsonl"))
+    return total
+
+
+def generate_all(systems: list[str], runs: int, suites: list[str], max_usd: float) -> None:
     # Run by run, so the first run of every system is finished before the second starts.
     for k in range(1, runs + 1):
         for system in systems:
@@ -42,7 +60,14 @@ def generate_all(systems: list[str], runs: int, suites: list[str]) -> None:
                 if state(rid) == "done":
                     continue
                 args = ["--system", system, "--suite", suite, "--run-id", rid]
-                generate.main(args + (["--resume"] if state(rid) == "partial" else []))
+                args += ["--resume"] if state(rid) == "partial" else []
+                if SYSTEMS[system]["backend"] in PAID:
+                    left = max_usd - spent_usd()
+                    if left <= 0:
+                        print(f"spend cap ${max_usd:.2f} reached; skipping {rid}")
+                        continue
+                    args += ["--max-usd", f"{left:.4f}"]
+                generate.main(args)
 
 
 def finished(prefix: str) -> list[str]:
@@ -75,11 +100,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--systems", nargs="+", default=SYSTEMS_ALL, choices=sorted(SYSTEMS))
     parser.add_argument("--suites", nargs="+", default=SUITES)
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--max-usd", type=float, default=10.0, help="for all paid runs together")
     parser.add_argument("--classifier", default="ollama:qwen2.5:7b")
     parser.add_argument("--judge", default="ollama:qwen2.5:7b")
     args = parser.parse_args(argv)
     if args.stage == "generate":
-        generate_all(args.systems, args.runs, args.suites)
+        generate_all(args.systems, args.runs, args.suites, args.max_usd)
     elif args.stage == "judge":
         judge_all(args.classifier, args.judge, args.systems)
     else:

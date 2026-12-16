@@ -6,9 +6,11 @@ cases; a resample takes the same cases from every run and averages the statistic
 over the runs. Undefined values (no bugs, no findings) are NaN and left out.
 """
 
+import json
 import math
 import warnings
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 
@@ -205,8 +207,21 @@ def percentile(values: list[float], q: float) -> float:
     return float(np.percentile(values, q)) if values else math.nan
 
 
+PRICES = json.loads((Path(__file__).parent / "prices.json").read_text())["models"]
+
+
+def price_of(system: dict) -> dict | None:
+    """$ per million tokens for a run's system; local models are free."""
+    if system.get("backend") == "local":
+        return {"input": 0.0, "output": 0.0}
+    return PRICES.get(system.get("model"))
+
+
 def cost_usd(row: dict, price: dict | None) -> float:
-    """What a case cost at a per-million-token price; NaN if the price isn't known."""
+    """What a case cost: as the provider reported it, else at a per-million-token
+    price; NaN if neither is known."""
+    if row.get("cost_usd") is not None:
+        return row["cost_usd"]
     if price is None:
         return math.nan
     return (row["input_tokens"] * price["input"] + row["output_tokens"] * price["output"]) / 1e6
