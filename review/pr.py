@@ -38,12 +38,28 @@ class Skipped:
 
 
 @dataclass
+class Usage:
+    """Tokens a review used, summed over its model calls; the eval prices runs from this."""
+
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0  # including any thinking tokens, which are billed as output
+
+    def add(self, input_tokens: int, output_tokens: int) -> None:
+        self.calls += 1
+        self.input_tokens += input_tokens
+        self.output_tokens += output_tokens
+
+
+@dataclass
 class ReviewResult:
     findings: list[Finding] = field(default_factory=list)
     summary: str = ""
     skipped: list[Skipped] = field(default_factory=list)
     # Problems that didn't stop the review: dropped findings, a failed repair.
     errors: list[str] = field(default_factory=list)
+    usage: Usage = field(default_factory=Usage)
+    raw: list[str] = field(default_factory=list)  # each model reply, unparsed, for the eval
 
 
 def approx_tokens(text: str) -> int:

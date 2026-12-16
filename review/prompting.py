@@ -48,3 +48,19 @@ def render_chatml(messages: list[dict], add_generation_prompt: bool = True) -> s
 def local_prompt(diff_hunk: str) -> str:
     """The complete raw prompt for reviewing one hunk with the local model."""
     return render_chatml(build_messages(diff_hunk))
+
+
+def pick_fewshot(train_rows: list[dict], n: int = 3) -> list[dict]:
+    """The few-shot examples: the first `n` short training rows (never test rows)."""
+    picks = [r for r in train_rows if len(r["body"]) < 200 and len(r["diff_hunk"]) < 600]
+    return picks[:n]
+
+
+def fewshot_prompt(diff_hunk: str, shots: list[dict]) -> str:
+    """Raw ChatML prompt with `shots` as earlier user/assistant turns."""
+    msgs = build_messages(diff_hunk)[:1]
+    for ex in shots:
+        msgs.append({"role": "user", "content": user_turn(ex["diff_hunk"])})
+        msgs.append({"role": "assistant", "content": ex["body"]})
+    msgs.append({"role": "user", "content": user_turn(diff_hunk)})
+    return render_chatml(msgs)

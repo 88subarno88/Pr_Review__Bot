@@ -1,0 +1,60 @@
+# eval/
+
+The evaluation harness, in three stages (ADR 0004). Run every command from the repo
+root.
+
+```bash
+# 1. Generate: a system on a suite. Needs a clean working tree.
+uv run python -m eval.generate --system tuned-v1 --suite seeded
+uv run python -m eval.generate --system tuned-v1 --suite real
+
+# 2. Judge a saved run. This never calls the system again.
+uv run python -m eval.judge seeded --run <run_id> --classifier ollama:qwen2.5:7b
+uv run python -m eval.judge pairwise --run <run_id> --against <other_run_id> --judge ollama:qwen2.5:7b
+uv run python -m eval.judge pairwise --run <run_id> --against human --judge gemini:gemini-3.5-flash-lite
+
+# 3. Compare: tables with 95% bootstrap intervals, written to eval/results.md.
+uv run python -m eval.compare --baseline base-3b [--readme]
+```
+
+`make eval-smoke` runs all three stages on 10 seeded and 10 real cases (about two
+minutes), into `eval/smoke/`.
+
+## Systems and suites
+
+| System | What it is |
+|---|---|
+| `base-3b` | `qwen2.5-coder:3b`, untuned, given the training prompt (Ollama) |
+| `base-3b-3shot` | the same, with 3 training examples as earlier turns |
+| `tuned-v1` | the fine-tuned `pr-reviewer` (Ollama) |
+| `gemini-pr` | the bot's default: Gemini, JSON findings (needs `GEMINI_API_KEY`) |
+| `openai` | any OpenAI-compatible server (`OPENAI_BASE_URL`, `OPENAI_MODEL`, `OPENAI_API_KEY`) |
+
+| Suite | Cases |
+|---|---|
+| `seeded` | `bench/data`: 250 bugs and 60 controls; `--split visible` (the default) leaves out the 20% hidden set |
+| `real` | dataset v2's test split: 1,122 real review comments |
+| `real-ood` | dataset v2's held-out repo (prometheus): 1,000 comments |
+| `real-v1` | v1's 142-row test split, for the legacy outputs (`python -m eval.legacy`) |
+
+`--limit N` takes the first N cases of a fixed shuffle, so every system gets the
+same N.
+
+Judges and classifiers are given as `ollama:<model>`, `gemini:<model>` or
+`openai:<model>`.
+
+## Files
+
+```
+eval/runs/<run_id>/
+  manifest.json          commit, prompts, model and digest, suite and case hashes
+  outputs.jsonl          one row per case: findings, text, raw replies, status, latency, tokens
+  classified/<model>.jsonl         classifier labels (free-text systems, seeded suite)
+  judged/seeded__<scorer>.json     matcher results per case
+  pairwise/<other>__<judge>__<ref|noref>.json(l)   verdicts in both orders
+eval/prices.json         $ per million tokens, with source and date
+eval/results.md          written by compare
+```
+
+The hand check of the classifier: `python -m eval.classify --run <run_id>
+--classifier ollama:qwen2.5:7b --out sheet.md` writes 50 labels to mark.

@@ -2,7 +2,7 @@
 # Commands run through uv so they use the locked environment.
 RUN ?= uv run --frozen
 
-.PHONY: check lint test format bench
+.PHONY: check lint test format bench eval-smoke
 
 ## Lint and unit tests: what CI runs.
 check: lint test
@@ -23,3 +23,20 @@ format:
 ## Rebuild the seeded-bug benchmark from the pinned source repos (~3 min, needs network).
 bench:
 	$(RUN) python -m bench.build
+
+## Eval smoke test (~2 min, needs Ollama with qwen2.5-coder:3b, pr-reviewer and two judges):
+## 10 seeded and 10 real cases through generate, judge (twice) and compare, in eval/smoke.
+SMOKE = eval/smoke
+JUDGE ?= ollama:qwen2.5:7b
+JUDGE2 ?= ollama:qwen2.5:3b
+eval-smoke:
+	rm -rf $(SMOKE)
+	$(RUN) python -m eval.generate --runs-dir $(SMOKE) --run-id seeded-base --system base-3b --suite seeded --limit 10 --allow-dirty
+	$(RUN) python -m eval.generate --runs-dir $(SMOKE) --run-id real-base --system base-3b --suite real --limit 10 --allow-dirty
+	$(RUN) python -m eval.generate --runs-dir $(SMOKE) --run-id real-tuned --system tuned-v1 --suite real --limit 10 --allow-dirty
+	$(RUN) python -m eval.judge --runs-dir $(SMOKE) seeded --run seeded-base --classifier $(JUDGE)
+	$(RUN) python -m eval.judge --runs-dir $(SMOKE) pairwise --run real-tuned --against real-base --judge $(JUDGE)
+	sha256sum $(SMOKE)/*/outputs.jsonl > $(SMOKE)/outputs.sha256
+	$(RUN) python -m eval.judge --runs-dir $(SMOKE) pairwise --run real-tuned --against real-base --judge $(JUDGE2)
+	sha256sum --check --quiet $(SMOKE)/outputs.sha256 && echo "second judge: outputs unchanged"
+	$(RUN) python -m eval.compare --runs-dir $(SMOKE) --baseline base-3b

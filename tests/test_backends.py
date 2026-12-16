@@ -175,6 +175,57 @@ def test_openai_compatible_refusal_is_an_error(respx_mock):
         OpenAICompatBackend("http://vllm.test/v1", "m", system_prompt="S").review(REQUEST)
 
 
+# Token usage, which the eval prices runs from
+
+
+def test_gemini_counts_thinking_tokens_as_output(respx_mock):
+    respx_mock.post(GEMINI_URL).respond(json=fixture("gemini_generate.json"))
+    result = GeminiBackend("k", system_prompt="SYS", sleep=no_sleep).review(REQUEST)
+    assert (result.usage.calls, result.usage.input_tokens) == (1, 1043)
+    assert result.usage.output_tokens == 187 + 290
+    assert len(result.raw) == 1
+
+
+def test_a_repair_retry_counts_both_calls(respx_mock):
+    respx_mock.post(GEMINI_URL).mock(
+        side_effect=[
+            httpx.Response(200, json=gemini_reply("not json")),
+            httpx.Response(200, json=fixture("gemini_generate.json")),
+        ]
+    )
+    result = GeminiBackend("k", system_prompt="SYS", sleep=no_sleep).review(REQUEST)
+    assert result.usage.calls == 2 and result.raw[0] == "not json"
+    assert len(result.findings) == 1
+
+
+def test_openai_compatible_usage_and_custom_schema(respx_mock):
+    route = respx_mock.post(OPENAI).respond(json=fixture("openai_chat.json"))
+    backend = OpenAICompatBackend("http://vllm.test/v1", "m", system_prompt="S", temperature=0.0)
+    schema = {"type": "object", "properties": {}}
+    reply = backend.complete("S", "U", schema)
+    assert (reply.input_tokens, reply.output_tokens) == (704, 169)
+    body = sent_json(route)
+    assert body["response_format"]["json_schema"]["schema"] == schema
+    assert body["temperature"] == 0.0
+
+
+def test_openai_compatible_sends_no_temperature_by_default(respx_mock):
+    route = respx_mock.post(OPENAI).respond(json=fixture("openai_chat.json"))
+    OpenAICompatBackend("http://vllm.test/v1", "m", system_prompt="S").review(REQUEST)
+    assert "temperature" not in sent_json(route)
+
+
+def test_local_usage_and_custom_prompt(respx_mock):
+    route = respx_mock.post(OLLAMA).respond(json=fixture("ollama_generate.json"))
+    result = LocalBackend(prompt=lambda hunk: f"PROMPT {len(hunk)}").review(REQUEST)
+    assert sent_json(route)["prompt"].startswith("PROMPT ")
+    assert (result.usage.calls, result.usage.input_tokens, result.usage.output_tokens) == (
+        1,
+        144,
+        72,
+    )
+
+
 # Local (Ollama)
 
 

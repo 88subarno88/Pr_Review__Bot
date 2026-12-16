@@ -1,0 +1,195 @@
+"""Stage 1: run a system on a suite and save everything a judge could need.
+
+    python -m eval.generate --system base-3b --suite seeded [--limit 50]
+
+Writes eval/runs/<run_id>/outputs.jsonl (one row per case: findings, the review as
+text, raw replies, status, latency, tokens) and manifest.json (git commit, prompt
+and dataset hashes, model and digest, settings). Refuses to run on a working tree
+with uncommitted changes unless given --allow-dirty, which the manifest records.
+"""
+
+import argparse
+import hashlib
+import json
+import platform
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+from review.findings import Finding
+from review.pr import ReviewResult
+
+from .suites import ROOT, SPLITS, SUITE_FILES, Case, load_suite, suite_info
+from .systems import SYSTEMS, make_system, system_info
+
+RUNS_DIR = ROOT / "eval" / "runs"
+PROMPTS_DIR = ROOT / "prompts"
+# Run outputs don't make the tree dirty: they are what a run writes.
+OUTPUT_DIRS = ("eval/runs", "eval/smoke")
+
+
+def now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def git_state(root: Path = ROOT) -> dict:
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=root, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    excluded = [f":(exclude){d}" for d in OUTPUT_DIRS]
+    changes = git("status", "--porcelain", "--", ".", *excluded)
+    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(changes)}
+
+
+def prompt_hashes(directory: Path = PROMPTS_DIR) -> dict:
+    return {
+        p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(directory.iterdir())
+        if p.is_file()
+    }
+
+
+def review_text(findings: list[Finding]) -> str:
+    """The review as its author would read it: what the pairwise judge compares."""
+    parts = []
+    for f in findings:
+        lines = [f.claim]
+        if f.evidence:
+            lines.append(f"Why: {f.evidence}")
+        if f.suggestion:
+            lines.append(f"```suggestion\n{f.suggestion}\n```")
+        parts.append("\n".join(lines))
+    return "\n\n".join(parts)
+
+
+def status_of(result: ReviewResult | None) -> str:
+    """ok, error (the call failed or no usable reply) or not_reviewed (everything skipped)."""
+    if result is None or (result.errors and not result.findings):
+        return "error"
+    if result.usage.calls == 0:
+        return "not_reviewed"
+    return "ok"
+
+
+def output_row(case: Case, result: ReviewResult | None, error: str | None, latency: float) -> dict:
+    result = result or ReviewResult()
+    usage = result.usage
+    return {
+        "case_id": case.id,
+        "status": "error" if error else status_of(result),
+        "error": error or ("; ".join(result.errors) if status_of(result) == "error" else None),
+        "findings": [f.model_dump() for f in result.findings],
+        "summary": result.summary,
+        "text": review_text(result.findings),
+        "raw": result.raw,
+        "skipped": [{"path": s.path, "reason": s.reason} for s in result.skipped],
+        "errors": result.errors,
+        "latency_s": round(latency, 3),
+        "calls": usage.calls,
+        "input_tokens": usage.input_tokens,
+        "output_tokens": usage.output_tokens,
+        "tokens_per_s": round(usage.output_tokens / latency, 1) if latency > 0 else None,
+    }
+
+
+def review_case(backend, case: Case, clock=time.perf_counter) -> dict:
+    start = clock()
+    try:
+        result, error = backend.review(case.request), None
+    except Exception as exc:  # any failure is recorded and counted, never scored
+        result, error = None, f"{type(exc).__name__}: {' '.join(str(exc).split())}"[:500]
+    return output_row(case, result, error, clock() - start)
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with open(path) as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def write_json(path: Path, data: dict) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    tmp.replace(path)
+
+
+def run(backend, cases: list[Case], out_dir: Path, manifest: dict, log=print) -> dict:
+    """Review every case not yet in out_dir/outputs.jsonl; returns the finished manifest."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    outputs = out_dir / "outputs.jsonl"
+    done = {row["case_id"] for row in read_jsonl(outputs)}
+    write_json(out_dir / "manifest.json", manifest)
+    with open(outputs, "a") as f:
+        for i, case in enumerate(cases, 1):
+            if case.id in done:
+                continue
+            row = review_case(backend, case)
+            f.write(json.dumps(row, ensure_ascii=True) + "\n")
+            f.flush()
+            log(f"[{i}/{len(cases)}] {case.id} {row['status']} {row['latency_s']}s")
+    rows = read_jsonl(outputs)
+    counts = {s: sum(r["status"] == s for r in rows) for s in ("ok", "error", "not_reviewed")}
+    manifest |= {"finished": now(), "counts": counts}
+    write_json(out_dir / "manifest.json", manifest)
+    return manifest
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--system", required=True, choices=sorted(SYSTEMS))
+    parser.add_argument("--suite", required=True, choices=sorted(SUITE_FILES))
+    parser.add_argument("--split", default="visible", choices=SPLITS, help="seeded suite only")
+    parser.add_argument("--limit", type=int, help="only the first N cases of the fixed order")
+    parser.add_argument("--run-id", help="default: <suite>--<system>--<UTC time>")
+    parser.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
+    parser.add_argument("--resume", action="store_true", help="continue an unfinished run")
+    parser.add_argument("--allow-dirty", action="store_true")
+    args = parser.parse_args(argv)
+
+    git = git_state()
+    if git["dirty"] and not args.allow_dirty:
+        raise SystemExit(
+            "Error: the working tree has uncommitted changes, so this run couldn't be tied "
+            "to a commit. Commit first, or pass --allow-dirty (recorded in the manifest)."
+        )
+    stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
+    run_id = args.run_id or f"{args.suite}--{args.system}--{stamp}"
+    out_dir = args.runs_dir / run_id
+    cases = load_suite(args.suite, args.split, args.limit)
+    suite = suite_info(args.suite, args.split, cases) | {"limit": args.limit}
+
+    if out_dir.exists():
+        if not args.resume:
+            raise SystemExit(f"Error: {out_dir} exists; pass --resume to continue it.")
+        old = json.loads((out_dir / "manifest.json").read_text())
+        if old["system"]["name"] != args.system or old["suite"] != suite:
+            raise SystemExit(f"Error: {out_dir} was a different system or suite; not resuming.")
+        if old["git"]["commit"] != git["commit"]:
+            raise SystemExit(f"Error: {out_dir} was started at another commit; not resuming.")
+
+    backend = make_system(args.system)
+    manifest = {
+        "run_id": run_id,
+        "started": now(),
+        "finished": None,
+        "command": " ".join(["python -m eval.generate", *(argv or sys.argv[1:])]),
+        "git": git | {"allow_dirty": args.allow_dirty},
+        "system": system_info(args.system, backend),
+        "suite": suite,
+        "prompts": prompt_hashes(),
+        "python": platform.python_version(),
+    }
+    if args.resume and out_dir.exists():
+        manifest |= {"started": old["started"], "resumed": now()}
+    print(f"run {run_id}: {args.system} on {len(cases)} {args.suite} cases")
+    finished = run(backend, cases, out_dir, manifest)
+    print(f"done: {finished['counts']} -> {out_dir}")
+
+
+if __name__ == "__main__":
+    main()

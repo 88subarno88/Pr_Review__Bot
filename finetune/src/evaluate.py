@@ -1,3 +1,6 @@
+"""The v1 evaluation, kept so v1's numbers can be reproduced. Superseded by eval/
+(ADR 0004): don't use it for new results."""
+
 import json
 import os
 import re
