@@ -30,6 +30,7 @@ class CaseScore:
     false_positives: int
     location_only: int  # false positives at a bug's location with the wrong category
     matched: list[int | None] = field(default_factory=list)  # finding index per bug
+    unmatched: list[int] = field(default_factory=list)  # indices of the false positives
 
 
 def near(finding: Finding, bug: Bug, tolerance: int = LINE_TOLERANCE) -> bool:
@@ -57,13 +58,14 @@ def score(findings: list[Finding], bugs: list[Bug]) -> CaseScore:
     duplicates = {
         i for i, f in enumerate(findings) if i not in used and any(hits(f, bug) for bug in bugs)
     }
-    unmatched = [f for i, f in enumerate(findings) if i not in used and i not in duplicates]
-    location_only = sum(1 for f in unmatched if any(near(f, bug) for bug in bugs))
+    unmatched = [i for i in range(len(findings)) if i not in used and i not in duplicates]
+    location_only = sum(1 for i in unmatched if any(near(findings[i], bug) for bug in bugs))
     return CaseScore(
         hits=[i is not None for i in matched],
         false_positives=len(unmatched),
         location_only=location_only,
         matched=matched,
+        unmatched=unmatched,
     )
 
 

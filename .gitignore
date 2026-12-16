@@ -22,3 +22,8 @@ finetune/results/preds_cache.json
 
 # Clones of the benchmark seed repos (python -m bench.build fetches them).
 bench/.cache/
+
+# make eval-smoke output; real runs go in eval/runs and are committed.
+eval/smoke/
+# Unfinished-run temp files.
+eval/runs/**/*.tmp

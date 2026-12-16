@@ -9,6 +9,8 @@ import logging
 import os
 import re
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
@@ -49,6 +51,15 @@ REPAIR = (
 )
 
 
+@dataclass
+class Completion:
+    """One model reply and the tokens it cost."""
+
+    text: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
 class ReviewBackend(Protocol):
     name: str
     needs_base_files: bool  # whether the bot should fetch pre-change files for context
@@ -71,7 +82,8 @@ def load_system_prompt(path: Path = SYSTEM_PROMPT_PATH) -> str:
 class JsonBackend:
     """A whole-PR review from a model that can be held to REVIEW_SCHEMA.
 
-    Subclasses implement `complete(system, user) -> str` for one provider.
+    Subclasses implement `complete(system, user, schema) -> Completion` for one
+    provider. The eval's judge and classifier call `complete` with their own schemas.
     """
 
     name = "json"
@@ -82,28 +94,36 @@ class JsonBackend:
         self.system_prompt = system_prompt or load_system_prompt()
         self.sleep = sleep
 
-    def complete(self, system: str, user: str) -> str:
+    def complete(self, system: str, user: str, schema: dict = REVIEW_SCHEMA) -> Completion:
         raise NotImplementedError
+
+    def _call(self, prompt: str, result: ReviewResult) -> str:
+        reply = self.complete(self.system_prompt, prompt)
+        result.usage.add(reply.input_tokens, reply.output_tokens)
+        result.raw.append(reply.text)
+        return reply.text
 
     def review(self, request: ReviewRequest) -> ReviewResult:
         prompt, skipped = build_pr_prompt(request)
+        result = ReviewResult(skipped=skipped)
         if prompt is None:
-            return ReviewResult(skipped=skipped)
+            return result
 
-        reply = self.complete(self.system_prompt, prompt)
         try:
-            summary, findings, dropped = parse_review(reply)
+            result.summary, result.findings, result.errors = parse_review(
+                self._call(prompt, result)
+            )
         except ValueError as first:
             log.warning("%s reply unusable (%s); one repair retry", self.name, first)
             repair = f"{prompt}\n\n---\n\n{REPAIR.format(error=first)}"
-            reply = self.complete(self.system_prompt, repair)
             try:
-                summary, findings, dropped = parse_review(reply)
+                result.summary, result.findings, result.errors = parse_review(
+                    self._call(repair, result)
+                )
             except ValueError as second:
                 log.error("%s reply still unusable after the repair retry: %s", self.name, second)
-                error = f"The {self.name} reply was not valid JSON, even after one retry."
-                return ReviewResult(skipped=skipped, errors=[error])
-        return ReviewResult(findings, summary, skipped, dropped)
+                result.errors = [f"The {self.name} reply was not valid JSON, even after one retry."]
+        return result
 
 
 class GeminiBackend(JsonBackend):
@@ -126,14 +146,14 @@ class GeminiBackend(JsonBackend):
     def label(self) -> str:
         return f"Gemini ({self.model})"
 
-    def complete(self, system: str, user: str) -> str:
+    def complete(self, system: str, user: str, schema: dict = REVIEW_SCHEMA) -> Completion:
         # No temperature: Gemini 3 models ignore sampling settings, and later ones reject them.
         payload = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {
                 "responseMimeType": "application/json",
-                "responseJsonSchema": REVIEW_SCHEMA,
+                "responseJsonSchema": schema,
                 "maxOutputTokens": self.max_output_tokens,
             },
         }
@@ -150,9 +170,15 @@ class GeminiBackend(JsonBackend):
         candidate = candidates[0]
         if candidate.get("finishReason") not in (None, "STOP"):
             log.warning("Gemini stopped early: %s", candidate.get("finishReason"))
-        log.info("Gemini usage: %s", data.get("usageMetadata"))
+        usage = data.get("usageMetadata") or {}
+        log.info("Gemini usage: %s", usage)
         parts = (candidate.get("content") or {}).get("parts") or []
-        return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        return Completion(
+            "".join(p.get("text", "") for p in parts if not p.get("thought")),
+            usage.get("promptTokenCount", 0),
+            # Thinking tokens are billed as output.
+            usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0),
+        )
 
 
 class OpenAICompatBackend(JsonBackend):
@@ -169,16 +195,18 @@ class OpenAICompatBackend(JsonBackend):
         *,
         client: httpx.Client | None = None,
         system_prompt: str | None = None,
+        temperature: float | None = None,  # None: the server's default
         sleep=time.sleep,
     ):
         super().__init__(client, system_prompt, sleep)
         self.base_url, self.model, self.api_key = base_url.rstrip("/"), model, api_key
+        self.temperature = temperature
 
     @property
     def label(self) -> str:
         return f"{self.model} (OpenAI-compatible API)"
 
-    def complete(self, system: str, user: str) -> str:
+    def complete(self, system: str, user: str, schema: dict = REVIEW_SCHEMA) -> Completion:
         payload = {
             "model": self.model,
             "messages": [
@@ -187,9 +215,11 @@ class OpenAICompatBackend(JsonBackend):
             ],
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": "review", "strict": True, "schema": REVIEW_SCHEMA},
+                "json_schema": {"name": "reply", "strict": True, "schema": schema},
             },
         }
+        if self.temperature is not None:
+            payload["temperature"] = self.temperature
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else None
         data = post_json(
             self.client,
@@ -201,8 +231,13 @@ class OpenAICompatBackend(JsonBackend):
         message = ((data.get("choices") or [{}])[0]).get("message") or {}
         if message.get("refusal"):
             raise ProviderError(f"{self.model} refused: {message['refusal']}")
-        log.info("%s usage: %s", self.model, data.get("usage"))
-        return message.get("content") or ""
+        usage = data.get("usage") or {}
+        log.info("%s usage: %s", self.model, usage)
+        return Completion(
+            message.get("content") or "",
+            usage.get("prompt_tokens", 0),
+            usage.get("completion_tokens", 0),
+        )
 
 
 # The local model writes one free-text comment per hunk. Its code fences are
@@ -251,7 +286,10 @@ def hunk_finding(path: str, hunk: str, reply: str) -> Finding | None:
 
 
 class LocalBackend:
-    """The fine-tuned model on Ollama: one comment per hunk, sent the exact training prompt."""
+    """The fine-tuned model on Ollama: one comment per hunk, sent the exact training prompt.
+
+    `prompt` builds the raw prompt for a hunk; the eval passes a few-shot one.
+    """
 
     name = "local"
     needs_base_files = False
@@ -264,9 +302,10 @@ class LocalBackend:
         client: httpx.Client | None = None,
         max_hunk_tokens: int = MAX_HUNK_TOKENS,
         token_budget: int = LOCAL_TOKEN_BUDGET,
+        prompt: Callable[[str], str] = local_prompt,
         sleep=time.sleep,
     ):
-        self.url, self.model = url.rstrip("/"), model
+        self.url, self.model, self.prompt = url.rstrip("/"), model, prompt
         self.client = client or make_client()
         self.max_hunk_tokens, self.token_budget = max_hunk_tokens, token_budget
         self.sleep = sleep
@@ -275,16 +314,18 @@ class LocalBackend:
     def label(self) -> str:
         return f"the fine-tuned local model ({self.model}, Ollama)"
 
-    def generate(self, hunk: str) -> str:
+    def generate(self, hunk: str) -> Completion:
         payload = {
             "model": self.model,
-            "prompt": local_prompt(hunk),
+            "prompt": self.prompt(hunk),
             "raw": True,
             "stream": False,
             "options": LOCAL_OPTIONS,
         }
         data = post_json(self.client, f"{self.url}/api/generate", payload, sleep=self.sleep)
-        return data.get("response", "")
+        return Completion(
+            data.get("response", ""), data.get("prompt_eval_count", 0), data.get("eval_count", 0)
+        )
 
     def review(self, request: ReviewRequest) -> ReviewResult:
         result, used = ReviewResult(), 0
@@ -303,7 +344,10 @@ class LocalBackend:
                     reason = f"{where} over the PR token budget ({self.token_budget:,})"
                 else:
                     used += cost
-                    finding = hunk_finding(f.path, hunk, self.generate(hunk))
+                    reply = self.generate(hunk)
+                    result.usage.add(reply.input_tokens, reply.output_tokens)
+                    result.raw.append(reply.text)
+                    finding = hunk_finding(f.path, hunk, reply.text)
                     if finding:
                         result.findings.append(finding)
                     continue

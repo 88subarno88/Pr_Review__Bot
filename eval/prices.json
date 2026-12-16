@@ -1,0 +1,11 @@
+{
+  "note": "US dollars per million tokens, paid tier, standard (not batch). Models served on this machine through Ollama cost $0 and are not listed. Output includes thinking tokens.",
+  "checked": "2026-12-17",
+  "models": {
+    "gemini-3.5-flash-lite": {
+      "input": 0.3,
+      "output": 2.5,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing"
+    }
+  }
+}

@@ -10,9 +10,12 @@ import json
 
 from config import FINETUNE_DIR
 
-from review.prompting import build_messages, render_chatml, user_turn
+from review.prompting import build_messages, fewshot_prompt, pick_fewshot
 
 __all__ = ["build_messages", "load_jsonl", "to_text", "load_fewshot", "build_fewshot_prompt"]
+
+# The bot and the eval build the few-shot prompt too, so it lives in review.prompting.
+build_fewshot_prompt = fewshot_prompt
 
 
 def load_jsonl(path):
@@ -29,19 +32,7 @@ def to_text(example, tokenizer):
 
 
 # --- few-shot "strong prompt" baseline -------------------------------------
-# Loaded from TRAIN (never test -> no leakage). train.jsonl is already shuffled
-# with a fixed seed, so the first N short examples are deterministic.
+# Loaded from TRAIN (never test -> no leakage); the file order is fixed, so the
+# first N short examples are deterministic.
 def load_fewshot(n=3, path=FINETUNE_DIR / "data" / "v2" / "train.jsonl"):
-    rows = load_jsonl(path)
-    picks = [r for r in rows if len(r["body"]) < 200 and len(r["diff_hunk"]) < 600]
-    return picks[:n]
-
-
-def build_fewshot_prompt(diff_hunk: str, shots) -> str:
-    """Raw ChatML prompt with `shots` as earlier user/assistant turns."""
-    msgs = build_messages(diff_hunk)[:1]
-    for ex in shots:
-        msgs.append({"role": "user", "content": user_turn(ex["diff_hunk"])})
-        msgs.append({"role": "assistant", "content": ex["body"]})
-    msgs.append({"role": "user", "content": user_turn(diff_hunk)})
-    return render_chatml(msgs)
+    return pick_fewshot(load_jsonl(path), n)
