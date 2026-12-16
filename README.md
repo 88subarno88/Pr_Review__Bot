@@ -33,11 +33,14 @@ flowchart TD
     PR["GitHub PR<br/>(diff hunks)"] --> Bot["python -m review"]
     Bot --> Switch{"BACKEND<br/>env var"}
 
-    Switch -->|"gemini (default / CI)"| Gemini["Gemini API<br/>whole-PR context<br/>structured report"]
-    Switch -->|"local (self-hosted)"| Ollama["Ollama @ localhost:11434<br/>pr-reviewer (GGUF)<br/>per-hunk, terse review"]
+    Switch -->|"gemini (default / CI)"| Gemini["Gemini API<br/>whole PR, schema-constrained JSON"]
+    Switch -->|"openai"| OAI["OpenAI-compatible API<br/>(vLLM, Ollama /v1, hosted)"]
+    Switch -->|"local (self-hosted)"| Ollama["Ollama @ localhost:11434<br/>pr-reviewer (GGUF)<br/>one comment per hunk"]
 
-    Gemini --> Post["pr.create_review()"]
-    Ollama --> Post
+    Gemini --> Findings["list of Finding<br/>(pydantic-validated)"]
+    OAI --> Findings
+    Ollama --> Findings
+    Findings --> Post["render + pr.create_review()"]
     Post --> Out["Review posted to GitHub"]
 
     classDef io fill:#eceff1,stroke:#455a64,stroke-width:2px,color:#0d1b2a;
@@ -45,9 +48,9 @@ flowchart TD
     classDef gem fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d1b2a;
     classDef loc fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#0d1b2a;
 
-    class PR,Bot,Post,Out io;
+    class PR,Bot,Findings,Post,Out io;
     class Switch decision;
-    class Gemini gem;
+    class Gemini,OAI gem;
     class Ollama loc;
 ```
 
@@ -171,7 +174,8 @@ model returns a parameterized fix:
 
 ## The PR bot
 
-The bot (`review/bot.py`) has two backends, picked by the `BACKEND` env var:
+The bot (`python -m review`) has three backends, picked by the `BACKEND` env var
+(see `.env.example`):
 
 ```bash
 # Gemini (default; used by the GitHub Action)
@@ -179,11 +183,35 @@ REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 
 # Local fine-tuned model (free, self-hosted)
 BACKEND=local REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
+
+# Any OpenAI-compatible server: vLLM, a hosted model, or Ollama's /v1
+BACKEND=openai OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_MODEL=qwen2.5-coder:3b \
+  REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
+
+# Print the review instead of posting it
+DRY_RUN=1 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 ```
 
-Both post a review to the PR. The local backend reviews one diff hunk at a time
-(how the model was trained). The Gemini backend sends the whole PR with full-file
-context.
+Every backend returns the same thing: a list of `Finding`s (`review/findings.py`),
+each with a file, a line range in the new file, a severity, a category, a claim,
+the evidence, an optional replacement and a confidence. The categories are the
+seeded-bug benchmark's, plus `other`.
+
+- **Gemini and OpenAI-compatible** backends review the whole PR in one call, with a
+  real system instruction and the reply held to a JSON schema. Diff lines are
+  numbered so findings point at real lines. A reply that isn't valid JSON gets one
+  repair retry; a single invalid finding is dropped and logged.
+- **The local backend** reviews one diff hunk at a time, as the model was trained,
+  and turns each comment into a finding that spans the hunk.
+- **Budgets, not silent cuts.** Diffs that are too large, pre-change files that
+  don't fit the token budget, and hunks too long for the 3B model are skipped and
+  listed in the review under "Not fully reviewed".
+- Every provider call has a timeout and retries with backoff on 429 and 5xx
+  (`review/http.py`). The adapters call the HTTP APIs directly, with no SDKs;
+  [ADR 0002](docs/adr/0002-own-provider-adapters.md) says why.
+
+When you use Ollama's `/v1` endpoint for whole-PR reviews, raise its context
+window (`OLLAMA_CONTEXT_LENGTH`); the default is far smaller than a PR.
 
 Note: local mode only works for self-hosted runs. The GitHub Action runs on
 GitHub's servers and can't reach `localhost:11434`, so CI uses the API backend.
@@ -263,9 +291,14 @@ The `BACKEND` switch lets you pick per run.
 ## Repo layout
 
 ```
-review/bot.py               # PR bot: Gemini + local backends (python -m review)
+review/bot.py               # PR bot: fetch the PR, review, post (python -m review)
+review/backends.py          # Gemini, OpenAI-compatible and local adapters
+review/findings.py          # Finding schema and reply parsing
+review/pr.py                # review request/result, diff budgets and line numbers
+review/http.py              # timeout + retry with backoff for every provider call
+review/render.py            # findings -> GitHub review body
 review/prompting.py         # local-model prompt, shared by training, eval and bot
-prompts/system_prompt.txt   # reviewer prompt (Gemini backend)
+prompts/system_prompt.txt   # reviewer prompt (Gemini and OpenAI-compatible backends)
 prompts/local_reviewer.txt  # system prompt of the fine-tuned model
 finetune/
   data/build_dataset.py     # mine + filter GitHub review comments
@@ -278,7 +311,8 @@ finetune/
   adapters/                 # LoRA adapter (gitignored)
   results/legacy/           # v1 results, kept as a record (don't quote them)
 examples/badcode.py         # deliberately bad code for trying the bot
-tests/                      # unit tests (make check)
+tests/                      # unit and contract tests, offline (make check)
+docs/adr/                   # architecture decision records
 ```
 
 ## Reproduce
@@ -315,7 +349,7 @@ make format       # fix formatting and auto-fixable lint
 ## Stack
 
 Qwen2.5-Coder-3B · QLoRA / Unsloth · PyTorch · GGUF / llama.cpp · Ollama ·
-PyGithub · rouge-score · sacrebleu · Gemini API
+PyGithub · httpx · pydantic · rouge-score · sacrebleu · Gemini API
 
 ## License
 

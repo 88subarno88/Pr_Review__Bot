@@ -1,0 +1,10 @@
+# Architecture decision records
+
+One page per significant design choice: the context, the decision, the
+alternatives, and what follows from it. Each is written in the PR that makes
+the choice.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-one-chat-template-in-code.md) | Render the fine-tuned model's prompt in code, from one template | Accepted |
+| [0002](0002-own-provider-adapters.md) | Own provider adapters over an SDK or LiteLLM | Accepted |
