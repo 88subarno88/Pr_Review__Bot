@@ -31,7 +31,7 @@ def to_text(example, tokenizer):
 # --- few-shot "strong prompt" baseline -------------------------------------
 # Loaded from TRAIN (never test -> no leakage). train.jsonl is already shuffled
 # with a fixed seed, so the first N short examples are deterministic.
-def load_fewshot(n=3, path=FINETUNE_DIR / "data" / "train.jsonl"):
+def load_fewshot(n=3, path=FINETUNE_DIR / "data" / "v2" / "train.jsonl"):
     rows = load_jsonl(path)
     picks = [r for r in rows if len(r["body"]) < 200 and len(r["diff_hunk"]) < 600]
     return picks[:n]

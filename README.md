@@ -60,7 +60,7 @@ flowchart TD
 flowchart TB
     subgraph DATA["1 · Dataset"]
         direction LR
-        A["GitHub review comments<br/><br/>react · next.js · pytorch"] --> B["build_dataset.py<br/><br/>filter + split"]
+        A["GitHub review comments<br/><br/>14 repos, 6 languages"] --> B["build_dataset.py<br/><br/>filter, dedup, split by PR"]
         B --> C["train 1142<br/>val 142<br/>test 142 (held out)"]
     end
 
@@ -95,24 +95,38 @@ flowchart TB
 
 Source: the GitHub review-comments API
 (`GET /repos/{owner}/{repo}/pulls/comments`). Each comment gives a `diff_hunk`
-(the code) and a `body` (the reviewer's note) — an input/output pair for
+(the code) and a `body` (the reviewer's note): an input/output pair for
 fine-tuning.
 
-Repos used: `facebook/react`, `vercel/next.js`, `pytorch/pytorch`.
+### v2 (current)
 
-The raw data was about half noise. Filters applied:
+13,257 comments from 14 permissively licensed repos in six languages (django,
+pandas, scikit-learn, transformers, react, next.js, vscode, TypeScript,
+kubernetes, prometheus, rust, tokio, ruff, kafka). Full details, with the filter
+funnel, are in the [data card](finetune/data/DATA_CARD.md).
 
-- Drop thread replies (`in_reply_to_id` set). These depend on earlier context
-  the model can't see. Biggest single improvement.
-- Drop bot comments and short acknowledgements (`LGTM`, `done`, `thanks`).
-- Keep comment body 20–400 chars, diff hunk under 1500 chars.
-- Deduplicate; cap each repo at 600 rows.
+- **Every row keeps its provenance:** repo, PR, path, comment id, commits,
+  lines and date.
+- **Split by PR**, with near-duplicate hunks (MinHash) and prefix hunks kept in
+  the same split. The check reports 0 shared PRs, 0 prefix overlaps and 0
+  near-duplicate overlaps.
+- **One whole repo (prometheus) is held out** as an out-of-distribution test.
+- Each row is labelled with a comment type (bug, security, performance, design,
+  style, question, nit) by a local 7B model. It also records whether GitHub saw
+  the commented code change afterwards. Neither is used to filter yet.
 
-| Split | Rows |
-|-------|------|
-| train | 1142 |
-| val   | 142  |
-| test  | 142 (held out, never trained on) |
+| Split | Rows | PRs |
+|---|---|---|
+| train | 9,981 | 4,025 |
+| val | 1,154 | 483 |
+| test | 1,122 | 460 |
+| test_ood (prometheus) | 1,000 | 422 |
+
+### v1 (kept for the record)
+
+1,426 comments from react, next.js and pytorch, split 1,142 / 142 / 142 at random
+by row, so comments on the same hunk landed in both train and test. The v1 model
+was trained on it; it lives in `finetune/data/v1/`.
 
 ---
 
@@ -325,8 +339,10 @@ bench/                      # seeded-bug benchmark: seeds, mutators, matcher, da
 prompts/system_prompt.txt   # reviewer prompt (Gemini and OpenAI-compatible backends)
 prompts/local_reviewer.txt  # system prompt of the fine-tuned model
 finetune/
-  data/build_dataset.py     # mine + filter GitHub review comments
-  data/{train,val,test}.jsonl
+  data/fetch_comments.py    # fetch review comments from GitHub (cached in data/raw/)
+  data/build_dataset.py     # filter, dedup, split by PR; writes data/v2/
+  data/label_comments.py    # comment-type labels from a local LLM
+  data/v2/                  # dataset v2 (DATA_CARD.md); data/v1/ is v1
   src/train.py              # QLoRA fine-tune (Colab), loss on the comment only
   src/evaluate.py           # base vs tuned vs Gemini; ROUGE/BLEU + local judge
   src/copy_check.py         # how often each model copies the diff
@@ -345,8 +361,9 @@ docs/adr/                   # architecture decision records
 # 0. environment (https://docs.astral.sh/uv)
 uv sync --group eval && source .venv/bin/activate
 
-# 1. build dataset
-cd finetune && python data/build_dataset.py        # needs GITHUB_TOKEN
+# 1. build dataset v2 (needs GITHUB_TOKEN; labelling needs Ollama with qwen2.5:7b)
+cd finetune && python data/fetch_comments.py && python data/build_dataset.py
+python data/label_comments.py
 
 # 2. train on a GPU (Colab T4 works; setup steps are at the top of train.py)
 python src/train.py --out adapters/v1.1 --gguf

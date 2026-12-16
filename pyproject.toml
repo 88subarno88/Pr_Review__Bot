@@ -25,6 +25,7 @@ dev = [
 # Dataset building and evaluation (finetune/data, finetune/src). The training
 # stack isn't here: it runs on Colab from finetune/requirements.txt.
 eval = [
+    "numpy>=1.26",
     "python-dotenv>=1.0",
     "requests>=2.31",
     "rouge-score>=0.1.2",
