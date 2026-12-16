@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Eval harness (`eval/`, ADR 0004) in three stages:
+  - `generate` saves every output with a manifest (commit, prompt and data
+    hashes, model digest) and refuses uncommitted code;
+  - `judge` scores saved runs: the seeded matcher, a classifier for free-text
+    models, and a pairwise judge asked twice with swapped positions;
+  - `compare` writes tables with bootstrap intervals and paired tests.
+  - Failures are counted, not scored. `make eval-smoke` runs it end to end.
+- Every backend reports the tokens each review used, for $ per PR.
+- The legacy v1 outputs import as runs; the harness reproduces S3's copy rates
+  (48.9% tuned, 3.5% base).
 - Dataset v2: 13,257 review comments from 14 permissively licensed repos in six
   languages, with provenance on every row, split by PR with near-duplicate and
   prefix hunks kept together, and prometheus held out whole as an

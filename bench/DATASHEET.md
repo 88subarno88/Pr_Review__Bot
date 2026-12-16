@@ -114,3 +114,10 @@ finding on a control is a false positive.
 
 30 random visible cases, read by the project owner for realism and for whether it
 is unambiguous what a reviewer should flag. Result: *pending*.
+
+## Classifier check
+
+Free-text reviewers (the local models) are scored after a classifier model gives
+each comment a category and a line (`eval/classify.py`, ADR 0004). 50 labels
+from a baseline run, written out with `python -m eval.classify`, are checked by
+hand. Result: *pending (after the S8 runs)*.

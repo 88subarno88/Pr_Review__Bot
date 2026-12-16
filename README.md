@@ -252,8 +252,8 @@ PR diff.
   ([ADR 0003](docs/adr/0003-seeded-bug-matching-rule.md)).
 
 Sources, licences, the build and known gaps are in the
-[datasheet](bench/DATASHEET.md). Scores per backend come with the eval harness
-(roadmap S7).
+[datasheet](bench/DATASHEET.md). The eval harness below scores every system
+on it.
 
 ## Evaluation
 
@@ -262,6 +262,31 @@ Sources, licences, the build and known gaps are in the
 > outputs; some test rows overlap the training data; and the Gemini row can't be
 > traced to saved predictions.
 > [What was wrong, with numbers](finetune/results/legacy/README.md).
+
+### The harness
+
+`eval/` runs in three stages, so a run is generated once and judged many times
+([ADR 0004](docs/adr/0004-two-stage-eval.md); commands in
+[eval/README.md](eval/README.md)):
+
+1. **Generate** runs one system on one suite and saves every output, with a
+   manifest: commit, prompt and dataset hashes, model digest, settings. It
+   refuses to run on uncommitted code.
+2. **Judge** scores a saved run, without calling the system again.
+   - Seeded cases go through the matcher. A free-text model's comments are first
+     labelled by a classifier model.
+   - Real comments go to a pairwise judge ("which is better, A or B?"), asked
+     twice with the positions swapped. Disagreements count as ties.
+3. **Compare** writes the tables with 95% bootstrap intervals and paired tests.
+
+Failed generations and unreadable judge replies are counted and shown. They are
+never scored as bad reviews, which is what v1 did.
+
+<!-- results:start -->
+Baseline results land here in S8.
+<!-- results:end -->
+
+### v1 results (being re-measured)
 
 Three models, tested on the test split:
 
@@ -336,6 +361,7 @@ review/http.py              # timeout + retry with backoff for every provider ca
 review/render.py            # findings -> GitHub review body
 review/prompting.py         # local-model prompt, shared by training, eval and bot
 bench/                      # seeded-bug benchmark: seeds, mutators, matcher, data
+eval/                       # eval harness: generate, judge, compare (eval/README.md)
 prompts/system_prompt.txt   # reviewer prompt (Gemini and OpenAI-compatible backends)
 prompts/local_reviewer.txt  # system prompt of the fine-tuned model
 finetune/
@@ -344,7 +370,7 @@ finetune/
   data/label_comments.py    # comment-type labels from a local LLM
   data/v2/                  # dataset v2 (DATA_CARD.md); data/v1/ is v1
   src/train.py              # QLoRA fine-tune (Colab), loss on the comment only
-  src/evaluate.py           # base vs tuned vs Gemini; ROUGE/BLEU + local judge
+  src/evaluate.py           # the v1 eval, kept to reproduce v1 (eval/ replaces it)
   src/copy_check.py         # how often each model copies the diff
   Modelfile                 # Ollama model definition
   gguf/                     # exported GGUF (gitignored)
@@ -371,12 +397,14 @@ python src/train.py --out adapters/v1.1 --gguf
 # 3. serve
 ollama create pr-reviewer -f Modelfile
 
-# 4. evaluate
-set -a; source ../.env; set +a                     # copy .env.example first
-python src/evaluate.py        # writes results/comparison.md
+# 4. evaluate (see eval/README.md; needs a clean working tree)
+cd .. && set -a; source .env; set +a              # copy .env.example first
+python -m eval.generate --system tuned-v1 --suite seeded
+python -m eval.judge seeded --run <run_id> --classifier ollama:qwen2.5:7b
+python -m eval.compare
 
 # 5. run the bot
-cd .. && BACKEND=local REPO_NAME=owner/repo PR_NUMBER=N python -m review
+BACKEND=local REPO_NAME=owner/repo PR_NUMBER=N python -m review
 ```
 
 ## Development
@@ -385,12 +413,13 @@ cd .. && BACKEND=local REPO_NAME=owner/repo PR_NUMBER=N python -m review
 uv sync --all-groups
 make check        # ruff and unit tests, offline; CI runs the same
 make format       # fix formatting and auto-fixable lint
+make eval-smoke   # the eval harness end to end on 20 cases (needs Ollama)
 ```
 
 ## Stack
 
 Qwen2.5-Coder-3B · QLoRA / Unsloth · PyTorch · GGUF / llama.cpp · Ollama ·
-PyGithub · httpx · pydantic · rouge-score · sacrebleu · Gemini API
+PyGithub · httpx · pydantic · numpy · libcst · Gemini API
 
 ## License
 
