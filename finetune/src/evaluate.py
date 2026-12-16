@@ -61,17 +61,17 @@ def ollama_gen(model, diff):
 
 
 def gemini_call(system, user, max_tokens=120, retries=4):
-    url = (
-        f"https://generativelanguage.googleapis.com/v1/models/"
-        f"{GEMINI_MODEL}:generateContent?key={GEMINI_KEY}"
-    )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    # The key goes in a header: in the URL, it would show up in any printed exception.
+    headers = {"x-goog-api-key": GEMINI_KEY}
     payload = {
-        "contents": [{"parts": [{"text": f"{system}\n\n{user}"}]}],
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
         "generationConfig": {"maxOutputTokens": max_tokens},
     }
     for a in range(retries):
         try:
-            r = requests.post(url, json=payload, timeout=60)
+            r = requests.post(url, json=payload, headers=headers, timeout=60)
             if r.status_code in (429, 503, 500):
                 w = 8 * (2**a)
                 print(f"  gemini {r.status_code}, wait {w}s")

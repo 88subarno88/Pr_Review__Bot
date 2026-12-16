@@ -1,0 +1,25 @@
+{
+  "id": "chatcmpl-273",
+  "object": "chat.completion",
+  "created": 1797417936,
+  "model": "qwen2.5-coder:3b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"summary\": \"The PR modifies the `get_user` function to retrieve a user by id from the query string instead of using a hardcoded SQL query.\",\n  \"findings\": [\n    {\n      \"file\": \"app/db.py\",\n      \"line_start\": 12,\n      \"line_end\": 14,\n      \"severity\": \"high\",\n      \"category\": \"wrong_operator\",\n      \"claim\": \"The code incorrectly concatenates user_id with the SQL query, potentially leading to SQL injection if user_id is untrusted.\",\n      \"evidence\": \"The line `query = \\\"SELECT * FROM users WHERE id = \\\" + user_id` concatenates user_id directly into the SQL query without any sanitization.\",\n      \"suggestion\": \"\",\n      \"confidence\": 1\n    }\n  ]\n}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 704,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens": 169,
+    "total_tokens": 873
+  }
+}

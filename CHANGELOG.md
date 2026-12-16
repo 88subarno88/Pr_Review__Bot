@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Every backend returns validated `Finding`s (file, lines, severity, category,
+  claim, evidence, suggestion, confidence) through one `ReviewBackend` interface.
+- Gemini gets a real system instruction and schema-constrained JSON, with the API
+  key in a header; one repair retry for an unusable reply.
+- New OpenAI-compatible backend (vLLM, hosted models, Ollama's `/v1`).
+- Every provider call has a timeout and retries 429 and 5xx with backoff.
+- Token budgets replace the silent six-hunks-per-file cut; whatever is skipped is
+  listed in the review. Suggestion blocks from the local model are kept.
+- `DRY_RUN=1` prints the review instead of posting it. No provider SDKs: the bot
+  depends on PyGithub, httpx and pydantic.
 - The fine-tuned model is served exactly the prompt it was trained with: the bot
   and the eval send a raw prompt built by `review/prompting.py`, checked by tests
   against the model's chat template. The Modelfile no longer sets a prompt.

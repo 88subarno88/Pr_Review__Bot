@@ -1,0 +1,14 @@
+{
+  "model": "pr-reviewer",
+  "created_at": "2026-12-16T10:45:28.718490702Z",
+  "response": "This is a bit of an anti-pattern. The `request` object should be passed in as the first argument, and then you can call it like this: ```python def get_user(db, request): ... query = \"SELECT * FROM users WHERE id = %s\" % (user_id,) rows = conn.execute(query) return rows.fetchone() ```",
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1286219879,
+  "load_duration": 1918275,
+  "prompt_eval_count": 144,
+  "prompt_eval_cached_count": 58,
+  "prompt_eval_duration": 44762000,
+  "eval_count": 72,
+  "eval_duration": 1235613000
+}
