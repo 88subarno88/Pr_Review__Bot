@@ -1,0 +1,16 @@
+[
+  {"repo": "pallets/flask", "ref": "3.1.3", "commit": "22d924701a6ae2e4cd01e9a15bbaf3946094af65", "licence": "BSD-3-Clause", "include": ["src/flask", "examples/tutorial/flaskr"]},
+  {"repo": "pallets/click", "ref": "8.5.1", "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1", "licence": "BSD-3-Clause", "include": ["src/click"]},
+  {"repo": "simonw/datasette", "ref": "0.65.7", "commit": "f631173233e81f74fd8cce9136765fb24bf7fa4b", "licence": "Apache-2.0", "include": ["datasette"]},
+  {"repo": "simonw/sqlite-utils", "ref": "4.4", "commit": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564", "licence": "Apache-2.0", "include": ["sqlite_utils"]},
+  {"repo": "encode/httpx", "ref": "0.29.0", "commit": "c894c553dbbc6ecc25843d9ea8159a1e826f01d3", "licence": "BSD-3-Clause", "include": ["httpx"]},
+  {"repo": "encode/starlette", "ref": "1.10.0", "commit": "8aa828ceaff764a2e57932fb42fdf105a47c4c83", "licence": "BSD-3-Clause", "include": ["starlette"]},
+  {"repo": "urllib3/urllib3", "ref": "2.8.1", "commit": "2cb4be9effbdb919d95b20b7142d71826f5d103b", "licence": "MIT", "include": ["src/urllib3"]},
+  {"repo": "psf/requests", "ref": "v2.34.2", "commit": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3", "licence": "Apache-2.0", "include": ["src/requests"]},
+  {"repo": "getsentry/sentry-python", "ref": "3.1.0", "commit": "c517f525acbfb3b0b283775dd9db41a959a1ba0a", "licence": "MIT", "include": ["sentry_sdk"]},
+  {"repo": "huggingface/huggingface_hub", "ref": "v2.7.0", "commit": "b91bdbde14d47e2a80433e5c77d5a4bd2ed04ba4", "licence": "Apache-2.0", "include": ["src/huggingface_hub"]},
+  {"repo": "coleifer/peewee", "ref": "4.5.3", "commit": "e245a01b1f57005e7ae315736da8e6a70e65afba", "licence": "MIT", "include": ["peewee.py", "playhouse"]},
+  {"repo": "tornadoweb/tornado", "ref": "v6.6.1", "commit": "c1adc39faea87d87d99421529aa06cdd3d39f660", "licence": "Apache-2.0", "include": ["tornado"]},
+  {"repo": "aio-libs/aiohttp", "ref": "v3.14.5", "commit": "f17c631bddcfd4ec712342db28f1d3381a3fec71", "licence": "Apache-2.0", "include": ["aiohttp"]},
+  {"repo": "django/django", "ref": "6.0.10", "commit": "318369218fd7526226ae59fdc87108931520f2bc", "licence": "BSD-3-Clause", "include": ["django/db", "django/contrib", "django/core"]}
+]
