@@ -15,12 +15,19 @@ import httpx
 from review.backends import (
     GEMINI_MODEL,
     OLLAMA_URL,
+    Completion,
     GeminiBackend,
     JsonBackend,
     LocalBackend,
     OpenAICompatBackend,
 )
-from review.prompting import LOCAL_OPTIONS, fewshot_prompt, pick_fewshot
+from review.prompting import (
+    LOCAL_OPTIONS,
+    LOCAL_SYSTEM_PROMPT,
+    fewshot_prompt,
+    pick_fewshot,
+    user_turn,
+)
 
 from .suites import DATA
 
@@ -35,6 +42,13 @@ SYSTEMS = {
     },
     "tuned-v1": {"backend": "local", "model": "pr-reviewer", "free_text": True},
     "gemini-pr": {"backend": "gemini", "model": GEMINI_MODEL, "free_text": False},
+    # v1's "Gemini" row: the local model's prompt, one free-text comment per hunk.
+    "gemini-hunk": {
+        "backend": "gemini",
+        "model": GEMINI_MODEL,
+        "free_text": True,
+        "per_hunk": True,
+    },
     # Any OpenAI-compatible server: OPENAI_BASE_URL, OPENAI_MODEL, OPENAI_API_KEY.
     "openai": {"backend": "openai", "model": None, "free_text": False},
 }
@@ -47,6 +61,25 @@ def _env(name: str) -> str:
     if not value:
         raise SystemExit(f"Error: {name} is not set.")
     return value
+
+
+class GeminiHunkBackend(LocalBackend):
+    """Gemini in the local model's place: its prompt, one comment per hunk, same limits."""
+
+    name = "gemini-hunk"
+
+    def __init__(self, api_key: str, model: str = GEMINI_MODEL, **kwargs):
+        super().__init__(model=model, **kwargs)
+        self.gemini = GeminiBackend(
+            api_key, model, client=self.client, system_prompt="-", sleep=self.sleep
+        )
+
+    @property
+    def label(self) -> str:
+        return f"Gemini ({self.model}), one comment per hunk"
+
+    def generate(self, hunk: str) -> Completion:
+        return self.gemini.complete(LOCAL_SYSTEM_PROMPT, user_turn(hunk), schema=None)
 
 
 def load_shots(n: int) -> list[dict]:
@@ -66,6 +99,8 @@ def make_system(name: str):
             return LocalBackend(url, spec["model"], prompt=prompt)
         return LocalBackend(url, spec["model"])
     if spec["backend"] == "gemini":
+        if spec.get("per_hunk"):
+            return GeminiHunkBackend(_env("GEMINI_API_KEY"), spec["model"])
         return GeminiBackend(_env("GEMINI_API_KEY"), spec["model"])
     return OpenAICompatBackend(
         _env("OPENAI_BASE_URL"), _env("OPENAI_MODEL"), os.environ.get("OPENAI_API_KEY")
@@ -93,6 +128,7 @@ def system_info(name: str, backend) -> dict:
         "model": model,
         "label": getattr(backend, "label", name),
         "free_text": spec.get("free_text", False),
+        "per_hunk": spec.get("per_hunk", spec.get("backend") == "local"),
         "context": "diff only",
     }
     if info["backend"] == "local":

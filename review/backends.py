@@ -146,16 +146,16 @@ class GeminiBackend(JsonBackend):
     def label(self) -> str:
         return f"Gemini ({self.model})"
 
-    def complete(self, system: str, user: str, schema: dict = REVIEW_SCHEMA) -> Completion:
+    def complete(self, system: str, user: str, schema: dict | None = REVIEW_SCHEMA) -> Completion:
+        """A reply held to `schema`, or free text if `schema` is None."""
         # No temperature: Gemini 3 models ignore sampling settings, and later ones reject them.
+        config: dict = {"maxOutputTokens": self.max_output_tokens}
+        if schema is not None:
+            config |= {"responseMimeType": "application/json", "responseJsonSchema": schema}
         payload = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
-            "generationConfig": {
-                "responseMimeType": "application/json",
-                "responseJsonSchema": schema,
-                "maxOutputTokens": self.max_output_tokens,
-            },
+            "generationConfig": config,
         }
         data = post_json(
             self.client,

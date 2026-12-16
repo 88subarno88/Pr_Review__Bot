@@ -529,3 +529,35 @@ def test_make_chat_specs(monkeypatch):
         systems.make_chat("gemini:x")  # no key
     with pytest.raises(SystemExit):
         systems.make_chat("nonsense")
+
+
+def test_gemini_hunk_sends_the_local_prompt_as_free_text(respx_mock, monkeypatch):
+    from review import backends
+
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    url = backends.GEMINI_URL.format(model=backends.GEMINI_MODEL)
+    reply = {
+        "candidates": [{"content": {"parts": [{"text": "Check for None."}]}}],
+        "usageMetadata": {"promptTokenCount": 50, "candidatesTokenCount": 5},
+    }
+    route = respx_mock.post(url).respond(json=reply)
+    case = load_suite("seeded", limit=1)[0]
+    result = systems.make_system("gemini-hunk").review(case.request)
+    body = json.loads(route.calls[0].request.content)
+    assert "responseMimeType" not in body["generationConfig"]
+    assert body["systemInstruction"]["parts"][0]["text"] == systems.LOCAL_SYSTEM_PROMPT
+    [found] = result.findings
+    assert found.claim == "Check for None." and found.category == "other"
+    assert (result.usage.input_tokens, result.usage.output_tokens) == (50, 5)
+
+
+def test_compare_shows_run_to_run_spread(tmp_path):
+    cases = by_title([c for c in load_suite("seeded") if c.kind == "bug"][:2])
+    bug = cases[0].bugs[0]
+    hit = finding(file=bug.file, line_start=bug.line, line_end=bug.line, category=bug.category)
+    for name, found in (("r1", {cases[0].id: [hit]}), ("r2", {})):
+        manifest = manifest_for("same", "seeded", cases)
+        generate.run(FakeSystem(found), cases, tmp_path / name, manifest, log=lambda *_: None)
+        judge.judge_seeded(judge.Run(name, tmp_path))
+    text = compare.report(compare.load_runs(tmp_path, warn=lambda *_: None))
+    assert "| same (structured) | 2 | 0.00 – 0.50 |" in text

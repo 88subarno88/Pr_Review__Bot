@@ -143,6 +143,18 @@ def seeded_section(runs: list[dict], baseline: str | None) -> list[str]:
     header = ["System", "Scored with", "Runs", "Cases", "Recall", "Precision", "F1", "FP / PR"]
     lines += table(header + ["Errors", "$ / PR", "Latency p50 / p95"], rows)
 
+    spread = []
+    for (system, scorer, _), (arrays, _) in stats.items():
+        if len(arrays) > 1:
+            cells = []
+            for s in ("recall", "fp_per_pr"):
+                values = [m.SEEDED_STATS[s](a) for a in arrays]
+                cells.append(f"{fmt(min(values))} – {fmt(max(values))}")
+            spread.append([f"{system} ({scorer})", str(len(arrays)), *cells])
+    if spread:
+        lines += ["", "Run-to-run spread (lowest – highest single run):", ""]
+        lines += table(["System", "Runs", "Recall", "FP / PR"], spread)
+
     categories = sorted({c for per in by_category.values() for c in per})
     lines += ["", "Recall by category (pooled over runs):", ""]
     lines += table(
