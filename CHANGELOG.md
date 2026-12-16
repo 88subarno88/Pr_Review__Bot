@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Seeded-bug benchmark (`bench/`): 250 cases, 25 in each of 10 bug categories,
+  injected with libcst into functions from 14 pinned, permissively licensed
+  repos, plus 60 bug-free controls. 20% of seeds are held out. A matcher scores
+  findings against the known bug (ADR 0003). `make bench` rebuilds it.
 - Every backend returns validated `Finding`s (file, lines, severity, category,
   claim, evidence, suggestion, confidence) through one `ReviewBackend` interface.
 - Gemini gets a real system instruction and schema-constrained JSON, with the API
