@@ -1,0 +1,42 @@
+{
+  "cases": 250,
+  "controls": 60,
+  "seeds": 299,
+  "by_category": {
+    "sql_injection": 25,
+    "off_by_one": 25,
+    "null_check": 25,
+    "resource_leak": 25,
+    "unsafe_deserialization": 25,
+    "hardcoded_secret": 25,
+    "exception_swallow": 25,
+    "race_condition": 25,
+    "wrong_operator": 25,
+    "missing_await": 25
+  },
+  "by_repo": {
+    "django/django": 52,
+    "simonw/datasette": 20,
+    "simonw/sqlite-utils": 16,
+    "pallets/flask": 22,
+    "aio-libs/aiohttp": 20,
+    "coleifer/peewee": 30,
+    "encode/httpx": 16,
+    "encode/starlette": 22,
+    "getsentry/sentry-python": 26,
+    "huggingface/huggingface_hub": 29,
+    "pallets/click": 12,
+    "psf/requests": 10,
+    "tornadoweb/tornado": 17,
+    "urllib3/urllib3": 18
+  },
+  "by_split": {
+    "visible": 241,
+    "hidden": 69
+  },
+  "controls_by_kind": {
+    "rename_local": 20,
+    "add_docstring": 20,
+    "add_return_annotation": 20
+  }
+}

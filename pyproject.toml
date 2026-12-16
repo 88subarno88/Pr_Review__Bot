@@ -20,6 +20,7 @@ dev = [
     "pytest-socket>=0.7",
     "respx>=0.21",
     "ruff>=0.6",
+    "libcst>=1.5",
 ]
 # Dataset building and evaluation (finetune/data, finetune/src). The training
 # stack isn't here: it runs on Colab from finetune/requirements.txt.

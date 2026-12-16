@@ -1,0 +1,11 @@
+{
+  "file": "examples/badcode.py",
+  "note": "The deliberately broken demo file, scored as one hand-labelled case. Line 8's division by zero has no benchmark category, so it is labelled other.",
+  "bugs": [
+    {"line": 4, "category": "sql_injection"},
+    {"line": 8, "category": "other"},
+    {"line": 11, "category": "unsafe_deserialization"},
+    {"line": 13, "category": "hardcoded_secret"},
+    {"line": 16, "category": "resource_leak"}
+  ]
+}

@@ -218,6 +218,29 @@ GitHub's servers and can't reach `localhost:11434`, so CI uses the API backend.
 
 ---
 
+## Seeded-bug benchmark
+
+Text similarity to a human comment says little about whether a reviewer finds
+bugs. So `bench/` builds cases where the answer is known: a clean function from a
+real project gets one bug injected at a known line, and the reviewer sees it as a
+PR diff.
+
+- **250 cases**, 25 in each of 10 categories (SQL injection, off-by-one, missing
+  None check, resource leak, unsafe deserialization, hard-coded secret, swallowed
+  exception, race condition, wrong operator, missing `await`), from 14 pinned,
+  permissively licensed Python repos such as Django, Flask, aiohttp and urllib3.
+- **60 clean controls**: bug-free edits (renames, docstrings, annotations), to
+  count false positives per PR.
+- Bugs are injected on the syntax tree with libcst, so every case is valid code,
+  and each diff applies to the real repo at its pinned commit.
+- **20% of seeds are held out**, by function, and are not read while tuning.
+- A finding counts if it's within 3 lines of the bug and has the right category
+  ([ADR 0003](docs/adr/0003-seeded-bug-matching-rule.md)).
+
+Sources, licences, the build and known gaps are in the
+[datasheet](bench/DATASHEET.md). Scores per backend come with the eval harness
+(roadmap S7).
+
 ## Evaluation
 
 > **These results are being re-measured; don't rely on them.** The tuned model
@@ -298,6 +321,7 @@ review/pr.py                # review request/result, diff budgets and line numbe
 review/http.py              # timeout + retry with backoff for every provider call
 review/render.py            # findings -> GitHub review body
 review/prompting.py         # local-model prompt, shared by training, eval and bot
+bench/                      # seeded-bug benchmark: seeds, mutators, matcher, data
 prompts/system_prompt.txt   # reviewer prompt (Gemini and OpenAI-compatible backends)
 prompts/local_reviewer.txt  # system prompt of the fine-tuned model
 finetune/

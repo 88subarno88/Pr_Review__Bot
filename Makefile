@@ -2,7 +2,7 @@
 # Commands run through uv so they use the locked environment.
 RUN ?= uv run --frozen
 
-.PHONY: check lint test format
+.PHONY: check lint test format bench
 
 ## Lint and unit tests: what CI runs.
 check: lint test
@@ -19,3 +19,7 @@ test:
 format:
 	$(RUN) ruff format .
 	$(RUN) ruff check --fix .
+
+## Rebuild the seeded-bug benchmark from the pinned source repos (~3 min, needs network).
+bench:
+	$(RUN) python -m bench.build

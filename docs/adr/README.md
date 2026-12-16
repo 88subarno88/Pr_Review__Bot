@@ -8,3 +8,4 @@ the choice.
 |---|---|---|
 | [0001](0001-one-chat-template-in-code.md) | Render the fine-tuned model's prompt in code, from one template | Accepted |
 | [0002](0002-own-provider-adapters.md) | Own provider adapters over an SDK or LiteLLM | Accepted |
+| [0003](0003-seeded-bug-matching-rule.md) | How a finding is matched to a seeded bug | Accepted |

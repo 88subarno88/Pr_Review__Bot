@@ -17,3 +17,6 @@ finetune/gguf/
 finetune/adapters/
 finetune/data/raw/
 finetune/results/preds_cache.json
+
+# Clones of the benchmark seed repos (python -m bench.build fetches them).
+bench/.cache/
