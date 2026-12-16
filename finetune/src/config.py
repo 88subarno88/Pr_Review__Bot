@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from review.backends import GEMINI_MODEL  # noqa: F401  (one definition, in the bot)
 from review.prompting import LOCAL_SYSTEM_PROMPT
 
 # finetune/, so data paths work from any working directory.
@@ -32,7 +33,4 @@ SYSTEM_PROMPT = LOCAL_SYSTEM_PROMPT
 # paths/serving
 ADAPTER_DIR = "adapters/r16"
 RESULTS_DIR = "results"
-# Google retired gemini-2.5-flash on 2026-12-01 and serves this model instead.
-# Keep in sync with GEMINI_MODEL in review/bot.py; a test checks.
-GEMINI_MODEL = "gemini-3.5-flash-lite"
 OLLAMA_MODEL = "pr-reviewer"

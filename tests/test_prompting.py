@@ -9,7 +9,9 @@ import jinja2
 import pytest
 import train
 
-from review import bot, prompting
+from review import prompting
+from review.backends import LocalBackend
+from review.pr import ChangedFile, ReviewRequest
 
 ROOT = Path(__file__).resolve().parents[1]
 DIFF = "@@ -1,2 +1,2 @@\n-def f(x): return x\n+def f(x): return x / 0\n"
@@ -57,19 +59,17 @@ def test_modelfile_sets_no_prompt_of_its_own():
     assert "SYSTEM" not in directives and "TEMPLATE" not in directives
 
 
-def test_bot_sends_the_raw_training_prompt(monkeypatch):
-    from conftest import make_file
-    from test_bot import FakeOllama
-
-    ollama = FakeOllama(["Check for a zero divisor first."])
-    sent = []
-    monkeypatch.setattr(
-        bot.requests, "post", lambda url, json, **kw: sent.append(json) or ollama(url, json)
+def test_bot_sends_the_raw_training_prompt(respx_mock):
+    route = respx_mock.post("http://localhost:11434/api/generate").respond(
+        json={"response": "Check for a zero divisor first."}
     )
-    bot.review_with_local([make_file(patch=DIFF)])
-    assert sent[0]["raw"] is True
-    assert sent[0]["prompt"] == prompting.local_prompt(DIFF.strip())
-    assert sent[0]["options"] == prompting.LOCAL_OPTIONS
+    request = ReviewRequest("t", "", [ChangedFile("a.py", "modified", DIFF)])
+    LocalBackend().review(request)
+
+    sent = json.loads(route.calls[0].request.content)
+    assert sent["raw"] is True
+    assert sent["prompt"] == prompting.local_prompt(DIFF.strip())
+    assert sent["options"] == prompting.LOCAL_OPTIONS
 
 
 def test_training_masks_everything_before_the_answer():

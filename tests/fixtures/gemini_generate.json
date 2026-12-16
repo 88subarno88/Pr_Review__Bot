@@ -1,0 +1,25 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"summary\": \"Reads the user id from the query string and looks the user up. The new query is built by string concatenation, which reopens a SQL injection the old parameterized query had closed.\",\n  \"findings\": [\n    {\n      \"file\": \"app/db.py\",\n      \"line_start\": 12,\n      \"line_end\": 13,\n      \"severity\": \"critical\",\n      \"category\": \"sql_injection\",\n      \"claim\": \"The user id from the query string is concatenated into the SQL query.\",\n      \"evidence\": \"Line 11 reads user_id from request.args and line 12 appends it to the query unescaped; the old code passed it as a parameter.\",\n      \"suggestion\": \"    rows = conn.execute(\\\"SELECT * FROM users WHERE id = ?\\\", (user_id,))\",\n      \"confidence\": 0.95\n    }\n  ]\n}",
+            "thoughtSignature": "c2lnbmF0dXJl"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 1043,
+    "candidatesTokenCount": 187,
+    "totalTokenCount": 1520,
+    "thoughtsTokenCount": 290
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "constructed-for-tests"
+}

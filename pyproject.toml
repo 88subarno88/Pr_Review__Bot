@@ -6,10 +6,11 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 # What the bot (python -m review) needs; the Action installs them from uv.lock.
+# No provider SDKs: review/backends.py calls each API over httpx (ADR 0002).
 dependencies = [
-    "google-genai>=1.0",
+    "httpx>=0.28",
+    "pydantic>=2.7",
     "PyGithub>=2.1.1",
-    "requests>=2.31",
 ]
 
 [dependency-groups]
@@ -24,6 +25,7 @@ dev = [
 # stack isn't here: it runs on Colab from finetune/requirements.txt.
 eval = [
     "python-dotenv>=1.0",
+    "requests>=2.31",
     "rouge-score>=0.1.2",
     "sacrebleu>=2.4",
 ]
