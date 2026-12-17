@@ -1,0 +1,55 @@
+{
+  "run_id": "real--haiku-pr--r2",
+  "started": "2026-12-17T13:13:04+00:00",
+  "finished": "2026-12-17T13:52:54+00:00",
+  "command": "python -m eval.generate --system haiku-pr --suite real --run-id real--haiku-pr--r2",
+  "git": {
+    "commit": "4a061c6e29216ca87e0fc1963b5cd8e9e5cd3154",
+    "dirty": false,
+    "allow_dirty": false
+  },
+  "system": {
+    "name": "haiku-pr",
+    "backend": "claude-code",
+    "model": "claude-haiku-5-5",
+    "label": "claude-haiku-5-5 (Claude Code)",
+    "free_text": false,
+    "per_hunk": false,
+    "context": "diff only",
+    "temperature": null,
+    "cli": "2.1.349 (Claude Code)",
+    "cli_flags": [
+      "--setting-sources",
+      "",
+      "--strict-mcp-config",
+      "--tools",
+      "",
+      "--no-session-persistence",
+      "--output-format",
+      "json"
+    ],
+    "effort": "default",
+    "billing": "the user's Claude plan; cost_usd is the API-equivalent"
+  },
+  "suite": {
+    "name": "real",
+    "split": null,
+    "files": {
+      "finetune/data/v2/test.jsonl": "d9f8366943601d2004a4db975665d72662932354f7e7d08607a0b275d4029bfe"
+    },
+    "cases": 1134,
+    "case_ids_sha256": "543495a99b094cc9009d403e082a01ee404988cb204ccbc0cd2726e5b4c52f32",
+    "limit": null
+  },
+  "prompts": {
+    "local_reviewer.txt": "02b7c0229ee5ed9aace27c5c553db51a1f1c259870a5bef49e51294119fb49fa",
+    "qwen2.5_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "system_prompt.txt": "d53bed738b970584a83039aee53ed23b0a76259a69b827e69c2a7a37a9448c26"
+  },
+  "python": "3.12.3",
+  "counts": {
+    "ok": 1134,
+    "error": 0,
+    "not_reviewed": 0
+  }
+}

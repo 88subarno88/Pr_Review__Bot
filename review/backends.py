@@ -58,6 +58,7 @@ class Completion:
     text: str
     input_tokens: int = 0
     output_tokens: int = 0
+    cost_usd: float | None = None
 
 
 class ReviewBackend(Protocol):
@@ -99,7 +100,7 @@ class JsonBackend:
 
     def _call(self, prompt: str, result: ReviewResult) -> str:
         reply = self.complete(self.system_prompt, prompt)
-        result.usage.add(reply.input_tokens, reply.output_tokens)
+        result.usage.add(reply.input_tokens, reply.output_tokens, reply.cost_usd)
         result.raw.append(reply.text)
         return reply.text
 
@@ -146,16 +147,16 @@ class GeminiBackend(JsonBackend):
     def label(self) -> str:
         return f"Gemini ({self.model})"
 
-    def complete(self, system: str, user: str, schema: dict = REVIEW_SCHEMA) -> Completion:
+    def complete(self, system: str, user: str, schema: dict | None = REVIEW_SCHEMA) -> Completion:
+        """A reply held to `schema`, or free text if `schema` is None."""
         # No temperature: Gemini 3 models ignore sampling settings, and later ones reject them.
+        config: dict = {"maxOutputTokens": self.max_output_tokens}
+        if schema is not None:
+            config |= {"responseMimeType": "application/json", "responseJsonSchema": schema}
         payload = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
-            "generationConfig": {
-                "responseMimeType": "application/json",
-                "responseJsonSchema": schema,
-                "maxOutputTokens": self.max_output_tokens,
-            },
+            "generationConfig": config,
         }
         data = post_json(
             self.client,
@@ -345,7 +346,7 @@ class LocalBackend:
                 else:
                     used += cost
                     reply = self.generate(hunk)
-                    result.usage.add(reply.input_tokens, reply.output_tokens)
+                    result.usage.add(reply.input_tokens, reply.output_tokens, reply.cost_usd)
                     result.raw.append(reply.text)
                     finding = hunk_finding(f.path, hunk, reply.text)
                     if finding:

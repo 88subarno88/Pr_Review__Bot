@@ -15,14 +15,16 @@ import platform
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
 from review.findings import Finding
 from review.pr import ReviewResult
 
+from .metrics import cost_usd, price_of
 from .suites import ROOT, SPLITS, SUITE_FILES, Case, load_suite, suite_info
-from .systems import SYSTEMS, make_system, system_info
+from .systems import SYSTEMS, StopRun, make_system, system_info
 
 RUNS_DIR = ROOT / "eval" / "runs"
 PROMPTS_DIR = ROOT / "prompts"
@@ -92,6 +94,7 @@ def output_row(case: Case, result: ReviewResult | None, error: str | None, laten
         "calls": usage.calls,
         "input_tokens": usage.input_tokens,
         "output_tokens": usage.output_tokens,
+        "cost_usd": usage.cost_usd,
         "tokens_per_s": round(usage.output_tokens / latency, 1) if latency > 0 else None,
     }
 
@@ -100,6 +103,8 @@ def review_case(backend, case: Case, clock=time.perf_counter) -> dict:
     start = clock()
     try:
         result, error = backend.review(case.request), None
+    except StopRun:  # e.g. a usage limit: the run stops and resumes later
+        raise
     except Exception as exc:  # any failure is recorded and counted, never scored
         result, error = None, f"{type(exc).__name__}: {' '.join(str(exc).split())}"[:500]
     return output_row(case, result, error, clock() - start)
@@ -118,20 +123,52 @@ def write_json(path: Path, data: dict) -> None:
     tmp.replace(path)
 
 
-def run(backend, cases: list[Case], out_dir: Path, manifest: dict, log=print) -> dict:
-    """Review every case not yet in out_dir/outputs.jsonl; returns the finished manifest."""
+def run(
+    backend,
+    cases: list[Case],
+    out_dir: Path,
+    manifest: dict,
+    log=print,
+    max_usd: float | None = None,
+    workers: int = 1,
+) -> dict:
+    """Review every case not yet in out_dir/outputs.jsonl; returns the manifest.
+
+    With max_usd, stops once this call has spent that much (at eval/prices.json
+    prices) and leaves the run unfinished, to be resumed; so does a StopRun from
+    the backend. `workers` reviews that many cases at a time.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     outputs = out_dir / "outputs.jsonl"
     done = {row["case_id"] for row in read_jsonl(outputs)}
     write_json(out_dir / "manifest.json", manifest)
-    with open(outputs, "a") as f:
-        for i, case in enumerate(cases, 1):
-            if case.id in done:
-                continue
-            row = review_case(backend, case)
-            f.write(json.dumps(row, ensure_ascii=True) + "\n")
-            f.flush()
-            log(f"[{i}/{len(cases)}] {case.id} {row['status']} {row['latency_s']}s")
+    price, spent = price_of(manifest["system"]), 0.0
+    if max_usd is not None and price is None:
+        raise SystemExit(f"Error: no price for {manifest['system'].get('model')}; can't cap spend.")
+    todo = [c for c in cases if c.id not in done]
+    with open(outputs, "a") as f, ThreadPoolExecutor(max(workers, 1)) as pool:
+        for start in range(0, len(todo), max(workers, 1)):
+            if max_usd is not None and spent >= max_usd:
+                log(f"stopped: spent ${spent:.2f} of the ${max_usd:.2f} cap; resume later")
+                return manifest
+            batch = todo[start : start + max(workers, 1)]
+            futures = [pool.submit(review_case, backend, case) for case in batch]
+            stopped = None
+            for case, future in zip(batch, futures, strict=True):
+                try:
+                    row = future.result()
+                except StopRun as exc:
+                    stopped = exc
+                    continue
+                f.write(json.dumps(row, ensure_ascii=True) + "\n")
+                f.flush()
+                if price is not None:
+                    spent += cost_usd(row, price)
+                n = len(done) + start + batch.index(case) + 1
+                log(f"[{n}/{len(cases)}] {case.id} {row['status']} {row['latency_s']}s")
+            if stopped:
+                log(f"stopped: {stopped}; resume later")
+                return manifest
     rows = read_jsonl(outputs)
     counts = {s: sum(r["status"] == s for r in rows) for s in ("ok", "error", "not_reviewed")}
     manifest |= {"finished": now(), "counts": counts}
@@ -149,6 +186,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
     parser.add_argument("--resume", action="store_true", help="continue an unfinished run")
     parser.add_argument("--allow-dirty", action="store_true")
+    parser.add_argument("--max-usd", type=float, help="stop after spending this much")
+    parser.add_argument("--workers", type=int, help="cases at a time (default: per system)")
     args = parser.parse_args(argv)
 
     git = git_state()
@@ -187,8 +226,10 @@ def main(argv: list[str] | None = None) -> None:
     if args.resume and out_dir.exists():
         manifest |= {"started": old["started"], "resumed": now()}
     print(f"run {run_id}: {args.system} on {len(cases)} {args.suite} cases")
-    finished = run(backend, cases, out_dir, manifest)
-    print(f"done: {finished['counts']} -> {out_dir}")
+    workers = args.workers or SYSTEMS[args.system].get("workers", 1)
+    finished = run(backend, cases, out_dir, manifest, max_usd=args.max_usd, workers=workers)
+    if finished.get("finished"):
+        print(f"done: {finished['counts']} -> {out_dir}")
 
 
 if __name__ == "__main__":

@@ -84,14 +84,30 @@ def is_bot(comment) -> bool:
     return any(b in login for b in KNOWN_BOTS)
 
 
+_FENCED = re.compile(r"(```.*?(?:```|\Z))", re.S)
+
+
 def clean_body(body: str) -> str:
+    """The comment without mentions, links or quoted replies.
+
+    Code blocks (```suggestion and the like) keep their lines exactly: a suggestion
+    is replacement code, and squashing it onto one line breaks it. Prose keeps its
+    line breaks; runs of spaces and blank lines are collapsed.
+    """
     if not body:
         return ""
-    body = re.sub(r"@\w[\w-]*", "", body)  # @mentions
-    body = re.sub(r"http\S+", "", body)  # URLs
-    body = re.sub(r"^\s*>.*$", "", body, flags=re.M)  # quoted reply lines
-    body = re.sub(r"\s+", " ", body)  # collapse whitespace
-    return body.strip()
+    parts = _FENCED.split(body.replace("\r\n", "\n"))
+    for i, part in enumerate(parts):
+        if i % 2:  # a code block
+            parts[i] = "\n".join(line.rstrip() for line in part.split("\n"))
+            continue
+        part = re.sub(r"@\w[\w-]*", "", part)  # @mentions
+        part = re.sub(r"http\S+", "", part)  # URLs
+        part = re.sub(r"^\s*>.*$", "", part, flags=re.M)  # quoted reply lines
+        part = re.sub(r"[ \t]+", " ", part)
+        part = re.sub(r" ?\n ?", "\n", part)
+        parts[i] = re.sub(r"\n{3,}", "\n\n", part)
+    return "".join(parts).strip()
 
 
 def good_pair(diff_hunk: str, body: str) -> bool:

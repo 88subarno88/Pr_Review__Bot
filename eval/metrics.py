@@ -6,9 +6,11 @@ cases; a resample takes the same cases from every run and averages the statistic
 over the runs. Undefined values (no bugs, no findings) are NaN and left out.
 """
 
+import json
 import math
 import warnings
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 
@@ -37,6 +39,7 @@ def seeded_arrays(cases: list[dict]) -> Arrays:
         "tp": np.array([sum(c["hits"]) for c in cases], dtype=float),
         "bugs": np.array([len(c["hits"]) for c in cases], dtype=float),
         "fp": np.array([c["false_positives"] for c in cases], dtype=float),
+        "comments": np.array([c.get("n_comments", c["n_findings"]) for c in cases], dtype=float),
         "control": np.array([c["kind"] == "control" for c in cases]),
         "error": np.array([c["status"] == "error" for c in cases], dtype=float),
         "not_reviewed": np.array([c["status"] == "not_reviewed" for c in cases], dtype=float),
@@ -60,8 +63,15 @@ def f1(a: Arrays) -> float:
 
 
 def fp_per_pr(a: Arrays) -> float:
-    """False positives per clean control: the noise a reviewer adds to a correct PR."""
+    """False bug claims per clean control. A free-text comment the classifier finds
+    no bug in is not one: it claims nothing (`comments_per_clean_pr` counts it)."""
     return float(a["fp"][a["control"]].mean()) if a["control"].any() else math.nan
+
+
+def comments_per_clean_pr(a: Arrays) -> float:
+    """Everything a reviewer posts on a clean control, bug claim or not: what a
+    developer has to read on a correct PR."""
+    return float(a["comments"][a["control"]].mean()) if a["control"].any() else math.nan
 
 
 def error_rate(a: Arrays) -> float:
@@ -73,6 +83,7 @@ SEEDED_STATS: dict[str, Callable[[Arrays], float]] = {
     "precision": precision,
     "f1": f1,
     "fp_per_pr": fp_per_pr,
+    "comments_per_clean_pr": comments_per_clean_pr,
     "error_rate": error_rate,
 }
 
@@ -205,8 +216,21 @@ def percentile(values: list[float], q: float) -> float:
     return float(np.percentile(values, q)) if values else math.nan
 
 
+PRICES = json.loads((Path(__file__).parent / "prices.json").read_text())["models"]
+
+
+def price_of(system: dict) -> dict | None:
+    """$ per million tokens for a run's system; local models are free."""
+    if system.get("backend") == "local":
+        return {"input": 0.0, "output": 0.0}
+    return PRICES.get(system.get("model"))
+
+
 def cost_usd(row: dict, price: dict | None) -> float:
-    """What a case cost at a per-million-token price; NaN if the price isn't known."""
+    """What a case cost: as the provider reported it, else at a per-million-token
+    price; NaN if neither is known."""
+    if row.get("cost_usd") is not None:
+        return row["cost_usd"]
     if price is None:
         return math.nan
     return (row["input_tokens"] * price["input"] + row["output_tokens"] * price["output"]) / 1e6

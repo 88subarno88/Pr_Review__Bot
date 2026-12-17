@@ -33,7 +33,7 @@ minutes), into `eval/smoke/`.
 | Suite | Cases |
 |---|---|
 | `seeded` | `bench/data`: 250 bugs and 60 controls; `--split visible` (the default) leaves out the 20% hidden set |
-| `real` | dataset v2's test split: 1,122 real review comments |
+| `real` | dataset v2's test split: 1,134 real review comments |
 | `real-ood` | dataset v2's held-out repo (prometheus): 1,000 comments |
 | `real-v1` | v1's 142-row test split, for the legacy outputs (`python -m eval.legacy`) |
 
@@ -55,6 +55,9 @@ eval/runs/<run_id>/
 eval/prices.json         $ per million tokens, with source and date
 eval/results.md          written by compare
 ```
+
+A free-text comment labelled `none` claims no bug: it is not scored as a finding,
+but it counts in "Comments / clean PR" (ADR 0004).
 
 The hand check of the classifier: `python -m eval.classify --run <run_id>
 --classifier ollama:qwen2.5:7b --out sheet.md` writes 50 labels to mark.

@@ -23,7 +23,6 @@ from . import metrics as m
 from .generate import RUNS_DIR, read_jsonl
 from .suites import ROOT, file_sha256, load_suite
 
-PRICES = json.loads((Path(__file__).parent / "prices.json").read_text())["models"]
 README = ROOT / "README.md"
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 
@@ -73,16 +72,10 @@ def load_runs(runs_dir: Path, warn=print) -> list[dict]:
     return runs
 
 
-def price_of(system: dict) -> dict | None:
-    if system.get("backend") == "local":
-        return {"input": 0.0, "output": 0.0}
-    return PRICES.get(system.get("model"))
-
-
 def usage_cells(runs: list[dict]) -> list[str]:
     """Errors, $ per PR and latency p50 / p95 over all rows of the runs."""
     rows = [r for run in runs for r in run["rows"]]
-    price = price_of(runs[0]["manifest"]["system"])
+    price = m.price_of(runs[0]["manifest"]["system"])
     errors = sum(r["status"] == "error" for r in rows)
     cost = m.nanmean([m.cost_usd(r, price) for r in rows]) if price else math.nan
     latency = [r["latency_s"] for r in rows if r["status"] == "ok" and r["latency_s"]]
@@ -131,7 +124,7 @@ def seeded_section(runs: list[dict], baseline: str | None) -> list[str]:
         stats[key] = (arrays, strata)
         cells = [
             fmt_ci(*m.bootstrap(arrays, m.SEEDED_STATS[s], strata))
-            for s in ("recall", "precision", "f1", "fp_per_pr")
+            for s in ("recall", "precision", "f1", "fp_per_pr", "comments_per_clean_pr")
         ]
         rows.append(
             [system, scorer, str(len(members)), str(len(members[0][1])), *cells]
@@ -141,7 +134,20 @@ def seeded_section(runs: list[dict], baseline: str | None) -> list[str]:
             [c for _, cases in members for c in cases]
         )
     header = ["System", "Scored with", "Runs", "Cases", "Recall", "Precision", "F1", "FP / PR"]
+    header += ["Comments / clean PR"]
     lines += table(header + ["Errors", "$ / PR", "Latency p50 / p95"], rows)
+
+    spread = []
+    for (system, scorer, _), (arrays, _) in stats.items():
+        if len(arrays) > 1:
+            cells = []
+            for s in ("recall", "fp_per_pr"):
+                values = [m.SEEDED_STATS[s](a) for a in arrays]
+                cells.append(f"{fmt(min(values))} – {fmt(max(values))}")
+            spread.append([f"{system} ({scorer})", str(len(arrays)), *cells])
+    if spread:
+        lines += ["", "Run-to-run spread (lowest – highest single run):", ""]
+        lines += table(["System", "Runs", "Recall", "FP / PR"], spread)
 
     categories = sorted({c for per in by_category.values() for c in per})
     lines += ["", "Recall by category (pooled over runs):", ""]

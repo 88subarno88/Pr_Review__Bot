@@ -2,7 +2,7 @@
 # Commands run through uv so they use the locked environment.
 RUN ?= uv run --frozen
 
-.PHONY: check lint test format bench eval-smoke
+.PHONY: check lint test format bench eval-smoke baseline reproduce
 
 ## Lint and unit tests: what CI runs.
 check: lint test
@@ -40,3 +40,15 @@ eval-smoke:
 	$(RUN) python -m eval.judge --runs-dir $(SMOKE) pairwise --run real-tuned --against real-base --judge $(JUDGE2)
 	sha256sum --check --quiet $(SMOKE)/outputs.sha256 && echo "second judge: outputs unchanged"
 	$(RUN) python -m eval.compare --runs-dir $(SMOKE) --baseline base-3b
+
+## Baseline v1 (S8): all systems x both suites x 3 runs, then judged. Hours; restartable.
+## Needs a clean tree, Ollama, and GEMINI_API_KEY for the Gemini systems.
+baseline:
+	$(RUN) python -m eval.baseline generate
+	$(RUN) python -m eval.baseline judge
+	$(RUN) python -m eval.baseline compare
+
+## Rebuild the results tables from the committed runs and check they match.
+reproduce:
+	$(RUN) python -m eval.compare --baseline base-3b --readme
+	git diff --exit-code -- README.md eval/results.md && echo "results reproduced"

@@ -100,6 +100,7 @@ def score_case(case: Case, row: dict, findings: list[dict]) -> dict:
         "category": case.category,
         "status": row["status"],
         "n_findings": len(found),
+        "n_comments": len(row["findings"]),  # before dropping comments that claim no bug
         "hits": result.hits,
         "matched": result.matched,
         "false_positives": result.false_positives,
@@ -127,6 +128,8 @@ def judge_seeded(run: Run, chat=None, classifier: dict | None = None, log=print)
             label = labels.get((case_id, i))
             if label is not None:
                 unlabelled += label["category"] is None
+                if label["category"] == "none":
+                    continue  # claims none of the bugs, so it can't be a false one
                 finding = classify.apply_label(finding, label, case.diff)
             findings.append(finding)
         cases.append(score_case(case, row, findings))

@@ -6,8 +6,8 @@ hunk, write the comment.
 
 | | |
 |---|---|
-| Rows | 13,257 (train 9,981 · val 1,154 · test 1,122 · test_ood 1,000) |
-| PRs | 5,390 |
+| Rows | 13,249 (train 9,950 · val 1,165 · test 1,134 · test_ood 1,000) |
+| PRs | 5,385 |
 | Repos | 14, in Python, Rust, Go, TypeScript, JavaScript and Java |
 | Comments from | 2024-08 to 2026-12 (most from the last six months) |
 | Files | `v2/{train,val,test,test_ood}.jsonl`, `v2/funnel.json`, `v2/MANIFEST.json` (row counts, SHA-256 per split, leakage check, labeller) |
@@ -28,7 +28,7 @@ to. Reviewer logins are not kept.
 |---|---|---|---|---|---|
 | react/react | JavaScript | MIT | 4,000 | 1,000 | 2025-03 – 2026-12 |
 | vercel/next.js | TypeScript | MIT | 8,000 | 1,000 | 2026-10 – 2026-12 |
-| microsoft/vscode | TypeScript | MIT | 20,000 | 257 | 2026-09 – 2026-12 |
+| microsoft/vscode | TypeScript | MIT | 20,000 | 256 | 2026-09 – 2026-12 |
 | django/django | Python | BSD-3-Clause | 4,000 | 1,000 | 2026-06 – 2026-12 |
 | pandas-dev/pandas | Python | BSD-3-Clause | 4,000 | 1,000 | 2026-08 – 2026-12 |
 | huggingface/transformers | Python | Apache-2.0 | 6,000 | 1,000 | 2026-11 – 2026-12 |
@@ -39,11 +39,11 @@ to. Reviewer logins are not kept.
 | rust-lang/rust | Rust | Apache-2.0 | 4,000 | 1,000 | 2026-11 – 2026-12 |
 | tokio-rs/tokio | Rust | MIT | 4,000 | 1,000 | 2025-09 – 2026-12 |
 | astral-sh/ruff | Rust | MIT | 4,000 | 1,000 | 2026-09 – 2026-12 |
-| apache/kafka | Java | Apache-2.0 | 4,000 | 1,000 | 2026-10 – 2026-12 |
+| apache/kafka | Java | Apache-2.0 | 4,000 | 993 | 2026-10 – 2026-12 |
 
 Each repo's newest comments were fetched on 2026-12-16. Where Copilot and replies
 crowded out first comments (vscode, next.js, TypeScript, kubernetes,
-transformers), more pages were fetched; vscode still yields only 257, because
+transformers), more pages were fetched; vscode still yields only 256, because
 about half its review comments are Copilot's and most human ones reply to them.
 
 ## Filter funnel
@@ -54,13 +54,14 @@ about half its review comments are Copilot's and most human ones reply to them.
 | not a bot or Copilot | 64,021 | 17,979 |
 | opens a thread (not a reply) | 32,013 | 32,008 |
 | on a line, with a hunk | 30,808 | 1,205 |
-| passes the text filters | 17,596 | 13,212 |
-| exact duplicates removed | 17,586 | 10 |
-| near duplicates removed | 17,490 | 96 |
-| at most 1,000 per repo (newest) | 13,257 | 4,233 |
+| passes the text filters | 17,509 | 13,299 |
+| exact duplicates removed | 17,499 | 10 |
+| near duplicates removed | 17,402 | 97 |
+| at most 1,000 per repo (newest) | 13,249 | 4,153 |
 
 The text filters, as in v1: a hunk of at most 1,500 characters; a comment of
-20–400 characters after removing mentions, URLs and quoted replies; no
+20–400 characters after removing mentions, URLs and quoted replies (line
+breaks count; code blocks are kept exactly); no
 acknowledgements ("LGTM", "done", "thanks"); no comments that point elsewhere
 ("same as above", "fixed in"); no bot markers. Per repo, in `funnel.json`.
 
@@ -85,7 +86,7 @@ two splits, **0** prefix pairs across splits, **0** near-duplicate pairs across
 splits. `tests/test_dataset_v2.py` re-checks shared PRs and prefixes on every CI
 run.
 
-**Overlap with v1.** 608 rows (469 train, 69 val, 70 test), almost all react,
+**Overlap with v1.** 605 rows (466 train, 69 val, 70 test), almost all react,
 have a hunk that is in v1's data, exactly, as a prefix, or near-duplicate. They
 are flagged `in_v1_data` and must be left out when scoring the v1 model.
 
@@ -108,20 +109,20 @@ on it; S18 decides whether to.
 <!-- comment-types:start -->
 | Type | Rows | Share | Code changed after |
 |---|---|---|---|
-| question | 4,893 | 37% | 50% |
-| style | 3,302 | 25% | 70% |
-| design | 2,627 | 20% | 58% |
-| bug | 1,479 | 11% | 52% |
-| performance | 599 | 5% | 59% |
-| nit | 251 | 2% | 58% |
-| security | 106 | 1% | 61% |
+| question | 4,901 | 37% | 50% |
+| style | 3,298 | 25% | 70% |
+| design | 2,630 | 20% | 58% |
+| bug | 1,468 | 11% | 52% |
+| performance | 592 | 4% | 59% |
+| nit | 252 | 2% | 58% |
+| security | 108 | 1% | 62% |
 
 The labeller leans to `question` for polite change requests ("Can you move this
 struct…?" is sometimes `design`, sometimes `question`), so treat the split
 between those two as rough.
 <!-- comment-types:end -->
 
-**Changed after the comment** (`changed_after_comment`): true for 57.6% of
+**Changed after the comment** (`changed_after_comment`): true for 57.5% of
 rows. It is GitHub's "outdated" flag: later commits in the PR changed the
 commented code. It is a proxy for "the comment led to a change". A force-push
 can also outdate a comment, and a change made in another file isn't seen.
@@ -139,6 +140,18 @@ can also outdate a comment, and a change made in another file isn't seen.
 - **Labels are a model's.** The comment types are unverified.
 - **Personal data.** Logins and @mentions are removed, but names or emails in
   comment text or code may remain.
+
+## Fixed after the first build
+
+The first build (2026-12-16) put every comment on one line and removed anything
+that looked like a mention, including `@property` and other decorators inside
+code. 1,569 training comments carry a ```` ```suggestion ```` block, which is
+replacement code, so the model learned broken code. It also matters for few-shot
+prompts, which use training comments as examples. The fix (2026-12-17) keeps line
+breaks and leaves code blocks untouched. The rebuild moved 36 test rows (12 out,
+24 in) and changed no kept row's hunk; every baseline from before the fix was
+re-run. v1 has the same flaw and is left as it was: the v1 model was trained on
+it. The labels of rows built before the fix were made from the one-line text.
 
 ## Human check
 

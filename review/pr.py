@@ -44,11 +44,14 @@ class Usage:
     calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0  # including any thinking tokens, which are billed as output
+    cost_usd: float | None = None  # when the provider reports it
 
-    def add(self, input_tokens: int, output_tokens: int) -> None:
+    def add(self, input_tokens: int, output_tokens: int, cost_usd: float | None = None) -> None:
         self.calls += 1
         self.input_tokens += input_tokens
         self.output_tokens += output_tokens
+        if cost_usd is not None:
+            self.cost_usd = (self.cost_usd or 0.0) + cost_usd
 
 
 @dataclass

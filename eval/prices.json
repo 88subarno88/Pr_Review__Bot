@@ -2,6 +2,12 @@
   "note": "US dollars per million tokens, paid tier, standard (not batch). Models served on this machine through Ollama cost $0 and are not listed. Output includes thinking tokens.",
   "checked": "2026-12-17",
   "models": {
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "note": "prompts up to 100K tokens; run through Claude Code on a subscription plan, so the API price is what deployment would cost, not what the run cost",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
     "gemini-3.5-flash-lite": {
       "input": 0.3,
       "output": 2.5,
