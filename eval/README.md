@@ -56,5 +56,8 @@ eval/prices.json         $ per million tokens, with source and date
 eval/results.md          written by compare
 ```
 
+A free-text comment labelled `none` claims no bug: it is not scored as a finding,
+but it counts in "Comments / clean PR" (ADR 0004).
+
 The hand check of the classifier: `python -m eval.classify --run <run_id>
 --classifier ollama:qwen2.5:7b --out sheet.md` writes 50 labels to mark.

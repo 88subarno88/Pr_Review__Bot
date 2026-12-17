@@ -267,6 +267,21 @@ def test_the_classifier_label_and_line_decide_the_hit(tmp_path):
     assert chat.calls == 1
 
 
+def test_a_comment_that_claims_no_bug_is_read_but_not_a_false_positive(tmp_path):
+    picked = seeded_run(tmp_path, free_text=True)
+    chat = FakeChat(lambda prompt: json.dumps({"category": "none", "line": 1}))
+    out = judge.judge_seeded(
+        judge.Run("s", tmp_path), chat, {"spec": "ollama:fake"}, log=lambda *_: None
+    )
+    data = json.loads(out.read_text())
+    [case] = [c for c in data["cases"] if c["case_id"] == picked[0].id]
+    assert (case["n_findings"], case["n_comments"], case["false_positives"]) == (0, 1, 0)
+    a = m.seeded_arrays(data["cases"])
+    assert m.recall(a) == 0
+    assert m.fp_per_pr(a) == 1.0  # the control's structured null_check claim
+    assert m.comments_per_clean_pr(a) == 1.0
+
+
 # --- judge: pairwise ----------------------------------------------------------------
 
 

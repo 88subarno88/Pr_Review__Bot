@@ -81,6 +81,11 @@ Failures are counted, never scored:
 - The classifier also picks the line a comment is about, which helps the local
   models (one comment per hunk) meet the 20-line cap. The ±3-line rule still
   applies to that line.
+- A free-text comment the classifier labels `none` claims no bug, so it is
+  neither a hit nor a false positive. (Until S8 it counted as a false positive.
+  The local models comment once on every hunk, so their FP / PR was just the
+  number of hunks per control, the same for every model.) What a reviewer posts
+  on a clean PR, bug claim or not, is reported apart as "Comments / clean PR".
 - Seeded diffs show the removed safe line, so even the base 3B model catches many
   bugs. Recall here measures "notices an injected bug in a small diff", not
   review quality on real PRs; the real-comment suite covers that.

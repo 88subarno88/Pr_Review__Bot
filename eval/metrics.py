@@ -39,6 +39,7 @@ def seeded_arrays(cases: list[dict]) -> Arrays:
         "tp": np.array([sum(c["hits"]) for c in cases], dtype=float),
         "bugs": np.array([len(c["hits"]) for c in cases], dtype=float),
         "fp": np.array([c["false_positives"] for c in cases], dtype=float),
+        "comments": np.array([c.get("n_comments", c["n_findings"]) for c in cases], dtype=float),
         "control": np.array([c["kind"] == "control" for c in cases]),
         "error": np.array([c["status"] == "error" for c in cases], dtype=float),
         "not_reviewed": np.array([c["status"] == "not_reviewed" for c in cases], dtype=float),
@@ -62,8 +63,15 @@ def f1(a: Arrays) -> float:
 
 
 def fp_per_pr(a: Arrays) -> float:
-    """False positives per clean control: the noise a reviewer adds to a correct PR."""
+    """False bug claims per clean control. A free-text comment the classifier finds
+    no bug in is not one: it claims nothing (`comments_per_clean_pr` counts it)."""
     return float(a["fp"][a["control"]].mean()) if a["control"].any() else math.nan
+
+
+def comments_per_clean_pr(a: Arrays) -> float:
+    """Everything a reviewer posts on a clean control, bug claim or not: what a
+    developer has to read on a correct PR."""
+    return float(a["comments"][a["control"]].mean()) if a["control"].any() else math.nan
 
 
 def error_rate(a: Arrays) -> float:
@@ -75,6 +83,7 @@ SEEDED_STATS: dict[str, Callable[[Arrays], float]] = {
     "precision": precision,
     "f1": f1,
     "fp_per_pr": fp_per_pr,
+    "comments_per_clean_pr": comments_per_clean_pr,
     "error_rate": error_rate,
 }
 

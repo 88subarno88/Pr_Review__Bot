@@ -124,7 +124,7 @@ def seeded_section(runs: list[dict], baseline: str | None) -> list[str]:
         stats[key] = (arrays, strata)
         cells = [
             fmt_ci(*m.bootstrap(arrays, m.SEEDED_STATS[s], strata))
-            for s in ("recall", "precision", "f1", "fp_per_pr")
+            for s in ("recall", "precision", "f1", "fp_per_pr", "comments_per_clean_pr")
         ]
         rows.append(
             [system, scorer, str(len(members)), str(len(members[0][1])), *cells]
@@ -134,6 +134,7 @@ def seeded_section(runs: list[dict], baseline: str | None) -> list[str]:
             [c for _, cases in members for c in cases]
         )
     header = ["System", "Scored with", "Runs", "Cases", "Recall", "Precision", "F1", "FP / PR"]
+    header += ["Comments / clean PR"]
     lines += table(header + ["Errors", "$ / PR", "Latency p50 / p95"], rows)
 
     spread = []
