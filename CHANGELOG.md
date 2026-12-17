@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Baseline v1 (`eval/runs/`, `eval/results.md`, README): five systems, both
+  suites, three runs each, with bootstrap intervals, paired tests and run-to-run
+  spread. Fine-tuning and 3-shot prompting both find fewer seeded bugs than the
+  untuned 3B (0.38 and 0.40 recall against 0.66); Claude Haiku finds 0.90.
+- `make baseline` re-runs it; `make reproduce` rebuilds the tables from the
+  committed runs and fails on any change.
+- Claude Haiku through Claude Code (`haiku-hunk`, `haiku-pr`), and a spend cap
+  for paid API runs.
+- Fixed: a free-text comment the classifier finds no bug in counted as a false
+  positive; it is now left out, and "Comments / clean PR" reports it.
 - Eval harness (`eval/`, ADR 0004) in three stages:
   - `generate` saves every output with a manifest (commit, prompt and data
     hashes, model digest) and refuses uncommitted code;

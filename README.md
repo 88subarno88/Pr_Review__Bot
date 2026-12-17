@@ -18,9 +18,11 @@ baseline and a frontier API.
 - 2 epochs, 286 steps, 0.96% of params trained. Loss went down, no overfitting.
 - Exported to GGUF, runs on a 6 GB laptop GPU via Ollama at $0 per review.
 - Added to a GitHub PR bot with a `BACKEND=local` switch (the API path is unchanged).
-- Tested tuned vs. base vs. Gemini with ROUGE/BLEU and a local LLM-judge. That
-  first evaluation turned out to be flawed and is being redone; see
-  [Evaluation](#evaluation).
+- **Baseline v1 (measured, with 95% intervals):** on 241 seeded bugs the untuned
+  3B finds 66%; the v1 fine-tune finds 38% and 3-shot prompting 40%, both worse
+  (p < 0.001). Claude Haiku finds 90%. See [Evaluation](#evaluation).
+- The first evaluation (ROUGE/BLEU, 20 judged rows) was flawed; what was wrong
+  is [below](#what-was-wrong-with-the-old-numbers).
 
 ---
 
@@ -259,94 +261,169 @@ on it.
 
 ## Evaluation
 
-> **These results are being re-measured; don't rely on them.** The tuned model
-> was served without its chat template, so it copied the diff in about half of its
-> outputs; some test rows overlap the training data; and the Gemini row can't be
-> traced to saved predictions.
-> [What was wrong, with numbers](finetune/results/legacy/README.md).
+Baseline v1 (roadmap step S8): five systems, two suites, three runs each, every
+output saved in `eval/runs/` and scored from there.
 
-### The harness
+| System | What it is |
+|---|---|
+| `base-3b` | `qwen2.5-coder:3b`, untuned, one comment per hunk |
+| `base-3b-3shot` | the same, with three training comments as examples in the prompt |
+| `tuned-v1` | the v1 fine-tune (`pr-reviewer`), served with its training prompt |
+| `haiku-hunk` | Claude Haiku 5.5, one comment per hunk, same prompt as the local models |
+| `haiku-pr` | Claude Haiku 5.5 on the whole PR, with the bot's prompt and structured findings |
 
-`eval/` runs in three stages, so a run is generated once and judged many times
-([ADR 0004](docs/adr/0004-two-stage-eval.md); commands in
-[eval/README.md](eval/README.md)):
+**Did fine-tuning beat few-shot prompting? No, and neither beat the untuned
+model.** On seeded bugs, `tuned-v1` finds 0.38 and `base-3b-3shot` 0.40 of the
+bugs, against 0.66 for `base-3b` (paired difference −0.28 and −0.26, p < 0.001
+each). On real hunks the judge prefers the untuned model's comment too: win rate
+0.33 for the fine-tune and 0.22 for 3-shot. Both learned to sound like a human
+reviewer, and human review comments are mostly questions and style notes (37%
+and 25% of dataset v2), not bug reports. `tuned-v1` was trained on dataset v1;
+v1.1, trained on v2 with the S3 fixes, is still to come.
 
-1. **Generate** runs one system on one suite and saves every output, with a
-   manifest: commit, prompt and dataset hashes, model digest, settings. It
-   refuses to run on uncommitted code.
-2. **Judge** scores a saved run, without calling the system again.
-   - Seeded cases go through the matcher. A free-text model's comments are first
-     labelled by a classifier model.
-   - Real comments go to a pairwise judge ("which is better, A or B?"), asked
-     twice with the positions swapped. Disagreements count as ties.
-3. **Compare** writes the tables with 95% bootstrap intervals and paired tests.
+Claude Haiku is the strongest: 0.90 recall with almost no false bug claims, and
+its per-hunk comment beats the 3B's with a judge win rate of 0.93. All 8,250
+Haiku reviews in this baseline would have cost $6.23 at API prices
+(≈ $0.0007 per hunk).
 
-Failed generations and unreadable judge replies are counted and shown. They are
-never scored as bad reviews, which is what v1 did.
+### Method
+
+- **Seeded bugs** (`bench/`, 241 visible cases: 189 bugs, 52 clean controls). A
+  finding counts if it names the right category within 3 lines of the bug. The
+  local models and `haiku-hunk` write free text, so a classifier
+  (`qwen2.5:7b`) first labels each comment with a bug category and a line; a
+  comment it finds no bug in is not a finding.
+- **Real hunks** (dataset v2's test split, 1,134 hunks from 464 PRs that no
+  training row shares). A pairwise judge (`qwen2.5:7b`, local) is asked which of
+  two comments is the better review, twice with positions swapped; if the two
+  answers disagree, it's a tie. It doesn't see the human comment.
+- Local models run at temperature 0.2, so each system ran three times; tables pool
+  the runs, and the spread table shows how far single runs differ.
+- Intervals are bootstrap over cases (1,000 resamples, seed 0); differences are
+  paired on the same cases.
+- `make reproduce` rebuilds every table below from the committed runs and fails
+  if anything changes.
+
+**Caveats.** The judge and the classifier are a 7B model; their agreement with
+human labels is not yet measured (roadmap S9). The seeded diffs show the removed
+safe line, which makes the bugs easier to spot than in real code. `haiku-pr`
+reviews the whole PR and stays silent when it finds no problem (66% of real
+hunks), so the judge, which compares one comment with another, mostly marks it
+down for saying nothing. Its "copies the diff" figure counts the code it quotes
+as evidence and in suggestion blocks.
+
+The harness runs in three stages, so a run is generated once and judged many
+times ([ADR 0004](docs/adr/0004-two-stage-eval.md); commands in
+[eval/README.md](eval/README.md)): **generate** saves every output with a
+manifest (commit, prompt and dataset hashes, model digest) and refuses
+uncommitted code; **judge** scores saved outputs; **compare** writes the tables.
+Failed generations are counted and shown, never scored as bad reviews.
 
 <!-- results:start -->
-Baseline results land here in S8.
+From 30 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
+
+### Seeded-bug benchmark
+
+| System | Scored with | Runs | Cases | Recall | Precision | F1 | FP / PR | Comments / clean PR | Errors | $ / PR | Latency p50 / p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base-3b | ollama_qwen2.5_7b | 3 | 241 | 0.66 [0.60, 0.72] | 0.88 [0.84, 0.93] | 0.75 [0.71, 0.80] | 0.06 [0.02, 0.12] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.4 / 0.9 s |
+| base-3b-3shot | ollama_qwen2.5_7b | 3 | 241 | 0.40 [0.34, 0.45] | 0.87 [0.82, 0.92] | 0.55 [0.49, 0.60] | 0.04 [0.00, 0.10] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.4 / 1.0 s |
+| haiku-hunk | ollama_qwen2.5_7b | 3 | 241 | 0.90 [0.86, 0.93] | 0.93 [0.89, 0.96] | 0.91 [0.88, 0.94] | 0.00 [0.00, 0.00] | 1.06 [1.00, 1.13] | 0.0% | $0.0006 | 3.7 / 5.9 s |
+| haiku-pr | structured | 3 | 241 | 0.90 [0.86, 0.94] | 0.73 [0.69, 0.77] | 0.81 [0.77, 0.84] | 0.03 [0.00, 0.08] | 0.03 [0.00, 0.08] | 0.0% | $0.0009 | 5.9 / 9.5 s |
+| tuned-v1 | ollama_qwen2.5_7b | 3 | 241 | 0.38 [0.32, 0.43] | 0.73 [0.66, 0.80] | 0.50 [0.44, 0.56] | 0.09 [0.04, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
+
+Run-to-run spread (lowest – highest single run):
+
+| System | Runs | Recall | FP / PR |
+|---|---|---|---|
+| base-3b (ollama_qwen2.5_7b) | 3 | 0.62 – 0.68 | 0.06 – 0.08 |
+| base-3b-3shot (ollama_qwen2.5_7b) | 3 | 0.38 – 0.41 | 0.02 – 0.06 |
+| haiku-hunk (ollama_qwen2.5_7b) | 3 | 0.88 – 0.91 | 0.00 – 0.00 |
+| haiku-pr (structured) | 3 | 0.89 – 0.92 | 0.02 – 0.04 |
+| tuned-v1 (ollama_qwen2.5_7b) | 3 | 0.34 – 0.40 | 0.08 – 0.12 |
+
+Recall by category (pooled over runs):
+
+| Category | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | tuned-v1 (ollama_qwen2.5_7b) |
+|---|---|---|---|---|---|
+| exception_swallow | 0.94 | 0.69 | 1.00 | 0.98 | 0.78 |
+| hardcoded_secret | 0.98 | 0.62 | 1.00 | 0.94 | 0.32 |
+| missing_await | 0.65 | 0.31 | 0.96 | 0.96 | 0.35 |
+| null_check | 0.26 | 0.20 | 0.87 | 0.83 | 0.09 |
+| off_by_one | 0.60 | 0.28 | 0.78 | 0.53 | 0.35 |
+| race_condition | 0.19 | 0.21 | 1.00 | 1.00 | 0.12 |
+| resource_leak | 0.67 | 0.24 | 0.94 | 1.00 | 0.31 |
+| sql_injection | 0.86 | 0.41 | 0.95 | 0.87 | 0.46 |
+| unsafe_deserialization | 0.97 | 0.81 | 1.00 | 1.00 | 0.84 |
+| wrong_operator | 0.30 | 0.09 | 0.47 | 0.95 | 0.05 |
+
+Difference from base-3b on the same cases (paired bootstrap):
+
+| System | Δ Recall | Δ F1 | Δ FP / PR |
+|---|---|---|---|
+| base-3b-3shot (ollama_qwen2.5_7b) | -0.26 [-0.31, -0.21], p <0.001 | -0.21 [-0.26, -0.16], p <0.001 | -0.03 [-0.09, 0.04], p 0.562 |
+| haiku-hunk (ollama_qwen2.5_7b) | 0.24 [0.19, 0.29], p <0.001 | 0.16 [0.12, 0.20], p <0.001 | -0.06 [-0.12, -0.02], p 0.002 |
+| haiku-pr (structured) | 0.25 [0.18, 0.31], p <0.001 | 0.05 [-0.01, 0.11], p 0.070 | -0.04 [-0.10, 0.03], p 0.268 |
+| tuned-v1 (ollama_qwen2.5_7b) | -0.28 [-0.34, -0.23], p <0.001 | -0.26 [-0.31, -0.21], p <0.001 | 0.03 [-0.04, 0.10], p 0.504 |
+
+### Real review comments
+
+| System | Suite | Runs | Cases | No comment | Copies the diff | Errors | $ / PR | Latency p50 / p95 |
+|---|---|---|---|---|---|---|---|---|
+| base-3b | real | 3 | 1134 | 0.0% | 2.2% | 0.0% | $0.0000 | 0.5 / 0.9 s |
+| base-3b-3shot | real | 3 | 1134 | 0.0% | 1.3% | 0.0% | $0.0000 | 0.4 / 1.0 s |
+| haiku-hunk | real | 3 | 1134 | 0.0% | 6.1% | 0.0% | $0.0007 | 5.0 / 7.0 s |
+| haiku-pr | real | 3 | 1134 | 66.2% | 17.0% | 0.0% | $0.0008 | 5.5 / 10.1 s |
+| tuned-v1 | real | 3 | 1134 | 0.0% | 1.4% | 0.0% | $0.0000 | 0.5 / 1.0 s |
+
+Pairwise judge (A against B; win rate counts a tie as half a win):
+
+| A | B | Judge | Sees human comment | Judged | W / T / L | Excluded | A's win rate | Sign test p |
+|---|---|---|---|---|---|---|---|---|
+| base-3b-3shot `real--base-3b-3shot--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 117 / 266 / 751 | 0 | 0.22 [0.20, 0.24] | <0.001 |
+| haiku-hunk `real--haiku-hunk--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 1007 / 98 / 29 | 0 | 0.93 [0.92, 0.94] | <0.001 |
+| haiku-pr `real--haiku-pr--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 324 / 64 / 746 | 0 | 0.31 [0.29, 0.34] | <0.001 |
+| tuned-v1 `real--tuned-v1--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 233 / 291 / 610 | 0 | 0.33 [0.31, 0.36] | <0.001 |
 <!-- results:end -->
 
-### v1 results (being re-measured)
+### What was wrong with the old numbers
 
-Three models, tested on the test split:
+The v1 README compared base, tuned and Gemini with ROUGE-L, BLEU and a 1–5 judge
+over 20 rows ([kept here](finetune/results/legacy/README.md)). Don't quote them:
 
-- base — `qwen2.5-coder:3b`, untuned (same model and size, no fine-tuning)
-- tuned — the fine-tuned `pr-reviewer`
-- gemini — a Gemini Flash model, the frontier reference (which version isn't certain)
+- **The tuned model was served without its chat template**, so it copied the diff
+  in 68 of 142 outputs. Its BLEU gain (1.41 → 2.38) came mostly from those
+  copies ([S3 check](finetune/results/s3_copy_check/README.md)).
+- **Test rows overlapped training rows.** v1 was split by row at random, and 23 of
+  142 test hunks were prefixes of training hunks. v2 splits by PR.
+- **The Gemini row had no saved predictions** behind it.
+- **20 judged rows** can't separate scores of 3.2, 2.9 and 2.9.
+- Failed generations were scored as bad reviews.
 
-Metrics:
-
-- ROUGE-L / BLEU: text overlap with the human comment.
-- LLM-judge (1–5): a separate model (`qwen2.5:7b`, run locally) rates each
-  review against the diff and the human comment. Local for reproducibility and
-  no rate limits.
-
-| Model | ROUGE-L | BLEU | Judge (1–5) | Latency/req | Cost |
-|-------|---------|------|-------------|-------------|------|
-| base   | 0.099 | 1.41 | 3.2 | local | $0 |
-| tuned  | 0.090 | 2.38 | 2.9 | ~1–2s | $0 |
-| gemini | 0.061 | 0.00 | 2.9 | API   | API cost |
-
-*(Judge over 20 rows; ROUGE/BLEU over 142 rows, except Gemini's, over 20.)*
-
-### Reading the results
-
-ROUGE/BLEU don't work well here. All three score ~0.06–0.10 ROUGE-L because a
-correct review can be worded many ways — "this is a SQL injection" and
-"parameterize this query" are both right but share few words. These metrics can't
-separate the models. (In this evaluation Gemini got the same one-hunk,
-one-comment prompt as the local models, not the whole PR as in the bot.)
-
-On the judge, the three scores (3.2 / 2.9 / 2.9 over 20 rows) are too close to
-call. A few `1`s move a 20-row average by ~0.15, so the 0.3 gap between base and
-tuned is within noise. The takeaway: automatic scoring of free-form review is
-hard, and 20 rows is too small to detect small differences.
-
-BLEU went from 1.41 (base) to 2.38 (tuned), but most of that gain comes from rows
-where the tuned model copied the diff, so it doesn't show that the model learned
-to write better reviews.
+Two more bugs turned up while building this baseline, and both are fixed:
+dataset v2 had squashed every comment onto one line and stripped `@decorators`
+out of suggested code (3-shot copied the diff in 24.6% of its outputs before the
+fix, 1.3% after), and comments that claim no bug were counted as false
+positives.
 
 ---
 
 ## Limitations
 
-- The v1 evaluation served the fine-tuned model without its chat template, so it
-  copied the diff in 68 of 142 outputs. With the template it does so in 1–2. The
-  bot and the eval now send the exact training prompt
-  ([details](finetune/results/s3_copy_check/README.md)).
+- The fine-tuned v1 model finds fewer bugs than the untuned one (0.38 against
+  0.66 recall on seeded bugs). It writes like a reviewer, not like a bug finder.
+- The local models comment once on every hunk, even on clean code: about one
+  comment per clean PR, though few of them claim a bug.
 - Trained on small single-hunk diffs, so it isn't suited to whole-PR audits.
-- Variance: on the same diff it sometimes gives the right fix and sometimes a
-  plausible but wrong one. A first pass, not a replacement for human review.
-- Small eval set (20 judged rows), and a judge that doesn't penalise copied code.
+- The judge and classifier are a local 7B model, not yet checked against human
+  labels (S9).
 
 ## Where each model fits
 
-- Local 3B: fast, free, private first-pass triage on small PRs. How many real
-  issues it catches hasn't been measured yet.
-- Gemini: full, structured audits with whole-PR context and stronger reasoning,
-  at API cost and latency. Better for a final review.
+- Local 3B (untuned): free, private, 0.5 s per hunk; finds about two in three
+  seeded bugs, and misses most null checks, race conditions and wrong operators.
+- Claude Haiku: finds nine in ten seeded bugs for under a tenth of a cent per
+  hunk, at 4–6 s; the stronger choice when the code may leave the machine.
 
 The `BACKEND` switch lets you pick per run.
 
@@ -400,10 +477,8 @@ python src/train.py --out adapters/v1.1 --gguf
 ollama create pr-reviewer -f Modelfile
 
 # 4. evaluate (see eval/README.md; needs a clean working tree)
-cd .. && set -a; source .env; set +a              # copy .env.example first
-python -m eval.generate --system tuned-v1 --suite seeded
-python -m eval.judge seeded --run <run_id> --classifier ollama:qwen2.5:7b
-python -m eval.compare
+cd .. && make reproduce     # rebuild the tables from the committed runs
+make baseline               # or re-run everything: Ollama, plus Claude Code for Haiku
 
 # 5. run the bot
 BACKEND=local REPO_NAME=owner/repo PR_NUMBER=N python -m review
