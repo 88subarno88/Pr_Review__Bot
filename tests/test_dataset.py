@@ -27,6 +27,21 @@ def test_clean_body_strips_mentions_urls_and_quotes():
     assert bd.clean_body(None) == ""
 
 
+def test_clean_body_keeps_lines_and_code():
+    # v2 as first built squashed every comment onto one line and stripped
+    # "@property" out of suggestion blocks, as if it were a mention.
+    body = (
+        "nit:  use this\r\n\r\n\r\n```suggestion\r\n    @property\r\n"
+        "    def x(self):  \r\n        return 1\r\n```\r\nsee @bob"
+    )
+    assert bd.clean_body(body) == (
+        "nit: use this\n\n```suggestion\n    @property\n    def x(self):\n"
+        "        return 1\n```\nsee"
+    )
+    # An unclosed fence still counts as code to the end.
+    assert bd.clean_body("try\n```py\n@cache\ndef f(): ...") == "try\n```py\n@cache\ndef f(): ..."
+
+
 @pytest.mark.parametrize(
     "hunk, body, expected",
     [

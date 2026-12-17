@@ -100,7 +100,7 @@ fine-tuning.
 
 ### v2 (current)
 
-13,257 comments from 14 permissively licensed repos in six languages (django,
+13,249 comments from 14 permissively licensed repos in six languages (django,
 pandas, scikit-learn, transformers, react, next.js, vscode, TypeScript,
 kubernetes, prometheus, rust, tokio, ruff, kafka). Full details, with the filter
 funnel, are in the [data card](finetune/data/DATA_CARD.md).
@@ -114,13 +114,15 @@ funnel, are in the [data card](finetune/data/DATA_CARD.md).
 - Each row is labelled with a comment type (bug, security, performance, design,
   style, question, nit) by a local 7B model. It also records whether GitHub saw
   the commented code change afterwards. Neither is used to filter yet.
+- Comments keep their line breaks, and code in them (```` ```suggestion ````
+  blocks) is kept exactly.
 
 | Split | Rows | PRs |
 |---|---|---|
-| train | 9,981 | 4,025 |
-| val | 1,154 | 483 |
-| test | 1,122 | 460 |
-| test_ood (prometheus) | 1,000 | 422 |
+| train | 9,950 | 4,015 |
+| val | 1,165 | 483 |
+| test | 1,134 | 464 |
+| test_ood (prometheus) | 1,000 | 423 |
 
 ### v1 (kept for the record)
 

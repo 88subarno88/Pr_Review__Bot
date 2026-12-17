@@ -12,12 +12,15 @@
 - Every backend reports the tokens each review used, for $ per PR.
 - The legacy v1 outputs import as runs; the harness reproduces S3's copy rates
   (48.9% tuned, 3.5% base).
-- Dataset v2: 13,257 review comments from 14 permissively licensed repos in six
+- Dataset v2: 13,249 review comments from 14 permissively licensed repos in six
   languages, with provenance on every row, split by PR with near-duplicate and
   prefix hunks kept together, and prometheus held out whole as an
   out-of-distribution test. Zero leakage across splits. Rows are labelled with a
   comment type and whether the code changed afterwards. v1 moved to
   `finetune/data/v1/`.
+- Fixed: dataset v2 lost the line breaks of every comment and stripped
+  `@decorators` out of suggestion code, as if they were mentions. Rebuilt;
+  the test split moved by 36 rows, and the baselines were re-run on it.
 - Seeded-bug benchmark (`bench/`): 250 cases, 25 in each of 10 bug categories,
   injected with libcst into functions from 14 pinned, permissively licensed
   repos, plus 60 bug-free controls. 20% of seeds are held out. A matcher scores

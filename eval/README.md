@@ -33,7 +33,7 @@ minutes), into `eval/smoke/`.
 | Suite | Cases |
 |---|---|
 | `seeded` | `bench/data`: 250 bugs and 60 controls; `--split visible` (the default) leaves out the 20% hidden set |
-| `real` | dataset v2's test split: 1,122 real review comments |
+| `real` | dataset v2's test split: 1,134 real review comments |
 | `real-ood` | dataset v2's held-out repo (prometheus): 1,000 comments |
 | `real-v1` | v1's 142-row test split, for the legacy outputs (`python -m eval.legacy`) |
 
