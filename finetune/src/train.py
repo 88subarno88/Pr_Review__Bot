@@ -88,6 +88,9 @@ def main(argv=None):
         args=SFTConfig(
             output_dir=str(args.out / "checkpoints"),
             dataset_text_field="text",
+            # One example per row, as v1. Unsloth packs rows by default since
+            # 2026.12.13, which joins ~8 examples and breaks the loss mask check.
+            packing=False,
             per_device_train_batch_size=config.BATCH_SIZE,
             gradient_accumulation_steps=config.GRAD_ACCUM,
             num_train_epochs=args.epochs,
