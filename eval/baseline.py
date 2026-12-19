@@ -19,7 +19,7 @@ from .metrics import cost_usd, price_of
 from .systems import SYSTEMS, chat_info, make_chat
 
 # gemini-hunk and gemini-pr exist too; the baseline uses Haiku as the cloud model (S8).
-SYSTEMS_ALL = ["base-3b", "base-3b-3shot", "tuned-v1", "haiku-hunk", "haiku-pr"]
+SYSTEMS_ALL = ["base-3b", "base-3b-3shot", "tuned-v1", "tuned-v1.1", "haiku-hunk", "haiku-pr"]
 SUITES = ["seeded", "real"]
 ANCHOR = "base-3b"
 
