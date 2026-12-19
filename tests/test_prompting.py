@@ -90,3 +90,9 @@ def test_trained_text_keeps_only_unmasked_tokens():
     ids = [ord(c) for c in "promptanswer"]
     labels = [-100] * 6 + ids[6:]
     assert train.trained_text(ids, labels, CharTokenizer()) == "answer"
+
+
+def test_train_can_resume_and_keeps_v1_hyperparameters():
+    args = train.parse_args(["--out", "x", "--resume"])
+    assert args.resume and args.epochs == 2
+    assert not train.parse_args(["--out", "x"]).resume
