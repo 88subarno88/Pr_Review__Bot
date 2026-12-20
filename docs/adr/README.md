@@ -10,3 +10,4 @@ the choice.
 | [0002](0002-own-provider-adapters.md) | Own provider adapters over an SDK or LiteLLM | Accepted |
 | [0003](0003-seeded-bug-matching-rule.md) | How a finding is matched to a seeded bug | Accepted |
 | [0004](0004-two-stage-eval.md) | Generate once, judge many times | Accepted |
+| [0005](0005-tree-sitter-index-name-resolution.md) | A tree-sitter index, and symbols resolved by name | Accepted |

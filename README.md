@@ -34,6 +34,10 @@ baseline and a frontier API.
   with no model: all of the pickle and swallowed-exception bugs, none of the
   logic bugs. Giving their reports to Haiku to triage changes nothing measurable
   (0.92 against 0.90 recall, p 0.10). See [Static analysis](#static-analysis).
+- **More context doesn't help on seeded bugs either.** Retrieved code (callees,
+  callers, tests from a tree-sitter index) and the full file both leave Haiku's
+  recall at 0.89 and lower precision by 0.04 (p < 0.01). Retrieval matches the
+  full file at two thirds of its cost. See [Code retrieval](#code-retrieval).
 - The first evaluation (ROUGE/BLEU, 20 judged rows) was flawed; what was wrong
   is [below](#what-was-wrong-with-the-old-numbers).
 
@@ -249,6 +253,9 @@ DRY_RUN=1 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 # Run ruff, bandit and semgrep first and have the model triage their reports
 uv sync --group analyzers
 ANALYZERS=1 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
+
+# Add related code (callees, callers, tests) from a checkout of the PR head
+RETRIEVAL=1 REPO_PATH=path/to/checkout REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 ```
 
 Every backend returns the same thing: a list of `Finding`s (`review/findings.py`),
@@ -437,6 +444,45 @@ Recall by category, pooled over runs:
 The bot can run them (`ANALYZERS=1`); it doesn't by default, since on this
 benchmark they add cost and latency without a measured gain for Haiku.
 
+### Code retrieval
+
+Roadmap step S12 ([ADR 0005](docs/adr/0005-tree-sitter-index-name-resolution.md)).
+A tree-sitter index of the repo at the case's commit supplies the definitions the
+changed function calls, its callers and its tests, packed into 6,000 tokens
+(`review/index`). It is compared with the full pre-change file, which is what the
+bot sends today. Same 241 cases, Claude Haiku 5.5, 3 runs each:
+
+| Context | Recall | Precision | FP / clean PR | Input tokens (median) | $ / PR |
+|---|---|---|---|---|---|
+| Diff only (`haiku-pr`) | 0.90 [0.86, 0.94] | 0.73 [0.69, 0.77] | 0.03 | 2,879 | $0.0009 |
+| + full pre-change file (`haiku-pr-full`) | 0.89 [0.85, 0.93] | 0.69 [0.65, 0.74] | 0.05 | 7,268 | $0.0017 |
+| + retrieved code (`haiku-pr-rag`) | 0.89 [0.85, 0.93] | 0.69 [0.65, 0.73] | 0.06 | 4,484 | $0.0011 |
+
+Paired on the same cases:
+
+- **Retrieval against the full file:** recall +0.00 [−0.03, +0.03], precision
+  −0.00 [−0.03, +0.02]. The two are the same, and retrieval costs two thirds as
+  much.
+- **Either against the diff alone:** recall −0.01 (p 0.20 and 0.30, not
+  significant), precision −0.04 [−0.07, −0.02] (p < 0.01).
+- **Where the false positives come from:** with more code in view, Haiku files
+  more side issues on the changed lines: 152 findings of category `other` against
+  106 with the diff alone. It almost never flags the context itself (1 of 736
+  findings).
+- **By category:** retrieval helps no category clearly. Missing `await` falls
+  from 0.96 to 0.90 with retrieval and rises to 1.00 with the full file. Off by
+  one falls from 0.53 to 0.48 and 0.42.
+- **Retrieval found something for 229 of the 241 cases.** Every output row
+  records what it was given: each candidate's file, symbol, reason, and whether
+  it fit the budget.
+
+Why it doesn't help here: every seeded bug is local by construction. It sits in
+one function, and the diff shows the removed safe line, so the change alone
+gives the answer away. Retrieval is for bugs that need another file to see,
+which this benchmark doesn't have. The real-comment suite would test that, but
+it has no repo checkouts yet. The bot keeps the full file by default;
+`RETRIEVAL=1` is the cheaper option with the same measured quality.
+
 ### Eval gate in CI
 
 Every PR that changes `prompts/`, `review/`, `eval/` or the benchmark data runs
@@ -461,7 +507,7 @@ uncommitted code; **judge** scores saved outputs; **compare** writes the tables.
 Failed generations are counted and shown, never scored as bad reviews.
 
 <!-- results:start -->
-From 40 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
+From 46 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
 
 ### Seeded-bug benchmark
 
@@ -472,6 +518,8 @@ From 40 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals o
 | base-3b-3shot | ollama_qwen2.5_7b | 3 | 241 | 0.40 [0.34, 0.45] | 0.87 [0.82, 0.92] | 0.55 [0.49, 0.60] | 0.04 [0.00, 0.10] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.4 / 1.0 s |
 | haiku-hunk | ollama_qwen2.5_7b | 3 | 241 | 0.90 [0.86, 0.93] | 0.93 [0.89, 0.96] | 0.91 [0.88, 0.94] | 0.00 [0.00, 0.00] | 1.06 [1.00, 1.13] | 0.0% | $0.0006 | 3.7 / 5.9 s |
 | haiku-pr | structured | 3 | 241 | 0.90 [0.86, 0.94] | 0.73 [0.69, 0.77] | 0.81 [0.77, 0.84] | 0.03 [0.00, 0.08] | 0.03 [0.00, 0.08] | 0.0% | $0.0009 | 5.9 / 9.5 s |
+| haiku-pr-full | structured | 3 | 241 | 0.89 [0.85, 0.93] | 0.69 [0.65, 0.74] | 0.78 [0.74, 0.81] | 0.05 [0.01, 0.12] | 0.05 [0.01, 0.12] | 0.0% | $0.0017 | 5.7 / 9.1 s |
+| haiku-pr-rag | structured | 3 | 241 | 0.89 [0.85, 0.93] | 0.69 [0.65, 0.73] | 0.78 [0.74, 0.81] | 0.06 [0.01, 0.13] | 0.06 [0.01, 0.13] | 0.0% | $0.0011 | 5.8 / 9.6 s |
 | haiku-pr-sa | structured | 3 | 241 | 0.92 [0.87, 0.95] | 0.73 [0.69, 0.77] | 0.81 [0.78, 0.85] | 0.04 [0.00, 0.10] | 0.04 [0.00, 0.10] | 0.0% | $0.0009 | 6.1 / 10.3 s |
 | tuned-v1 | ollama_qwen2.5_7b | 3 | 241 | 0.38 [0.32, 0.43] | 0.73 [0.66, 0.80] | 0.50 [0.44, 0.56] | 0.09 [0.04, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
 | tuned-v1.1 | ollama_qwen2.5_7b | 3 | 241 | 0.40 [0.34, 0.45] | 0.79 [0.73, 0.86] | 0.53 [0.47, 0.58] | 0.08 [0.03, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
@@ -484,24 +532,26 @@ Run-to-run spread (lowest – highest single run):
 | base-3b-3shot (ollama_qwen2.5_7b) | 3 | 0.38 – 0.41 | 0.02 – 0.06 |
 | haiku-hunk (ollama_qwen2.5_7b) | 3 | 0.88 – 0.91 | 0.00 – 0.00 |
 | haiku-pr (structured) | 3 | 0.89 – 0.92 | 0.02 – 0.04 |
+| haiku-pr-full (structured) | 3 | 0.88 – 0.90 | 0.04 – 0.06 |
+| haiku-pr-rag (structured) | 3 | 0.87 – 0.90 | 0.04 – 0.08 |
 | haiku-pr-sa (structured) | 3 | 0.91 – 0.92 | 0.02 – 0.06 |
 | tuned-v1 (ollama_qwen2.5_7b) | 3 | 0.34 – 0.40 | 0.08 – 0.12 |
 | tuned-v1.1 (ollama_qwen2.5_7b) | 3 | 0.33 – 0.46 | 0.04 – 0.10 |
 
 Recall by category (pooled over runs):
 
-| Category | analyzers (structured) | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | haiku-pr-sa (structured) | tuned-v1 (ollama_qwen2.5_7b) | tuned-v1.1 (ollama_qwen2.5_7b) |
-|---|---|---|---|---|---|---|---|---|
-| exception_swallow | 1.00 | 0.94 | 0.69 | 1.00 | 0.98 | 1.00 | 0.78 | 0.78 |
-| hardcoded_secret | 0.86 | 0.98 | 0.62 | 1.00 | 0.94 | 0.95 | 0.32 | 0.55 |
-| missing_await | 0.00 | 0.65 | 0.31 | 0.96 | 0.96 | 0.98 | 0.35 | 0.35 |
-| null_check | 0.00 | 0.26 | 0.20 | 0.87 | 0.83 | 0.85 | 0.09 | 0.11 |
-| off_by_one | 0.00 | 0.60 | 0.28 | 0.78 | 0.53 | 0.52 | 0.35 | 0.35 |
-| race_condition | 0.00 | 0.19 | 0.21 | 1.00 | 1.00 | 1.00 | 0.12 | 0.35 |
-| resource_leak | 0.67 | 0.67 | 0.24 | 0.94 | 1.00 | 1.00 | 0.31 | 0.31 |
-| sql_injection | 0.95 | 0.86 | 0.41 | 0.95 | 0.87 | 0.94 | 0.46 | 0.35 |
-| unsafe_deserialization | 1.00 | 0.97 | 0.81 | 1.00 | 1.00 | 1.00 | 0.84 | 0.62 |
-| wrong_operator | 0.00 | 0.30 | 0.09 | 0.47 | 0.95 | 0.95 | 0.05 | 0.16 |
+| Category | analyzers (structured) | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | haiku-pr-full (structured) | haiku-pr-rag (structured) | haiku-pr-sa (structured) | tuned-v1 (ollama_qwen2.5_7b) | tuned-v1.1 (ollama_qwen2.5_7b) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| exception_swallow | 1.00 | 0.94 | 0.69 | 1.00 | 0.98 | 1.00 | 1.00 | 1.00 | 0.78 | 0.78 |
+| hardcoded_secret | 0.86 | 0.98 | 0.62 | 1.00 | 0.94 | 0.89 | 0.89 | 0.95 | 0.32 | 0.55 |
+| missing_await | 0.00 | 0.65 | 0.31 | 0.96 | 0.96 | 1.00 | 0.90 | 0.98 | 0.35 | 0.35 |
+| null_check | 0.00 | 0.26 | 0.20 | 0.87 | 0.83 | 0.81 | 0.83 | 0.85 | 0.09 | 0.11 |
+| off_by_one | 0.00 | 0.60 | 0.28 | 0.78 | 0.53 | 0.42 | 0.48 | 0.52 | 0.35 | 0.35 |
+| race_condition | 0.00 | 0.19 | 0.21 | 1.00 | 1.00 | 0.98 | 1.00 | 1.00 | 0.12 | 0.35 |
+| resource_leak | 0.67 | 0.67 | 0.24 | 0.94 | 1.00 | 1.00 | 1.00 | 1.00 | 0.31 | 0.31 |
+| sql_injection | 0.95 | 0.86 | 0.41 | 0.95 | 0.87 | 0.94 | 0.89 | 0.94 | 0.46 | 0.35 |
+| unsafe_deserialization | 1.00 | 0.97 | 0.81 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.84 | 0.62 |
+| wrong_operator | 0.00 | 0.30 | 0.09 | 0.47 | 0.95 | 0.91 | 0.95 | 0.95 | 0.05 | 0.16 |
 
 Difference from base-3b on the same cases (paired bootstrap):
 
@@ -511,6 +561,8 @@ Difference from base-3b on the same cases (paired bootstrap):
 | base-3b-3shot (ollama_qwen2.5_7b) | -0.26 [-0.31, -0.21], p <0.001 | -0.21 [-0.26, -0.16], p <0.001 | -0.03 [-0.09, 0.04], p 0.562 |
 | haiku-hunk (ollama_qwen2.5_7b) | 0.24 [0.19, 0.29], p <0.001 | 0.16 [0.12, 0.20], p <0.001 | -0.06 [-0.12, -0.02], p 0.002 |
 | haiku-pr (structured) | 0.25 [0.18, 0.31], p <0.001 | 0.05 [-0.01, 0.11], p 0.070 | -0.04 [-0.10, 0.03], p 0.268 |
+| haiku-pr-full (structured) | 0.23 [0.17, 0.29], p <0.001 | 0.03 [-0.04, 0.09], p 0.484 | -0.01 [-0.07, 0.05], p 0.774 |
+| haiku-pr-rag (structured) | 0.23 [0.17, 0.30], p <0.001 | 0.02 [-0.04, 0.09], p 0.446 | -0.01 [-0.07, 0.06], p 0.962 |
 | haiku-pr-sa (structured) | 0.26 [0.19, 0.31], p <0.001 | 0.06 [0.01, 0.12], p 0.042 | -0.03 [-0.09, 0.04], p 0.524 |
 | tuned-v1 (ollama_qwen2.5_7b) | -0.28 [-0.34, -0.23], p <0.001 | -0.26 [-0.31, -0.21], p <0.001 | 0.03 [-0.04, 0.10], p 0.504 |
 | tuned-v1.1 (ollama_qwen2.5_7b) | -0.26 [-0.32, -0.20], p <0.001 | -0.23 [-0.28, -0.17], p <0.001 | 0.01 [-0.05, 0.07], p 0.776 |
@@ -577,6 +629,8 @@ positives.
 - The real-comment judge is checked against Claude Opus 5.5 labels, not human
   ones, on 80 tasks; the seeded classifier (`qwen2.5:7b`) is not checked yet.
 - Sonnet's win rates cover 300 of the 1,134 real hunks.
+- Retrieval is measured only on seeded bugs, which are local by construction; it
+  isn't tested on bugs that need another file to see.
 - Analyzer triage is measured only with Haiku, which needs it least; the local
   3B models (free text, one hunk at a time) can't take the reports yet.
 
@@ -603,6 +657,7 @@ review/pr.py                # review request/result, diff budgets and line numbe
 review/http.py              # timeout + retry with backoff for every provider call
 review/render.py            # findings -> GitHub review body
 review/analyzers/           # ruff, bandit, semgrep on changed lines; triage backend
+review/index/               # tree-sitter symbol index, retrieval, token-budget packing
 review/prompting.py         # local-model prompt, shared by training, eval and bot
 bench/                      # seeded-bug benchmark: seeds, mutators, matcher, data
 eval/                       # eval harness: generate, judge, compare (eval/README.md)

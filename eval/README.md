@@ -32,6 +32,8 @@ minutes), into `eval/smoke/`.
 | `haiku-hunk` | the same model with the local model's prompt, one comment per hunk |
 | `analyzers` | ruff, bandit and semgrep alone, their reports posted as findings (S11) |
 | `haiku-pr-sa` | `haiku-pr` given the analyzers' reports to triage (S11) |
+| `haiku-pr-full` | `haiku-pr` with the full pre-change file, the bot's default context (S12) |
+| `haiku-pr-rag` | `haiku-pr` with code retrieved from a tree-sitter index instead (S12) |
 | `openai` | any OpenAI-compatible server (`OPENAI_BASE_URL`, `OPENAI_MODEL`, `OPENAI_API_KEY`) |
 
 | Suite | Cases |
@@ -61,6 +63,16 @@ Python rules of `semgrep/semgrep-rules` at a pinned commit, downloaded to
 `~/.cache/pr-reviewer` (their licence doesn't allow committing them). A rule maps
 to a benchmark category by what it checks (`review/analyzers/tools.py`), otherwise
 `other`.
+
+## Context beyond the diff (S12)
+
+`haiku-pr-full` and `haiku-pr-rag` build each seeded case's context from the
+`bench/.cache` clones at generate time (`eval/context.py`): the pre-change file,
+or retrieval from a tree-sitter index of the repo at the pinned commit with the
+changed file swapped for its post-change version (`review/index`, ADR 0005). The
+index is cached in `~/.cache/pr-reviewer/index`. Every output row has a `context`
+field: the full file it was given, or every retrieval candidate with its reason
+and whether it fit the 6,000-token budget.
 
 ## The CI eval gate (S10)
 

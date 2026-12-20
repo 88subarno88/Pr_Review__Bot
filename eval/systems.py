@@ -83,6 +83,22 @@ SYSTEMS = {
         "workers": 4,
         "analyzers": True,
     },
+    # S12: haiku-pr with the full pre-change file (the bot's default context), and
+    # with code retrieved from a tree-sitter index instead (eval/context.py).
+    "haiku-pr-full": {
+        "backend": "claude-code",
+        "model": "claude-haiku-5-5",
+        "free_text": False,
+        "workers": 4,
+        "context": "full-file",
+    },
+    "haiku-pr-rag": {
+        "backend": "claude-code",
+        "model": "claude-haiku-5-5",
+        "free_text": False,
+        "workers": 4,
+        "context": "retrieval",
+    },
     # Any OpenAI-compatible server: OPENAI_BASE_URL, OPENAI_MODEL, OPENAI_API_KEY.
     "openai": {"backend": "openai", "model": None, "free_text": False},
 }
@@ -313,7 +329,11 @@ def system_info(name: str, backend) -> dict:
         "label": getattr(backend, "label", name),
         "free_text": spec.get("free_text", False),
         "per_hunk": spec.get("per_hunk", spec.get("backend") == "local"),
-        "context": "diff + static analyzer reports" if spec.get("analyzers") else "diff only",
+        "context": {
+            "full-file": "diff + full pre-change file",
+            "retrieval": "diff + retrieved code",
+        }.get(spec.get("context"))
+        or ("diff + static analyzer reports" if spec.get("analyzers") else "diff only"),
     }
     if info["backend"] == "local":
         info |= {"options": LOCAL_OPTIONS, "temperature": LOCAL_OPTIONS["temperature"]}

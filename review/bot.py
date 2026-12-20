@@ -3,10 +3,14 @@
 Run with `python -m review`. Settings come from the environment (.env.example).
 Set DRY_RUN=1 to print the review instead of posting it, and ANALYZERS=1 to run
 ruff, bandit and semgrep first and have the model triage their reports (S11).
+RETRIEVAL=1 adds related code from a checkout of the PR head at REPO_PATH
+(default: the working directory, as in the GitHub Action) (S12).
 """
 
 import logging
 import os
+import subprocess
+from pathlib import Path
 
 from github import Github
 
@@ -44,6 +48,16 @@ def collect_request(
     return ReviewRequest(pr.title, pr.body or "", files)
 
 
+def repo_index(root: Path, repo_name: str):
+    """The symbol index of a checkout, cached per repo and commit."""
+    from review.index.index import load_index
+
+    sha = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    return load_index(root, f"{repo_name.replace('/', '__')}@{sha}")
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     backend = make_backend()
@@ -59,6 +73,12 @@ def main():
     request = collect_request(
         pr, repo, backend.needs_base_files, getattr(backend, "needs_head_files", False)
     )
+    if os.environ.get("RETRIEVAL"):
+        from review.index.context import with_context
+
+        index = repo_index(Path(os.environ.get("REPO_PATH", ".")), os.environ["REPO_NAME"])
+        request = with_context(request, index)
+        log.info("Retrieved %d related snippets", len(request.context))
     log.info("Reviewing PR #%s '%s': %d files", pr.number, pr.title, len(request.files))
     log.info("Backend: %s", backend.label)
 
