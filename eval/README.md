@@ -34,6 +34,8 @@ minutes), into `eval/smoke/`.
 | `haiku-pr-sa` | `haiku-pr` given the analyzers' reports to triage (S11) |
 | `haiku-pr-full` | `haiku-pr` with the full pre-change file, the bot's default context (S12) |
 | `haiku-pr-rag` | `haiku-pr` with code retrieved from a tree-sitter index instead (S12) |
+| `haiku-pr-agent` | `haiku-pr` as an agent with read-only tools over the repo (S13) |
+| `haiku-pr-agent-forced` | the same, made to call at least one tool before answering (S13) |
 | `openai` | any OpenAI-compatible server (`OPENAI_BASE_URL`, `OPENAI_MODEL`, `OPENAI_API_KEY`) |
 
 | Suite | Cases |
@@ -73,6 +75,12 @@ changed file swapped for its post-change version (`review/index`, ADR 0005). The
 index is cached in `~/.cache/pr-reviewer/index`. Every output row has a `context`
 field: the full file it was given, or every retrieval candidate with its reason
 and whether it fit the 6,000-token budget.
+
+The agent systems (S13) get a workspace instead: the S12 index of the clone with
+the change applied, which `read_file`, `grep`, `find_references` and
+`get_definition` read (`review/agent`, ADR 0006). Their output rows have a
+`trace`: each step's input tokens and every tool call with its arguments, result
+size, time and status.
 
 ## The CI eval gate (S10)
 

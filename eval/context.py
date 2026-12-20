@@ -20,7 +20,7 @@ from review.index.index import INDEX_VERSION, Index, load_index
 from .analyze import CACHE, seeded_rows, source_file, with_head
 from .suites import Case
 
-MODES = ("full-file", "retrieval")
+MODES = ("full-file", "retrieval", "agent")
 
 
 @cache
@@ -49,11 +49,27 @@ def retrieved(case: Case, row: dict) -> Case:
     return dataclasses.replace(case, request=dataclasses.replace(request, files=files))
 
 
+def workspace(case: Case, row: dict) -> Case:
+    """The agent's repository: the index at the pinned commit with the change applied."""
+    from review.agent.tools import Workspace
+
+    case = with_head(case, row)
+    changed = case.request.files[0]
+    index = repo_index(row["repo"], row["commit"]).with_file(changed.path, changed.head_content)
+    files = [dataclasses.replace(changed, head_content=None)]
+    request = dataclasses.replace(
+        case.request,
+        files=files,
+        workspace=Workspace(index, CACHE / row["repo"].replace("/", "__")),
+    )
+    return dataclasses.replace(case, request=request)
+
+
 def attach_context(cases: list[Case], mode: str) -> list[Case]:
     if mode not in MODES:
         raise ValueError(f"unknown context mode {mode!r}")
     rows = seeded_rows()
-    add = full_file if mode == "full-file" else retrieved
+    add = {"full-file": full_file, "retrieval": retrieved, "agent": workspace}[mode]
     return [add(c, rows[c.id]) for c in cases]
 
 
@@ -68,5 +84,15 @@ def context_info(mode: str) -> dict:
             "max_matches": retriever.MAX_MATCHES,
             "max_callers": retriever.MAX_CALLERS,
             "max_tests": retriever.MAX_TESTS,
+        }
+    if mode == "agent":
+        from review.agent import loop, tools
+
+        info |= {
+            "max_steps": loop.MAX_STEPS,
+            "max_calls_per_step": loop.MAX_CALLS_PER_STEP,
+            "max_input_tokens": loop.MAX_INPUT_TOKENS,
+            "max_result_tokens": loop.MAX_RESULT_TOKENS,
+            "tools": list(tools.TOOLS),
         }
     return info

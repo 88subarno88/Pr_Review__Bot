@@ -92,6 +92,7 @@ def output_row(case: Case, result: ReviewResult | None, error: str | None, laten
         # What the findings were based on beyond the diff (S12): every retrieved
         # candidate, kept or left out, or the full files the prompt included.
         "context": case.request.context_log,
+        "trace": result.trace or None,  # the agent's steps and every tool call (S13)
         "errors": result.errors,
         "latency_s": round(latency, 3),
         "calls": usage.calls,
