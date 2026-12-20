@@ -6,6 +6,9 @@ Runs on a Colab T4 (or any CUDA GPU with ~8 GB). From a fresh Colab runtime:
     !pip install -q -r finetune/requirements.txt && pip install -q --no-deps -e .
     !python finetune/src/train.py --out finetune/adapters/v1.1 --gguf
 
+A checkpoint is saved every 250 steps under `<out>/checkpoints`. If the runtime
+disconnects, run the same command with `--resume` to continue from the last one.
+
 The loss covers only the review comment (the assistant turn). Without that mask
 the model also learns to reproduce the diff, which is what v1's outputs did.
 """
@@ -47,6 +50,7 @@ def parse_args(argv=None):
     p.add_argument("--max-steps", type=int, default=-1, help="for a quick smoke run")
     p.add_argument("--gguf", action="store_true", help="also export a Q4_K_M GGUF for Ollama")
     p.add_argument("--wandb", action="store_true", help="log to Weights & Biases")
+    p.add_argument("--resume", action="store_true", help="continue from the last checkpoint")
     return p.parse_args(argv)
 
 
@@ -84,6 +88,9 @@ def main(argv=None):
         args=SFTConfig(
             output_dir=str(args.out / "checkpoints"),
             dataset_text_field="text",
+            # One example per row, as v1. Unsloth packs rows by default since
+            # 2026.12.13, which joins ~8 examples and breaks the loss mask check.
+            packing=False,
             per_device_train_batch_size=config.BATCH_SIZE,
             gradient_accumulation_steps=config.GRAD_ACCUM,
             num_train_epochs=args.epochs,
@@ -94,8 +101,10 @@ def main(argv=None):
             optim="adamw_8bit",
             logging_steps=10,
             eval_strategy="steps",
-            eval_steps=50,
-            save_strategy="no",
+            eval_steps=config.EVAL_STEPS,
+            save_strategy="steps",
+            save_steps=config.SAVE_STEPS,
+            save_total_limit=2,
             seed=config.SEED,
             report_to="wandb" if args.wandb else "none",
         ),
@@ -109,7 +118,7 @@ def main(argv=None):
         trained_text(first["input_ids"], first["labels"], tokenizer),
     )
 
-    trainer.train()
+    trainer.train(resume_from_checkpoint=True if args.resume else None)
     model.save_pretrained(args.out)
     tokenizer.save_pretrained(args.out)
     if args.gguf:

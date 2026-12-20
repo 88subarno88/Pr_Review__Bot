@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- v1.1 model: the v1 recipe retrained on dataset v2 (`finetune/Modelfile.v1.1`,
+  eval system `tuned-v1.1`). Seeded recall 0.40 (v1 0.38), precision 0.79 (v1
+  0.73); judge win rate against the untuned 3B 0.26 (v1 0.33).
+- Training saves a checkpoint every 250 steps and resumes with `--resume`;
+  evaluation during training runs every 250 steps instead of 50.
+- Fixed: training now turns packing off. Unsloth 2026.12.13 packs examples by
+  default, which broke the loss-mask check.
 - Baseline v1 (`eval/runs/`, `eval/results.md`, README): five systems, both
   suites, three runs each, with bootstrap intervals, paired tests and run-to-run
   spread. Fine-tuning and 3-shot prompting both find fewer seeded bugs than the

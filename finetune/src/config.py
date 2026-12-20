@@ -25,6 +25,11 @@ BATCH_SIZE = 2
 GRAD_ACCUM = 4  # effective batch = 8
 WARMUP_RATIO = 0.03
 SEED = 42
+# Bookkeeping only; neither changes what is learned. v1 checked val loss every 50
+# steps on 142 rows; v2's val split is 1,165 rows (~2 min a check) and a run is
+# ~2,500 steps, so check and save every 250, which keeps a Colab disconnect cheap.
+EVAL_STEPS = 250
+SAVE_STEPS = 250
 
 
 # The prompt v1 was trained with; training, eval and the bot all read it from here.

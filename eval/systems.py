@@ -48,6 +48,8 @@ SYSTEMS = {
         "free_text": True,
     },
     "tuned-v1": {"backend": "local", "model": "pr-reviewer", "free_text": True},
+    # v1.1: same recipe, retrained on the fixed v2 data (finetune/Modelfile.v1.1).
+    "tuned-v1.1": {"backend": "local", "model": "pr-reviewer-v1.1", "free_text": True},
     "gemini-pr": {"backend": "gemini", "model": GEMINI_MODEL, "free_text": False},
     # v1's "Gemini" row: the local model's prompt, one free-text comment per hunk.
     "gemini-hunk": {

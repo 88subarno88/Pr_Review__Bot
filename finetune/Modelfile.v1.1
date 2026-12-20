@@ -1,0 +1,8 @@
+# Load the fine-tuned model into Ollama: ollama create pr-reviewer-v1.1 -f Modelfile.v1.1
+# No SYSTEM or TEMPLATE here on purpose: the bot and the eval send complete raw
+# prompts built by review/prompting.py, the same ones the model was trained on.
+FROM ./gguf/pr-reviewer-v1.1.Q4_K_M.gguf
+PARAMETER temperature 0.2
+PARAMETER num_predict 100
+PARAMETER repeat_penalty 1.2
+PARAMETER stop "<|im_end|>"
