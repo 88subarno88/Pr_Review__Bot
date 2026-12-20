@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Static analyzers (S11, `review/analyzers`): ruff, bandit and semgrep (pinned
+  Python rules) on the changed files after the change, in parallel with a
+  timeout, keeping reports on changed lines. `ANALYZERS=1` has the bot's model
+  triage them (real or false positive, with a reason) and add what they missed.
+- `python -m eval.analyze` saves the reports for every seeded case
+  (`eval/analyzers/`); eval systems `analyzers` (the reports alone) and
+  `haiku-pr-sa` (Haiku triaging them).
+
+## 0.3.0 — 2026-12-20: Calibrated and gated
+
 - CI eval gate (S10): PRs that change prompts, the bot, the eval or the benchmark
   data run `haiku-pr` on 50 fixed seeded cases (`--split fast`) and fail if
   recall drops, or false positives per clean PR rise, by more than the
@@ -20,6 +30,8 @@
   pairwise judge takes `--limit` and `--workers`.
 - Fixed: a Claude usage limit during judging was cached as an unparsed reply;
   it now stops the run, to be resumed.
+## 0.2.0 — 2026-12-20: Honest baseline
+
 - v1.1 model: the v1 recipe retrained on dataset v2 (`finetune/Modelfile.v1.1`,
   eval system `tuned-v1.1`). Seeded recall 0.40 (v1 0.38), precision 0.79 (v1
   0.73); judge win rate against the untuned 3B 0.26 (v1 0.33).

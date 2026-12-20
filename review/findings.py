@@ -117,6 +117,29 @@ REVIEW_SCHEMA = {
     "additionalProperties": False,
 }
 
+# REVIEW_SCHEMA plus a verdict on each static analyzer report, used when the
+# prompt lists some (review.analyzers).
+TRIAGE_SCHEMA = {
+    **REVIEW_SCHEMA,
+    "properties": {
+        **REVIEW_SCHEMA["properties"],
+        "triage": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "report": {"type": "integer", "description": "The report's number."},
+                    "verdict": _string("Is the report right?", enum=["real", "false_positive"]),
+                    "reason": _string("One sentence: why."),
+                },
+                "required": ["report", "verdict", "reason"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["summary", "findings", "triage"],
+}
+
 _FENCE = re.compile(r"^\s*```(?:json)?\s*\n(.*)\n\s*```\s*$", re.S)
 
 

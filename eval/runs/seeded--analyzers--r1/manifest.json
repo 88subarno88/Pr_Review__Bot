@@ -1,0 +1,59 @@
+{
+  "run_id": "seeded--analyzers--r1",
+  "started": "2026-12-20T18:27:45+00:00",
+  "finished": "2026-12-20T18:27:45+00:00",
+  "command": "python -m eval.generate --system analyzers --suite seeded --run-id seeded--analyzers--r1",
+  "git": {
+    "commit": "80206089bb6f778a0e2b4fbe0a1e0262de0d26dc",
+    "dirty": false,
+    "allow_dirty": false
+  },
+  "system": {
+    "name": "analyzers",
+    "backend": "analyzers",
+    "model": null,
+    "label": "ruff, bandit, semgrep",
+    "free_text": false,
+    "per_hunk": false,
+    "context": "diff + static analyzer reports",
+    "temperature": null
+  },
+  "suite": {
+    "name": "seeded",
+    "split": "visible",
+    "files": {
+      "bench/data/bench.jsonl": "e81340aa9fb02b713173f19545fdbc610de8cca6a1418ebdb4bbd071b0afe1c5",
+      "bench/data/clean_controls.jsonl": "1cd10b09d53c9c32a36a754d9d7016d175e6828fdd0c303ad5b03f5c9b015775"
+    },
+    "cases": 241,
+    "case_ids_sha256": "c32adada8c2e84d3d37483e7f1b1dcf9691c14ac43348ee5f4bfed2fc2cf5aaa",
+    "limit": null
+  },
+  "prompts": {
+    "local_reviewer.txt": "02b7c0229ee5ed9aace27c5c553db51a1f1c259870a5bef49e51294119fb49fa",
+    "qwen2.5_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "system_prompt.txt": "d53bed738b970584a83039aee53ed23b0a76259a69b827e69c2a7a37a9448c26"
+  },
+  "analyzer_reports": {
+    "file": "eval/analyzers/seeded.jsonl",
+    "sha256": "6fcda3e3c969ed3bbf524d301201e310bb0148ce7e7205c6dc6b336fca4f78da",
+    "tools": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "versions": {
+      "ruff": "ruff 0.17.7",
+      "bandit": "bandit 1.9.4",
+      "semgrep": "1.190.0"
+    },
+    "ruff_select": "B,S,BLE,ASYNC,PLE",
+    "semgrep_rules": "semgrep/semgrep-rules@bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3 (python/)"
+  },
+  "python": "3.12.3",
+  "counts": {
+    "ok": 241,
+    "error": 0,
+    "not_reviewed": 0
+  }
+}

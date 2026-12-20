@@ -1,15 +1,17 @@
 # Eval results
 
-From 36 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
+From 40 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
 
 ### Seeded-bug benchmark
 
 | System | Scored with | Runs | Cases | Recall | Precision | F1 | FP / PR | Comments / clean PR | Errors | $ / PR | Latency p50 / p95 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| analyzers | structured | 1 | 241 | 0.47 [0.40, 0.54] | 0.68 [0.59, 0.78] | 0.56 [0.49, 0.62] | 0.04 [0.00, 0.12] | 0.04 [0.00, 0.12] | 0.0% | – | – |
 | base-3b | ollama_qwen2.5_7b | 3 | 241 | 0.66 [0.60, 0.72] | 0.88 [0.84, 0.93] | 0.75 [0.71, 0.80] | 0.06 [0.02, 0.12] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.4 / 0.9 s |
 | base-3b-3shot | ollama_qwen2.5_7b | 3 | 241 | 0.40 [0.34, 0.45] | 0.87 [0.82, 0.92] | 0.55 [0.49, 0.60] | 0.04 [0.00, 0.10] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.4 / 1.0 s |
 | haiku-hunk | ollama_qwen2.5_7b | 3 | 241 | 0.90 [0.86, 0.93] | 0.93 [0.89, 0.96] | 0.91 [0.88, 0.94] | 0.00 [0.00, 0.00] | 1.06 [1.00, 1.13] | 0.0% | $0.0006 | 3.7 / 5.9 s |
 | haiku-pr | structured | 3 | 241 | 0.90 [0.86, 0.94] | 0.73 [0.69, 0.77] | 0.81 [0.77, 0.84] | 0.03 [0.00, 0.08] | 0.03 [0.00, 0.08] | 0.0% | $0.0009 | 5.9 / 9.5 s |
+| haiku-pr-sa | structured | 3 | 241 | 0.92 [0.87, 0.95] | 0.73 [0.69, 0.77] | 0.81 [0.78, 0.85] | 0.04 [0.00, 0.10] | 0.04 [0.00, 0.10] | 0.0% | $0.0009 | 6.1 / 10.3 s |
 | tuned-v1 | ollama_qwen2.5_7b | 3 | 241 | 0.38 [0.32, 0.43] | 0.73 [0.66, 0.80] | 0.50 [0.44, 0.56] | 0.09 [0.04, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
 | tuned-v1.1 | ollama_qwen2.5_7b | 3 | 241 | 0.40 [0.34, 0.45] | 0.79 [0.73, 0.86] | 0.53 [0.47, 0.58] | 0.08 [0.03, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
 
@@ -21,31 +23,34 @@ Run-to-run spread (lowest – highest single run):
 | base-3b-3shot (ollama_qwen2.5_7b) | 3 | 0.38 – 0.41 | 0.02 – 0.06 |
 | haiku-hunk (ollama_qwen2.5_7b) | 3 | 0.88 – 0.91 | 0.00 – 0.00 |
 | haiku-pr (structured) | 3 | 0.89 – 0.92 | 0.02 – 0.04 |
+| haiku-pr-sa (structured) | 3 | 0.91 – 0.92 | 0.02 – 0.06 |
 | tuned-v1 (ollama_qwen2.5_7b) | 3 | 0.34 – 0.40 | 0.08 – 0.12 |
 | tuned-v1.1 (ollama_qwen2.5_7b) | 3 | 0.33 – 0.46 | 0.04 – 0.10 |
 
 Recall by category (pooled over runs):
 
-| Category | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | tuned-v1 (ollama_qwen2.5_7b) | tuned-v1.1 (ollama_qwen2.5_7b) |
-|---|---|---|---|---|---|---|
-| exception_swallow | 0.94 | 0.69 | 1.00 | 0.98 | 0.78 | 0.78 |
-| hardcoded_secret | 0.98 | 0.62 | 1.00 | 0.94 | 0.32 | 0.55 |
-| missing_await | 0.65 | 0.31 | 0.96 | 0.96 | 0.35 | 0.35 |
-| null_check | 0.26 | 0.20 | 0.87 | 0.83 | 0.09 | 0.11 |
-| off_by_one | 0.60 | 0.28 | 0.78 | 0.53 | 0.35 | 0.35 |
-| race_condition | 0.19 | 0.21 | 1.00 | 1.00 | 0.12 | 0.35 |
-| resource_leak | 0.67 | 0.24 | 0.94 | 1.00 | 0.31 | 0.31 |
-| sql_injection | 0.86 | 0.41 | 0.95 | 0.87 | 0.46 | 0.35 |
-| unsafe_deserialization | 0.97 | 0.81 | 1.00 | 1.00 | 0.84 | 0.62 |
-| wrong_operator | 0.30 | 0.09 | 0.47 | 0.95 | 0.05 | 0.16 |
+| Category | analyzers (structured) | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | haiku-pr-sa (structured) | tuned-v1 (ollama_qwen2.5_7b) | tuned-v1.1 (ollama_qwen2.5_7b) |
+|---|---|---|---|---|---|---|---|---|
+| exception_swallow | 1.00 | 0.94 | 0.69 | 1.00 | 0.98 | 1.00 | 0.78 | 0.78 |
+| hardcoded_secret | 0.86 | 0.98 | 0.62 | 1.00 | 0.94 | 0.95 | 0.32 | 0.55 |
+| missing_await | 0.00 | 0.65 | 0.31 | 0.96 | 0.96 | 0.98 | 0.35 | 0.35 |
+| null_check | 0.00 | 0.26 | 0.20 | 0.87 | 0.83 | 0.85 | 0.09 | 0.11 |
+| off_by_one | 0.00 | 0.60 | 0.28 | 0.78 | 0.53 | 0.52 | 0.35 | 0.35 |
+| race_condition | 0.00 | 0.19 | 0.21 | 1.00 | 1.00 | 1.00 | 0.12 | 0.35 |
+| resource_leak | 0.67 | 0.67 | 0.24 | 0.94 | 1.00 | 1.00 | 0.31 | 0.31 |
+| sql_injection | 0.95 | 0.86 | 0.41 | 0.95 | 0.87 | 0.94 | 0.46 | 0.35 |
+| unsafe_deserialization | 1.00 | 0.97 | 0.81 | 1.00 | 1.00 | 1.00 | 0.84 | 0.62 |
+| wrong_operator | 0.00 | 0.30 | 0.09 | 0.47 | 0.95 | 0.95 | 0.05 | 0.16 |
 
 Difference from base-3b on the same cases (paired bootstrap):
 
 | System | Δ Recall | Δ F1 | Δ FP / PR |
 |---|---|---|---|
+| analyzers (structured) | -0.19 [-0.25, -0.13], p <0.001 | -0.20 [-0.26, -0.14], p <0.001 | -0.03 [-0.11, 0.08], p 0.610 |
 | base-3b-3shot (ollama_qwen2.5_7b) | -0.26 [-0.31, -0.21], p <0.001 | -0.21 [-0.26, -0.16], p <0.001 | -0.03 [-0.09, 0.04], p 0.562 |
 | haiku-hunk (ollama_qwen2.5_7b) | 0.24 [0.19, 0.29], p <0.001 | 0.16 [0.12, 0.20], p <0.001 | -0.06 [-0.12, -0.02], p 0.002 |
 | haiku-pr (structured) | 0.25 [0.18, 0.31], p <0.001 | 0.05 [-0.01, 0.11], p 0.070 | -0.04 [-0.10, 0.03], p 0.268 |
+| haiku-pr-sa (structured) | 0.26 [0.19, 0.31], p <0.001 | 0.06 [0.01, 0.12], p 0.042 | -0.03 [-0.09, 0.04], p 0.524 |
 | tuned-v1 (ollama_qwen2.5_7b) | -0.28 [-0.34, -0.23], p <0.001 | -0.26 [-0.31, -0.21], p <0.001 | 0.03 [-0.04, 0.10], p 0.504 |
 | tuned-v1.1 (ollama_qwen2.5_7b) | -0.26 [-0.32, -0.20], p <0.001 | -0.23 [-0.28, -0.17], p <0.001 | 0.01 [-0.05, 0.07], p 0.776 |
 
