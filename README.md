@@ -16,11 +16,14 @@ baseline and a frontier API.
 
 - Fine-tuned `Qwen2.5-Coder-3B-Instruct` with QLoRA on ~1,142 PR review comments.
 - 2 epochs, 286 steps, 0.96% of params trained. Loss went down, no overfitting.
+- v1.1: the same recipe on dataset v2 (9,950 training comments, 2,488 steps).
 - Exported to GGUF, runs on a 6 GB laptop GPU via Ollama at $0 per review.
 - Added to a GitHub PR bot with a `BACKEND=local` switch (the API path is unchanged).
 - **Baseline v1 (measured, with 95% intervals):** on 241 seeded bugs the untuned
   3B finds 66%; the v1 fine-tune finds 38% and 3-shot prompting 40%, both worse
   (p < 0.001). Claude Haiku finds 90%. See [Evaluation](#evaluation).
+- v1.1, retrained on the fixed dataset v2, finds 40%: no better than v1 on
+  seeded bugs, and the judge prefers its comments less often on real hunks.
 - The first evaluation (ROUGE/BLEU, 20 judged rows) was flawed; what was wrong
   is [below](#what-was-wrong-with-the-old-numbers).
 
@@ -161,6 +164,29 @@ Loss over training:
 
 Validation loss dropped through both epochs, so the model did not overfit.
 
+### v1.1 (dataset v2)
+
+The same settings on dataset v2: 9,950 training and 1,165 validation comments,
+one example per row (packing off, as in v1). 2,488 steps, 98 minutes on a Colab
+T4, checkpoints every 250 steps.
+
+| Step | Epoch | Validation loss |
+|------|-------|-----------------|
+| 250  | 0.2   | 2.539           |
+| 500  | 0.4   | 2.508           |
+| 750  | 0.6   | 2.493           |
+| 1000 | 0.8   | 2.475           |
+| 1250 | 1.0   | **2.458**       |
+| 1500 | 1.2   | 2.520           |
+| 2000 | 1.6   | 2.514           |
+| 2488 | 2.0   | 2.512           |
+
+Final training loss 2.346. Validation loss was lowest at the end of epoch 1 and
+rose in epoch 2 while training loss kept falling (to about 2.0): mild
+overfitting. The served model is the final one (step 2,488). The loss is higher
+than v1's because v2's comments are longer and more varied, so the two are not
+comparable.
+
 ---
 
 ## Serving
@@ -170,6 +196,7 @@ The adapter was exported to GGUF (`Q4_K_M`, ~1.9 GB) and loaded into Ollama
 
 ```bash
 ollama create pr-reviewer -f Modelfile
+ollama create pr-reviewer-v1.1 -f Modelfile.v1.1   # v1.1
 ```
 
 The Modelfile sets no prompt of its own. The bot and the eval send Ollama a
@@ -269,6 +296,7 @@ output saved in `eval/runs/` and scored from there.
 | `base-3b` | `qwen2.5-coder:3b`, untuned, one comment per hunk |
 | `base-3b-3shot` | the same, with three training comments as examples in the prompt |
 | `tuned-v1` | the v1 fine-tune (`pr-reviewer`), served with its training prompt |
+| `tuned-v1.1` | the same recipe retrained on dataset v2 (`pr-reviewer-v1.1`) |
 | `haiku-hunk` | Claude Haiku 5.5, one comment per hunk, same prompt as the local models |
 | `haiku-pr` | Claude Haiku 5.5 on the whole PR, with the bot's prompt and structured findings |
 
@@ -278,8 +306,13 @@ bugs, against 0.66 for `base-3b` (paired difference −0.28 and −0.26, p < 0.0
 each). On real hunks the judge prefers the untuned model's comment too: win rate
 0.33 for the fine-tune and 0.22 for 3-shot. Both learned to sound like a human
 reviewer, and human review comments are mostly questions and style notes (37%
-and 25% of dataset v2), not bug reports. `tuned-v1` was trained on dataset v1;
-v1.1, trained on v2 with the S3 fixes, is still to come.
+and 25% of dataset v2), not bug reports.
+
+**Did retraining on the fixed data help? Not much.** `tuned-v1.1`, trained on
+dataset v2, finds 0.40 of the seeded bugs (v1: 0.38; the intervals overlap) with
+higher precision (0.79 against 0.73). On real hunks its win rate against the
+untuned model falls to 0.26 (v1: 0.33), with more ties (720 of 1,134). Ten times
+more data of the same kind did not turn a reviewer's voice into a bug finder.
 
 Claude Haiku is the strongest: 0.90 recall with almost no false bug claims, and
 its per-hunk comment beats the 3B's with a judge win rate of 0.93. All 8,250
@@ -320,7 +353,7 @@ uncommitted code; **judge** scores saved outputs; **compare** writes the tables.
 Failed generations are counted and shown, never scored as bad reviews.
 
 <!-- results:start -->
-From 30 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
+From 36 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
 
 ### Seeded-bug benchmark
 
@@ -331,6 +364,7 @@ From 30 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals o
 | haiku-hunk | ollama_qwen2.5_7b | 3 | 241 | 0.90 [0.86, 0.93] | 0.93 [0.89, 0.96] | 0.91 [0.88, 0.94] | 0.00 [0.00, 0.00] | 1.06 [1.00, 1.13] | 0.0% | $0.0006 | 3.7 / 5.9 s |
 | haiku-pr | structured | 3 | 241 | 0.90 [0.86, 0.94] | 0.73 [0.69, 0.77] | 0.81 [0.77, 0.84] | 0.03 [0.00, 0.08] | 0.03 [0.00, 0.08] | 0.0% | $0.0009 | 5.9 / 9.5 s |
 | tuned-v1 | ollama_qwen2.5_7b | 3 | 241 | 0.38 [0.32, 0.43] | 0.73 [0.66, 0.80] | 0.50 [0.44, 0.56] | 0.09 [0.04, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
+| tuned-v1.1 | ollama_qwen2.5_7b | 3 | 241 | 0.40 [0.34, 0.45] | 0.79 [0.73, 0.86] | 0.53 [0.47, 0.58] | 0.08 [0.03, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
 
 Run-to-run spread (lowest – highest single run):
 
@@ -341,21 +375,22 @@ Run-to-run spread (lowest – highest single run):
 | haiku-hunk (ollama_qwen2.5_7b) | 3 | 0.88 – 0.91 | 0.00 – 0.00 |
 | haiku-pr (structured) | 3 | 0.89 – 0.92 | 0.02 – 0.04 |
 | tuned-v1 (ollama_qwen2.5_7b) | 3 | 0.34 – 0.40 | 0.08 – 0.12 |
+| tuned-v1.1 (ollama_qwen2.5_7b) | 3 | 0.33 – 0.46 | 0.04 – 0.10 |
 
 Recall by category (pooled over runs):
 
-| Category | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | tuned-v1 (ollama_qwen2.5_7b) |
-|---|---|---|---|---|---|
-| exception_swallow | 0.94 | 0.69 | 1.00 | 0.98 | 0.78 |
-| hardcoded_secret | 0.98 | 0.62 | 1.00 | 0.94 | 0.32 |
-| missing_await | 0.65 | 0.31 | 0.96 | 0.96 | 0.35 |
-| null_check | 0.26 | 0.20 | 0.87 | 0.83 | 0.09 |
-| off_by_one | 0.60 | 0.28 | 0.78 | 0.53 | 0.35 |
-| race_condition | 0.19 | 0.21 | 1.00 | 1.00 | 0.12 |
-| resource_leak | 0.67 | 0.24 | 0.94 | 1.00 | 0.31 |
-| sql_injection | 0.86 | 0.41 | 0.95 | 0.87 | 0.46 |
-| unsafe_deserialization | 0.97 | 0.81 | 1.00 | 1.00 | 0.84 |
-| wrong_operator | 0.30 | 0.09 | 0.47 | 0.95 | 0.05 |
+| Category | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | tuned-v1 (ollama_qwen2.5_7b) | tuned-v1.1 (ollama_qwen2.5_7b) |
+|---|---|---|---|---|---|---|
+| exception_swallow | 0.94 | 0.69 | 1.00 | 0.98 | 0.78 | 0.78 |
+| hardcoded_secret | 0.98 | 0.62 | 1.00 | 0.94 | 0.32 | 0.55 |
+| missing_await | 0.65 | 0.31 | 0.96 | 0.96 | 0.35 | 0.35 |
+| null_check | 0.26 | 0.20 | 0.87 | 0.83 | 0.09 | 0.11 |
+| off_by_one | 0.60 | 0.28 | 0.78 | 0.53 | 0.35 | 0.35 |
+| race_condition | 0.19 | 0.21 | 1.00 | 1.00 | 0.12 | 0.35 |
+| resource_leak | 0.67 | 0.24 | 0.94 | 1.00 | 0.31 | 0.31 |
+| sql_injection | 0.86 | 0.41 | 0.95 | 0.87 | 0.46 | 0.35 |
+| unsafe_deserialization | 0.97 | 0.81 | 1.00 | 1.00 | 0.84 | 0.62 |
+| wrong_operator | 0.30 | 0.09 | 0.47 | 0.95 | 0.05 | 0.16 |
 
 Difference from base-3b on the same cases (paired bootstrap):
 
@@ -365,6 +400,7 @@ Difference from base-3b on the same cases (paired bootstrap):
 | haiku-hunk (ollama_qwen2.5_7b) | 0.24 [0.19, 0.29], p <0.001 | 0.16 [0.12, 0.20], p <0.001 | -0.06 [-0.12, -0.02], p 0.002 |
 | haiku-pr (structured) | 0.25 [0.18, 0.31], p <0.001 | 0.05 [-0.01, 0.11], p 0.070 | -0.04 [-0.10, 0.03], p 0.268 |
 | tuned-v1 (ollama_qwen2.5_7b) | -0.28 [-0.34, -0.23], p <0.001 | -0.26 [-0.31, -0.21], p <0.001 | 0.03 [-0.04, 0.10], p 0.504 |
+| tuned-v1.1 (ollama_qwen2.5_7b) | -0.26 [-0.32, -0.20], p <0.001 | -0.23 [-0.28, -0.17], p <0.001 | 0.01 [-0.05, 0.07], p 0.776 |
 
 ### Real review comments
 
@@ -375,6 +411,7 @@ Difference from base-3b on the same cases (paired bootstrap):
 | haiku-hunk | real | 3 | 1134 | 0.0% | 6.1% | 0.0% | $0.0007 | 5.0 / 7.0 s |
 | haiku-pr | real | 3 | 1134 | 66.2% | 17.0% | 0.0% | $0.0008 | 5.5 / 10.1 s |
 | tuned-v1 | real | 3 | 1134 | 0.0% | 1.4% | 0.0% | $0.0000 | 0.5 / 1.0 s |
+| tuned-v1.1 | real | 3 | 1134 | 0.0% | 3.1% | 0.0% | $0.0000 | 0.5 / 1.0 s |
 
 Pairwise judge (A against B; win rate counts a tie as half a win):
 
@@ -384,6 +421,7 @@ Pairwise judge (A against B; win rate counts a tie as half a win):
 | haiku-hunk `real--haiku-hunk--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 1007 / 98 / 29 | 0 | 0.93 [0.92, 0.94] | <0.001 |
 | haiku-pr `real--haiku-pr--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 324 / 64 / 746 | 0 | 0.31 [0.29, 0.34] | <0.001 |
 | tuned-v1 `real--tuned-v1--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 233 / 291 / 610 | 0 | 0.33 [0.31, 0.36] | <0.001 |
+| tuned-v1.1 `real--tuned-v1.1--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 185 / 229 / 720 | 0 | 0.26 [0.24, 0.29] | <0.001 |
 <!-- results:end -->
 
 ### What was wrong with the old numbers
@@ -410,8 +448,11 @@ positives.
 
 ## Limitations
 
-- The fine-tuned v1 model finds fewer bugs than the untuned one (0.38 against
-  0.66 recall on seeded bugs). It writes like a reviewer, not like a bug finder.
+- The fine-tuned models find fewer bugs than the untuned one (v1 0.38, v1.1
+  0.40, against 0.66 recall on seeded bugs). They write like a reviewer, not
+  like a bug finder.
+- v1.1 overfit slightly in its second epoch; the epoch-1 checkpoint (lowest
+  validation loss) has not been evaluated.
 - The local models comment once on every hunk, even on clean code: about one
   comment per clean PR, though few of them claim a bug.
 - Trained on small single-hunk diffs, so it isn't suited to whole-PR audits.
