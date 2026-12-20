@@ -89,6 +89,9 @@ def output_row(case: Case, result: ReviewResult | None, error: str | None, laten
         "text": review_text(result.findings),
         "raw": result.raw,
         "skipped": [{"path": s.path, "reason": s.reason} for s in result.skipped],
+        # What the findings were based on beyond the diff (S12): every retrieved
+        # candidate, kept or left out, or the full files the prompt included.
+        "context": case.request.context_log,
         "errors": result.errors,
         "latency_s": round(latency, 3),
         "calls": usage.calls,
@@ -202,6 +205,12 @@ def main(argv: list[str] | None = None) -> None:
     cases = load_suite(args.suite, args.split, args.limit)
     suite = suite_info(args.suite, args.split, cases) | {"limit": args.limit}
     analyzers = None
+    context = None
+    if SYSTEMS[args.system].get("context"):
+        from .context import attach_context, context_info  # context imports this module
+
+        cases = attach_context(cases, SYSTEMS[args.system]["context"])
+        context = context_info(SYSTEMS[args.system]["context"])
     if SYSTEMS[args.system].get("analyzers"):
         from .analyze import attach_reports, reports_info  # analyze imports this module
 
@@ -228,6 +237,7 @@ def main(argv: list[str] | None = None) -> None:
         "suite": suite,
         "prompts": prompt_hashes(),
         **({"analyzer_reports": analyzers} if analyzers else {}),
+        **({"context": context} if context else {}),
         "python": platform.python_version(),
     }
     if args.resume and out_dir.exists():

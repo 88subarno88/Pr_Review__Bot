@@ -249,6 +249,9 @@ DRY_RUN=1 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 # Run ruff, bandit and semgrep first and have the model triage their reports
 uv sync --group analyzers
 ANALYZERS=1 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
+
+# Add related code (callees, callers, tests) from a checkout of the PR head
+RETRIEVAL=1 REPO_PATH=path/to/checkout REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 ```
 
 Every backend returns the same thing: a list of `Finding`s (`review/findings.py`),
@@ -603,6 +606,7 @@ review/pr.py                # review request/result, diff budgets and line numbe
 review/http.py              # timeout + retry with backoff for every provider call
 review/render.py            # findings -> GitHub review body
 review/analyzers/           # ruff, bandit, semgrep on changed lines; triage backend
+review/index/               # tree-sitter symbol index, retrieval, token-budget packing
 review/prompting.py         # local-model prompt, shared by training, eval and bot
 bench/                      # seeded-bug benchmark: seeds, mutators, matcher, data
 eval/                       # eval harness: generate, judge, compare (eval/README.md)

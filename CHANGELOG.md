@@ -10,6 +10,13 @@
   (`eval/analyzers/`); eval systems `analyzers` (the reports alone) and
   `haiku-pr-sa` (Haiku triaging them).
 
+- Code retrieval (S12, `review/index`, ADR 0005): a tree-sitter index of every
+  function, class and method, cached per (repo, commit); for a change, the
+  definitions it calls, its callers and its tests, resolved by name and packed
+  into a 6,000-token budget with a log of what was kept. `RETRIEVAL=1` in the
+  bot. Eval systems `haiku-pr-full` and `haiku-pr-rag`; outputs record the
+  context each review was given.
+
 ## 0.3.0 — 2026-12-20: Calibrated and gated
 
 - CI eval gate (S10): PRs that change prompts, the bot, the eval or the benchmark

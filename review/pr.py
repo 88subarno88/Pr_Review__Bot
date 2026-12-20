@@ -31,6 +31,10 @@ class ReviewRequest:
     # Static analyzer reports on changed lines (review.analyzers), for the model to
     # triage; None when the analyzers didn't run.
     analyzer_reports: list | None = None
+    # Related code retrieved from the repo (review.index), and the packer's log of
+    # every candidate, kept or left out; None when retrieval didn't run.
+    context: list | None = None
+    context_log: list | None = None
 
 
 @dataclass
@@ -126,6 +130,22 @@ def analyzer_section(reports: list | None) -> list[str]:
     return ["## Static analyzer reports", "", TRIAGE_INSTRUCTIONS, "", format_reports(reports), ""]
 
 
+def context_section(items: list | None) -> list[str]:
+    from review.index.packer import format_context  # review.index imports this module
+
+    if not items:
+        return []
+    return [
+        "## Related code from the repository",
+        "",
+        "Retrieved for this change: definitions it calls, code that calls it, and its "
+        "tests. Use it to check the change; review only the changed lines.",
+        "",
+        format_context(items),
+        "",
+    ]
+
+
 def number_patch(patch: str) -> str:
     """Prefix each kept or added line with its line number in the new file.
 
@@ -201,4 +221,5 @@ def build_pr_prompt(
         if f.path in bases:
             sections += ["Full file before the change:", f"```\n{bases[f.path]}\n```"]
         sections.append("")
+    sections += context_section(request.context)
     return "\n".join(sections), skipped
