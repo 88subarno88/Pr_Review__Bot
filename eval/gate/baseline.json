@@ -1,0 +1,114 @@
+{
+  "system": "haiku-pr",
+  "command": "python -m eval.gate baseline --runs seeded--haiku-pr--r1 seeded--haiku-pr--r2 seeded--haiku-pr--r3",
+  "cases": 50,
+  "case_ids_sha256": "05eea06f3b647e9b01ddc941ac4ff75ca47d051f9a59d53e49c985b075eab2fb",
+  "bugs": 30,
+  "controls": 20,
+  "rule": "fail if recall < recall.limit or fp_per_pr > fp_per_pr.limit; margin = max(spread between runs, one case)",
+  "recall": {
+    "mean": 0.9333,
+    "min": 0.9333,
+    "max": 0.9333,
+    "spread": 0.0,
+    "margin": 0.0333,
+    "limit": 0.9
+  },
+  "fp_per_pr": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "spread": 0.0,
+    "margin": 0.05,
+    "limit": 0.05
+  },
+  "recall_by_category": {
+    "exception_swallow": 1.0,
+    "hardcoded_secret": 1.0,
+    "missing_await": 1.0,
+    "null_check": 1.0,
+    "off_by_one": 0.3333,
+    "race_condition": 1.0,
+    "resource_leak": 1.0,
+    "sql_injection": 1.0,
+    "unsafe_deserialization": 1.0,
+    "wrong_operator": 1.0
+  },
+  "runs": [
+    {
+      "run_id": "seeded--haiku-pr--r1",
+      "commit": "82d05ee56d13c4860c3a0584433d56797eaed482",
+      "prompts": {
+        "local_reviewer.txt": "02b7c0229ee5ed9aace27c5c553db51a1f1c259870a5bef49e51294119fb49fa",
+        "qwen2.5_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+        "system_prompt.txt": "d53bed738b970584a83039aee53ed23b0a76259a69b827e69c2a7a37a9448c26"
+      },
+      "cli": "2.1.349 (Claude Code)",
+      "recall": 0.9333,
+      "fp_per_pr": 0.0,
+      "errors": 0,
+      "recall_by_category": {
+        "exception_swallow": 1.0,
+        "hardcoded_secret": 1.0,
+        "missing_await": 1.0,
+        "null_check": 1.0,
+        "off_by_one": 0.3333,
+        "race_condition": 1.0,
+        "resource_leak": 1.0,
+        "sql_injection": 1.0,
+        "unsafe_deserialization": 1.0,
+        "wrong_operator": 1.0
+      }
+    },
+    {
+      "run_id": "seeded--haiku-pr--r2",
+      "commit": "82d05ee56d13c4860c3a0584433d56797eaed482",
+      "prompts": {
+        "local_reviewer.txt": "02b7c0229ee5ed9aace27c5c553db51a1f1c259870a5bef49e51294119fb49fa",
+        "qwen2.5_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+        "system_prompt.txt": "d53bed738b970584a83039aee53ed23b0a76259a69b827e69c2a7a37a9448c26"
+      },
+      "cli": "2.1.349 (Claude Code)",
+      "recall": 0.9333,
+      "fp_per_pr": 0.0,
+      "errors": 0,
+      "recall_by_category": {
+        "exception_swallow": 1.0,
+        "hardcoded_secret": 1.0,
+        "missing_await": 1.0,
+        "null_check": 1.0,
+        "off_by_one": 0.3333,
+        "race_condition": 1.0,
+        "resource_leak": 1.0,
+        "sql_injection": 1.0,
+        "unsafe_deserialization": 1.0,
+        "wrong_operator": 1.0
+      }
+    },
+    {
+      "run_id": "seeded--haiku-pr--r3",
+      "commit": "82d05ee56d13c4860c3a0584433d56797eaed482",
+      "prompts": {
+        "local_reviewer.txt": "02b7c0229ee5ed9aace27c5c553db51a1f1c259870a5bef49e51294119fb49fa",
+        "qwen2.5_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+        "system_prompt.txt": "d53bed738b970584a83039aee53ed23b0a76259a69b827e69c2a7a37a9448c26"
+      },
+      "cli": "2.1.349 (Claude Code)",
+      "recall": 0.9333,
+      "fp_per_pr": 0.0,
+      "errors": 0,
+      "recall_by_category": {
+        "exception_swallow": 1.0,
+        "hardcoded_secret": 1.0,
+        "missing_await": 1.0,
+        "null_check": 1.0,
+        "off_by_one": 0.3333,
+        "race_condition": 1.0,
+        "resource_leak": 1.0,
+        "sql_injection": 1.0,
+        "unsafe_deserialization": 1.0,
+        "wrong_operator": 1.0
+      }
+    }
+  ]
+}
