@@ -19,6 +19,8 @@ interrupted judge resumes and a second judge is a new file.
 import argparse
 import hashlib
 import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bench.match import score
@@ -26,8 +28,8 @@ from review.findings import Finding
 
 from . import classify
 from .generate import RUNS_DIR, now, read_jsonl, write_json
-from .suites import Case, file_sha256, load_suite
-from .systems import chat_info, make_chat, slug
+from .suites import Case, file_sha256, load_suite, order_key
+from .systems import StopRun, chat_info, make_chat, slug
 
 PAIR_SYSTEM = (
     "You compare two code-review comments written about the same change. Decide which "
@@ -175,6 +177,8 @@ def ask(chat, prompt: str) -> dict:
         data = json.loads(raw)
         verdict = data["verdict"] if data.get("verdict") in ("A", "B", "tie") else None
         return {"verdict": verdict, "reason": str(data.get("reason", ""))}
+    except StopRun:  # a usage limit stops the run; nothing is cached, so it resumes later
+        raise
     except Exception as exc:  # counted as unparsed, never guessed
         return {"verdict": None, "reason": f"unparsed: {' '.join(str(exc).split())[:200]}"}
 
@@ -210,7 +214,14 @@ def judge_pairwise(
     reference: bool = False,
     runs_dir: Path = RUNS_DIR,
     log=print,
+    limit: int | None = None,
+    workers: int = 1,
 ) -> Path:
+    """Judge `run` against `against` case by case; cached, so a rerun asks only what's missing.
+
+    limit takes the first N cases of the suite's fixed shuffle, so every system is judged
+    on the same N hunks. workers > 1 asks the judge that many cases at a time.
+    """
     if run.manifest["suite"]["name"] == "seeded":
         raise SystemExit("Error: pairwise judging is for the real-comment suites.")
     if against == "human" and reference:
@@ -224,26 +235,37 @@ def judge_pairwise(
     cache_path.parent.mkdir(exist_ok=True)
     done = {r["case_id"]: r for r in read_jsonl(cache_path)}
     case_ids = [c for c in run.rows if other is None or c in other.rows]
-    with open(cache_path, "a") as f:
-        for n, case_id in enumerate(case_ids, 1):
-            if case_id in done:
-                continue
-            case, row_a = run.cases[case_id], run.rows[case_id]
-            row_b = other.rows[case_id] if other else {"status": "ok", "text": case.reference}
-            if row_a["status"] != "ok" or row_b["status"] != "ok":
-                side = "A" if row_a["status"] != "ok" else "B"
-                result = {
-                    "case_id": case_id,
-                    "outcome": None,
-                    "excluded": f"generation {row_a['status'] if side == 'A' else row_b['status']}"
-                    f" ({side})",
-                }
-            else:
-                result = judge_pair(case, row_a["text"], row_b["text"], chat, reference)
+    if limit:  # the same N for every system, kept in output order
+        keep = set(sorted(case_ids, key=order_key)[:limit])
+        case_ids = [c for c in case_ids if c in keep]
+    todo = [c for c in case_ids if c not in done]
+    lock = threading.Lock()
+
+    def one(case_id: str) -> dict:
+        case, row_a = run.cases[case_id], run.rows[case_id]
+        row_b = other.rows[case_id] if other else {"status": "ok", "text": case.reference}
+        if row_a["status"] != "ok" or row_b["status"] != "ok":
+            side = "A" if row_a["status"] != "ok" else "B"
+            result = {
+                "case_id": case_id,
+                "outcome": None,
+                "excluded": f"generation {row_a['status'] if side == 'A' else row_b['status']}"
+                f" ({side})",
+            }
+        else:
+            result = judge_pair(case, row_a["text"], row_b["text"], chat, reference)
+        with lock:
             done[case_id] = result
             f.write(json.dumps(result, ensure_ascii=True) + "\n")
             f.flush()
-            log(f"[{n}/{len(case_ids)}] {case_id} {result['outcome'] or result['excluded']}")
+            log(
+                f"[{len(done)}/{len(case_ids)}] {case_id} {result['outcome'] or result['excluded']}"
+            )
+        return result
+
+    with open(cache_path, "a") as f, ThreadPoolExecutor(max(1, workers)) as pool:
+        for _ in pool.map(one, todo):  # re-raises the first failure, e.g. a usage limit
+            pass
 
     out = cache_path.with_suffix(".json")
     write_json(
@@ -258,6 +280,7 @@ def judge_pairwise(
             "judge": judge,
             "judge_prompt_sha256": sha256_text(PAIR_SYSTEM, PAIR_SCHEMA),
             "reference": reference,
+            "limit": limit,
             "cases": [done[c] for c in case_ids],
         },
     )
@@ -276,8 +299,18 @@ def main(argv: list[str] | None = None) -> None:
     pair.add_argument("--against", required=True, help="another run id, or human")
     pair.add_argument("--judge", required=True, help="model spec, e.g. ollama:qwen2.5:7b")
     pair.add_argument("--reference", action="store_true")
+    pair.add_argument("--limit", type=int, help="judge the first N cases of the fixed shuffle")
+    pair.add_argument("--workers", type=int, default=1, help="cases judged at a time")
     args = parser.parse_args(argv)
 
+    try:
+        out = _main(args)
+    except StopRun as exc:
+        raise SystemExit(f"Stopped: {exc}\nRun the same command again to resume.") from None
+    print(f"wrote {out}")
+
+
+def _main(args) -> Path:
     run = Run(args.run, args.runs_dir)
     if args.mode == "seeded":
         chat = make_chat(args.classifier) if args.classifier else None
@@ -286,9 +319,16 @@ def main(argv: list[str] | None = None) -> None:
     else:
         chat = make_chat(args.judge)
         out = judge_pairwise(
-            run, args.against, chat, chat_info(args.judge), args.reference, args.runs_dir
+            run,
+            args.against,
+            chat,
+            chat_info(args.judge),
+            args.reference,
+            args.runs_dir,
+            limit=args.limit,
+            workers=args.workers,
         )
-    print(f"wrote {out}")
+    return out
 
 
 if __name__ == "__main__":

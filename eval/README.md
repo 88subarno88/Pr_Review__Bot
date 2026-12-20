@@ -61,3 +61,37 @@ but it counts in "Comments / clean PR" (ADR 0004).
 
 The hand check of the classifier: `python -m eval.classify --run <run_id>
 --classifier ollama:qwen2.5:7b --out sheet.md` writes 50 labels to mark.
+
+## Human labels for the judge (S9)
+
+The real-comment judge is checked against blind human labels:
+
+```bash
+python -m eval.label sample   # once: 50 single comments and 30 pairs, seed 0
+python -m eval.label run      # label in the terminal; q to stop, run again to resume
+python -m eval.label status
+python -m eval.label run --redo t07   # change an answer
+```
+
+The tasks come from the r1 runs of the real suite, one hunk per task. Five of
+the singles are comments that copy their diff, so the check covers the old
+judge's weakness. The pairs are the ones the judge compared (a system against
+`base-3b`), shown in random A/B order.
+
+```
+eval/labels/human_v1.tasks.jsonl   what you see: the hunk and the comment(s)
+eval/labels/human_v1.key.jsonl     who wrote each comment and the judge's verdict (don't open while labelling)
+eval/labels/human_v1.jsonl         your answers, with a reason; the latest per task counts
+```
+
+A model can label the same tasks instead (`python -m eval.label auto --labeller
+claude-code:claude-opus-5-5`); its answers go to `opus_v1.jsonl`, never to the
+human file. `python -m eval.agreement --judges <spec> ...` then asks each judge
+every task, with and without the human comment, and writes Cohen's κ against the
+reference labels to `eval/labels/agreement.md`.
+
+The pairwise judge can take a fixed sample and work in parallel:
+`python -m eval.judge pairwise --run <id> --against <id> --judge
+claude-code:claude-sonnet-5-5 --limit 300 --workers 4`. `--limit` takes the
+first N hunks of the suite's fixed shuffle, so every system gets the same N. A
+Claude usage limit stops the run; run the same command again to resume.

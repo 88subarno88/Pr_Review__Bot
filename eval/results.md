@@ -64,8 +64,13 @@ Pairwise judge (A against B; win rate counts a tie as half a win):
 
 | A | B | Judge | Sees human comment | Judged | W / T / L | Excluded | A's win rate | Sign test p |
 |---|---|---|---|---|---|---|---|---|
+| base-3b-3shot `real--base-3b-3shot--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 44 / 212 / 44 | 0 | 0.50 [0.47, 0.53] | 1.000 |
 | base-3b-3shot `real--base-3b-3shot--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 117 / 266 / 751 | 0 | 0.22 [0.20, 0.24] | <0.001 |
+| haiku-hunk `real--haiku-hunk--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 269 / 30 / 1 | 0 | 0.95 [0.93, 0.96] | <0.001 |
 | haiku-hunk `real--haiku-hunk--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 1007 / 98 / 29 | 0 | 0.93 [0.92, 0.94] | <0.001 |
+| haiku-pr `real--haiku-pr--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 155 / 132 / 13 | 0 | 0.74 [0.70, 0.77] | <0.001 |
 | haiku-pr `real--haiku-pr--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 324 / 64 / 746 | 0 | 0.31 [0.29, 0.34] | <0.001 |
+| tuned-v1 `real--tuned-v1--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 86 / 179 / 35 | 0 | 0.58 [0.55, 0.62] | <0.001 |
 | tuned-v1 `real--tuned-v1--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 233 / 291 / 610 | 0 | 0.33 [0.31, 0.36] | <0.001 |
+| tuned-v1.1 `real--tuned-v1.1--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 124 / 151 / 25 | 0 | 0.67 [0.63, 0.70] | <0.001 |
 | tuned-v1.1 `real--tuned-v1.1--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 185 / 229 / 720 | 0 | 0.26 [0.24, 0.29] | <0.001 |

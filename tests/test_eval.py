@@ -326,6 +326,52 @@ def test_pairwise_swaps_positions_and_excludes_failed_generations(tmp_path):
     assert excluded[0]["excluded"] == "generation error (A)"
 
 
+def test_pairwise_limit_takes_the_same_cases_and_workers_change_nothing(tmp_path):
+    real_runs(tmp_path)
+
+    def judged(run_id, other, **kw):
+        out = judge.judge_pairwise(
+            judge.Run(run_id, tmp_path),
+            other,
+            FakeChat(prefers_good),
+            {"spec": f"ollama:{run_id}{kw.get('workers', 1)}"},
+            runs_dir=tmp_path,
+            log=lambda *_: None,
+            **kw,
+        )
+        data = json.loads(out.read_text())
+        return data["limit"], [(c["case_id"], c["outcome"]) for c in data["cases"]]
+
+    limit, a = judged("a", "b", limit=2)
+    _, b = judged("b", "a", limit=2)
+    assert limit == 2 and len(a) == 2
+    assert [c for c, _ in a] == [c for c, _ in b]  # every system gets the same hunks
+    assert judged("a", "b", limit=2, workers=4)[1] == a
+    assert judged("a", "b", workers=3)[1] == judged("a", "b")[1]
+
+
+def test_a_usage_limit_stops_the_judge_and_caches_nothing(tmp_path):
+    from eval.systems import StopRun
+
+    real_runs(tmp_path)
+
+    def limited(prompt):
+        raise StopRun("Claude Code: You've hit your limit")
+
+    with pytest.raises(StopRun):
+        judge.judge_pairwise(
+            judge.Run("a", tmp_path),
+            "b",
+            FakeChat(limited),
+            {"spec": "ollama:limited"},
+            runs_dir=tmp_path,
+            log=lambda *_: None,
+        )
+    cache = tmp_path / "a" / "pairwise" / "b__ollama_limited__noref.jsonl"
+    rows = [json.loads(line) for line in cache.read_text().splitlines()]
+    assert all(r["excluded"] == "generation error (A)" for r in rows)  # never "unparsed"
+
+
 def test_an_unparseable_verdict_is_counted_not_dropped(tmp_path):
     real_runs(tmp_path)
     out = judge.judge_pairwise(
