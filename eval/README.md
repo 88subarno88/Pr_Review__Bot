@@ -28,6 +28,10 @@ minutes), into `eval/smoke/`.
 | `base-3b-3shot` | the same, with 3 training examples as earlier turns |
 | `tuned-v1` | the fine-tuned `pr-reviewer` (Ollama) |
 | `gemini-pr` | the bot's default: Gemini, JSON findings (needs `GEMINI_API_KEY`) |
+| `haiku-pr` | Claude Haiku 5.5 through Claude Code, JSON findings for the whole PR |
+| `haiku-hunk` | the same model with the local model's prompt, one comment per hunk |
+| `analyzers` | ruff, bandit and semgrep alone, their reports posted as findings (S11) |
+| `haiku-pr-sa` | `haiku-pr` given the analyzers' reports to triage (S11) |
 | `openai` | any OpenAI-compatible server (`OPENAI_BASE_URL`, `OPENAI_MODEL`, `OPENAI_API_KEY`) |
 
 | Suite | Cases |
@@ -42,6 +46,21 @@ same N.
 
 Judges and classifiers are given as `ollama:<model>`, `gemini:<model>` or
 `openai:<model>`.
+
+## Static analyzer reports (S11)
+
+`python -m eval.analyze --suite seeded` rebuilds every seeded case's file after the
+change (the file at the pinned commit from `bench/.cache`, which `make bench`
+creates, with the case's diff applied), runs ruff, bandit and semgrep once over all
+of them (`review/analyzers`) and writes the reports on changed lines to
+`eval/analyzers/seeded.jsonl`, with tool versions and rule sets in
+`seeded.meta.json`. The `analyzers` and `haiku-pr-sa` systems read that file, and
+their manifests record its hash, so their runs need neither the tools nor the
+clones. Ruff runs rules `B,S,BLE,ASYNC,PLE`; bandit its defaults; semgrep the
+Python rules of `semgrep/semgrep-rules` at a pinned commit, downloaded to
+`~/.cache/pr-reviewer` (their licence doesn't allow committing them). A rule maps
+to a benchmark category by what it checks (`review/analyzers/tools.py`), otherwise
+`other`.
 
 ## The CI eval gate (S10)
 

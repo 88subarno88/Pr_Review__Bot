@@ -16,7 +16,7 @@ from typing import Protocol
 
 import httpx
 
-from review.findings import REVIEW_SCHEMA, Finding, parse_review
+from review.findings import REVIEW_SCHEMA, TRIAGE_SCHEMA, Finding, parse_review
 from review.http import ProviderError, make_client, post_json
 from review.pr import (
     ReviewRequest,
@@ -98,8 +98,8 @@ class JsonBackend:
     def complete(self, system: str, user: str, schema: dict = REVIEW_SCHEMA) -> Completion:
         raise NotImplementedError
 
-    def _call(self, prompt: str, result: ReviewResult) -> str:
-        reply = self.complete(self.system_prompt, prompt)
+    def _call(self, prompt: str, result: ReviewResult, schema: dict = REVIEW_SCHEMA) -> str:
+        reply = self.complete(self.system_prompt, prompt, schema)
         result.usage.add(reply.input_tokens, reply.output_tokens, reply.cost_usd)
         result.raw.append(reply.text)
         return reply.text
@@ -109,17 +109,18 @@ class JsonBackend:
         result = ReviewResult(skipped=skipped)
         if prompt is None:
             return result
+        schema = TRIAGE_SCHEMA if request.analyzer_reports else REVIEW_SCHEMA
 
         try:
             result.summary, result.findings, result.errors = parse_review(
-                self._call(prompt, result)
+                self._call(prompt, result, schema)
             )
         except ValueError as first:
             log.warning("%s reply unusable (%s); one repair retry", self.name, first)
             repair = f"{prompt}\n\n---\n\n{REPAIR.format(error=first)}"
             try:
                 result.summary, result.findings, result.errors = parse_review(
-                    self._call(repair, result)
+                    self._call(repair, result, schema)
                 )
             except ValueError as second:
                 log.error("%s reply still unusable after the repair retry: %s", self.name, second)

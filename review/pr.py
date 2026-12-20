@@ -20,6 +20,7 @@ class ChangedFile:
     status: str  # added, modified, renamed, removed, ...
     patch: str | None  # None for binary files and very large diffs
     base_content: str | None = None  # the file before the change, if the backend wants it
+    head_content: str | None = None  # the file after the change, for the static analyzers
 
 
 @dataclass
@@ -27,6 +28,9 @@ class ReviewRequest:
     title: str
     body: str
     files: list[ChangedFile]
+    # Static analyzer reports on changed lines (review.analyzers), for the model to
+    # triage; None when the analyzers didn't run.
+    analyzer_reports: list | None = None
 
 
 @dataclass
@@ -84,6 +88,42 @@ def hunk_new_range(hunk: str) -> tuple[int, int]:
     start, length = int(match.group(1)), int(match.group(2) or 1)
     start = max(start, 1)  # a deletion of a whole file is "+0,0"
     return start, max(start + length - 1, start)
+
+
+def added_lines(patch: str | None) -> set[int]:
+    """Line numbers, in the new file, of the lines a patch adds."""
+    out, line_no = set(), None
+    for line in (patch or "").splitlines():
+        match = _HUNK_HEADER.match(line)
+        if match:
+            line_no = int(match.group(1))
+        elif line_no is None or line.startswith("\\"):
+            continue
+        elif line.startswith("+"):
+            out.add(line_no)
+            line_no += 1
+        elif not line.startswith("-"):
+            line_no += 1
+    return out
+
+
+TRIAGE_INSTRUCTIONS = (
+    "Static analyzers (ruff, bandit, semgrep) ran on the changed files; these are "
+    "their reports on changed lines. Analyzers are noisy. For each report, decide "
+    "whether it is a real problem or a false positive and give the reason in "
+    "`triage`. Report each real one as a finding in your own words, then add any "
+    "problems the analyzers missed."
+)
+
+
+def analyzer_section(reports: list | None) -> list[str]:
+    from review.analyzers import format_reports  # review.analyzers imports this module
+
+    if reports is None:
+        return []
+    if not reports:
+        return ["## Static analyzers", "", "They reported nothing on the changed lines.", ""]
+    return ["## Static analyzer reports", "", TRIAGE_INSTRUCTIONS, "", format_reports(reports), ""]
 
 
 def number_patch(patch: str) -> str:
@@ -153,7 +193,7 @@ def build_pr_prompt(
             continue
         bases[f.path], used = f.base_content, used + cost
 
-    sections = header + ["## Changed files", ""]
+    sections = header + analyzer_section(request.analyzer_reports) + ["## Changed files", ""]
     for f in request.files:
         if f.path not in diffs:
             continue

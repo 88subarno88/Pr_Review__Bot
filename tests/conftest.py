@@ -16,6 +16,7 @@ class FakePR:
     def __init__(self, files, title="Fix bug", body="Fixes the thing.", number=7, base="main"):
         self.title, self.body, self.number = title, body, number
         self.base = SimpleNamespace(ref=base)
+        self.head = SimpleNamespace(sha="head-sha")
         self._files = files
         self.reviews = []
 
@@ -27,16 +28,17 @@ class FakePR:
 
 
 class FakeRepo:
-    """Serves file contents at the base ref; a missing path raises like PyGithub."""
+    """Serves file contents, keyed by path or by (path, ref); a missing one raises like PyGithub."""
 
     def __init__(self, contents=None, pr=None):
         self.contents = contents or {}
         self.pr = pr
 
     def get_contents(self, path, ref):
-        if path not in self.contents:
+        key = (path, ref) if (path, ref) in self.contents else path
+        if key not in self.contents:
             raise FileNotFoundError(path)
-        return SimpleNamespace(decoded_content=self.contents[path].encode())
+        return SimpleNamespace(decoded_content=self.contents[key].encode())
 
     def get_pull(self, number):
         return self.pr
@@ -46,5 +48,5 @@ class FakeRepo:
 def bot_env(monkeypatch):
     for key, value in {"GITHUB_TOKEN": "t", "REPO_NAME": "o/r", "PR_NUMBER": "7"}.items():
         monkeypatch.setenv(key, value)
-    for key in ("BACKEND", "DRY_RUN"):
+    for key in ("BACKEND", "DRY_RUN", "ANALYZERS"):
         monkeypatch.delenv(key, raising=False)

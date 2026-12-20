@@ -72,7 +72,7 @@ def status_of(result: ReviewResult | None) -> str:
     """ok, error (the call failed or no usable reply) or not_reviewed (everything skipped)."""
     if result is None or (result.errors and not result.findings):
         return "error"
-    if result.usage.calls == 0:
+    if result.usage.calls == 0 and not result.raw:  # the analyzers alone make no model call
         return "not_reviewed"
     return "ok"
 
@@ -201,6 +201,12 @@ def main(argv: list[str] | None = None) -> None:
     out_dir = args.runs_dir / run_id
     cases = load_suite(args.suite, args.split, args.limit)
     suite = suite_info(args.suite, args.split, cases) | {"limit": args.limit}
+    analyzers = None
+    if SYSTEMS[args.system].get("analyzers"):
+        from .analyze import attach_reports, reports_info  # analyze imports this module
+
+        cases = attach_reports(cases, args.suite)
+        analyzers = reports_info(args.suite)
 
     if out_dir.exists():
         if not args.resume:
@@ -221,6 +227,7 @@ def main(argv: list[str] | None = None) -> None:
         "system": system_info(args.system, backend),
         "suite": suite,
         "prompts": prompt_hashes(),
+        **({"analyzer_reports": analyzers} if analyzers else {}),
         "python": platform.python_version(),
     }
     if args.resume and out_dir.exists():

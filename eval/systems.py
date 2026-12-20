@@ -17,6 +17,7 @@ from pathlib import Path
 
 import httpx
 
+from review.analyzers.backend import AnalyzersOnly, WithAnalyzers
 from review.backends import (
     GEMINI_MODEL,
     OLLAMA_URL,
@@ -71,6 +72,16 @@ SYSTEMS = {
         "free_text": True,
         "per_hunk": True,
         "workers": 4,
+    },
+    # S11: ruff, bandit and semgrep alone, and haiku-pr triaging their reports.
+    # Both read the saved reports (eval/analyzers, python -m eval.analyze).
+    "analyzers": {"backend": "analyzers", "model": None, "free_text": False, "analyzers": True},
+    "haiku-pr-sa": {
+        "backend": "claude-code",
+        "model": "claude-haiku-5-5",
+        "free_text": False,
+        "workers": 4,
+        "analyzers": True,
     },
     # Any OpenAI-compatible server: OPENAI_BASE_URL, OPENAI_MODEL, OPENAI_API_KEY.
     "openai": {"backend": "openai", "model": None, "free_text": False},
@@ -253,6 +264,14 @@ def make_system(name: str):
     if name not in SYSTEMS:
         raise SystemExit(f"Error: unknown system {name!r}; choose from {', '.join(SYSTEMS)}.")
     spec = SYSTEMS[name]
+    if spec["backend"] == "analyzers":
+        return AnalyzersOnly()
+    if spec.get("analyzers"):
+        return WithAnalyzers(make_system_spec(spec))
+    return make_system_spec(spec)
+
+
+def make_system_spec(spec: dict):
     if spec["backend"] == "local":
         url = os.environ.get("OLLAMA_URL", OLLAMA_URL)
         if spec.get("shots"):
@@ -294,7 +313,7 @@ def system_info(name: str, backend) -> dict:
         "label": getattr(backend, "label", name),
         "free_text": spec.get("free_text", False),
         "per_hunk": spec.get("per_hunk", spec.get("backend") == "local"),
-        "context": "diff only",
+        "context": "diff + static analyzer reports" if spec.get("analyzers") else "diff only",
     }
     if info["backend"] == "local":
         info |= {"options": LOCAL_OPTIONS, "temperature": LOCAL_OPTIONS["temperature"]}
