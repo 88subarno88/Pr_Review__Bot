@@ -256,6 +256,9 @@ ANALYZERS=1 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 
 # Add related code (callees, callers, tests) from a checkout of the PR head
 RETRIEVAL=1 REPO_PATH=path/to/checkout REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
+
+# Let the model read the checkout with tools before it answers (up to 8 replies)
+AGENT=1 REPO_PATH=path/to/checkout REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 ```
 
 Every backend returns the same thing: a list of `Finding`s (`review/findings.py`),
@@ -658,6 +661,7 @@ review/http.py              # timeout + retry with backoff for every provider ca
 review/render.py            # findings -> GitHub review body
 review/analyzers/           # ruff, bandit, semgrep on changed lines; triage backend
 review/index/               # tree-sitter symbol index, retrieval, token-budget packing
+review/agent/               # read-only tools and the agent loop (step and token budgets)
 review/prompting.py         # local-model prompt, shared by training, eval and bot
 bench/                      # seeded-bug benchmark: seeds, mutators, matcher, data
 eval/                       # eval harness: generate, judge, compare (eval/README.md)

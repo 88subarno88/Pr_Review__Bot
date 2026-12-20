@@ -35,6 +35,8 @@ class ReviewRequest:
     # every candidate, kept or left out; None when retrieval didn't run.
     context: list | None = None
     context_log: list | None = None
+    # The repository the agent's tools read (review.agent.tools.Workspace).
+    workspace: object | None = None
 
 
 @dataclass
@@ -71,6 +73,7 @@ class ReviewResult:
     errors: list[str] = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
     raw: list[str] = field(default_factory=list)  # each model reply, unparsed, for the eval
+    trace: list[dict] = field(default_factory=list)  # the agent's steps and tool calls
 
 
 def approx_tokens(text: str) -> int:

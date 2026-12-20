@@ -4,7 +4,8 @@ Run with `python -m review`. Settings come from the environment (.env.example).
 Set DRY_RUN=1 to print the review instead of posting it, and ANALYZERS=1 to run
 ruff, bandit and semgrep first and have the model triage their reports (S11).
 RETRIEVAL=1 adds related code from a checkout of the PR head at REPO_PATH
-(default: the working directory, as in the GitHub Action) (S12).
+(default: the working directory, as in the GitHub Action) (S12). AGENT=1 lets the
+model read that checkout with tools before it answers (S13).
 """
 
 import logging
@@ -61,6 +62,14 @@ def repo_index(root: Path, repo_name: str):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     backend = make_backend()
+    if os.environ.get("AGENT"):
+        if not isinstance(backend, JsonBackend):
+            raise SystemExit("Error: AGENT=1 needs a JSON backend (gemini or openai).")
+        from review.agent.loop import AgentBackend
+        from review.agent.tools import Workspace
+
+        root = Path(os.environ.get("REPO_PATH", "."))
+        backend = AgentBackend(backend, Workspace(repo_index(root, os.environ["REPO_NAME"]), root))
     if os.environ.get("ANALYZERS"):
         if not isinstance(backend, JsonBackend):
             raise SystemExit("Error: ANALYZERS=1 needs a JSON backend (gemini or openai).")

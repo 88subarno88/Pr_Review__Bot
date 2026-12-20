@@ -17,6 +17,13 @@
   bot. Eval systems `haiku-pr-full` and `haiku-pr-rag`; outputs record the
   context each review was given.
 
+- Review agent (S13, `review/agent`, ADR 0006): read-only tools (`read_file`,
+  `grep`, `find_references`, `get_definition`) over an allow-list that denies
+  secrets files and `.git`. Our own loop: tool calls in the JSON reply, up to 8
+  replies and 80,000 input tokens, best findings so far on stop, every call
+  logged. `AGENT=1` in the bot; eval systems `haiku-pr-agent` and
+  `haiku-pr-agent-forced`, whose outputs save the trace.
+
 ## 0.3.0 — 2026-12-20: Calibrated and gated
 
 - CI eval gate (S10): PRs that change prompts, the bot, the eval or the benchmark

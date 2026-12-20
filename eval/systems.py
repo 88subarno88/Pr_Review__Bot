@@ -17,6 +17,7 @@ from pathlib import Path
 
 import httpx
 
+from review.agent.loop import AgentBackend
 from review.analyzers.backend import AnalyzersOnly, WithAnalyzers
 from review.backends import (
     GEMINI_MODEL,
@@ -98,6 +99,24 @@ SYSTEMS = {
         "free_text": False,
         "workers": 4,
         "context": "retrieval",
+    },
+    # S13: haiku-pr as an agent with read-only tools over the repo (review/agent).
+    "haiku-pr-agent": {
+        "backend": "claude-code",
+        "model": "claude-haiku-5-5",
+        "free_text": False,
+        "workers": 4,
+        "context": "agent",
+        "agent": True,
+    },
+    # The same agent made to call at least one tool before it answers.
+    "haiku-pr-agent-forced": {
+        "backend": "claude-code",
+        "model": "claude-haiku-5-5",
+        "free_text": False,
+        "workers": 4,
+        "context": "agent",
+        "agent": "forced",
     },
     # Any OpenAI-compatible server: OPENAI_BASE_URL, OPENAI_MODEL, OPENAI_API_KEY.
     "openai": {"backend": "openai", "model": None, "free_text": False},
@@ -284,6 +303,8 @@ def make_system(name: str):
         return AnalyzersOnly()
     if spec.get("analyzers"):
         return WithAnalyzers(make_system_spec(spec))
+    if spec.get("agent"):
+        return AgentBackend(make_system_spec(spec), require_tools=spec["agent"] == "forced")
     return make_system_spec(spec)
 
 
@@ -332,6 +353,7 @@ def system_info(name: str, backend) -> dict:
         "context": {
             "full-file": "diff + full pre-change file",
             "retrieval": "diff + retrieved code",
+            "agent": "diff + read-only tools over the repo",
         }.get(spec.get("context"))
         or ("diff + static analyzer reports" if spec.get("analyzers") else "diff only"),
     }
