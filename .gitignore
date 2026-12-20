@@ -25,5 +25,7 @@ bench/.cache/
 
 # make eval-smoke output; real runs go in eval/runs and are committed.
 eval/smoke/
+# make gate output (local runs of the CI eval gate).
+eval/gate/runs/
 # Unfinished-run temp files.
 eval/runs/**/*.tmp

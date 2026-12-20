@@ -2,7 +2,7 @@
 # Commands run through uv so they use the locked environment.
 RUN ?= uv run --frozen
 
-.PHONY: check lint test format bench eval-smoke baseline reproduce
+.PHONY: check lint test format bench eval-smoke baseline reproduce gate
 
 ## Lint and unit tests: what CI runs.
 check: lint test
@@ -48,7 +48,17 @@ baseline:
 	$(RUN) python -m eval.baseline judge
 	$(RUN) python -m eval.baseline compare
 
-## Rebuild the results tables from the committed runs and check they match.
+## Rebuild the results tables and the gate baseline from the committed runs and check they match.
 reproduce:
 	$(RUN) python -m eval.compare --baseline base-3b --readme
-	git diff --exit-code -- README.md eval/results.md && echo "results reproduced"
+	$(RUN) python -m eval.gate baseline
+	git diff --exit-code -- README.md eval/results.md eval/gate/baseline.json && echo "results reproduced"
+
+## The CI eval gate, locally (S10): haiku-pr on the 50 fast seeded cases, about two
+## minutes on your Claude plan. Needs `claude` signed in and a clean tree.
+GATE_RUNS = eval/gate/runs
+gate:
+	rm -rf $(GATE_RUNS)
+	$(RUN) python -m eval.generate --system haiku-pr --suite seeded --split fast --run-id gate --runs-dir $(GATE_RUNS)
+	$(RUN) python -m eval.judge --runs-dir $(GATE_RUNS) seeded --run gate
+	$(RUN) python -m eval.gate --runs-dir $(GATE_RUNS) check --run gate

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- CI eval gate (S10): PRs that change prompts, the bot, the eval or the benchmark
+  data run `haiku-pr` on 50 fixed seeded cases (`--split fast`) and fail if
+  recall drops, or false positives per clean PR rise, by more than the
+  baseline's run-to-run spread (at least one case). The result is posted on the
+  PR. The baseline (`eval/gate/baseline.json`) comes from S8's runs and is read
+  from the base branch. `make gate` runs it locally; `make reproduce` also
+  rebuilds the baseline.
+
 - Judge check (S9): Claude Opus 5.5 labelled 80 blind tasks; `qwen2.5:7b` agrees
   at κ 0.26 on pairs and calls 8 of 9 diff copies good, Claude Sonnet 5.5 at
   0.50 (0.74 on single comments). Real-comment win rates are now judged by

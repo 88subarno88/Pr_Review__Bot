@@ -2,6 +2,7 @@
 
 seeded    the seeded-bug benchmark (S5): bugs with a known line and category, and clean
           controls. Hidden cases are left out unless asked for (bench/DATASHEET.md).
+          Split `fast` is the CI gate's fixed 50 visible cases (eval/gate/fast_cases.txt).
 real      dataset v2's test split (S6): one real review comment per case.
 real-ood  dataset v2's held-out repo (prometheus).
 real-v1   v1's test split, only to score the legacy outputs (eval/legacy.py).
@@ -25,7 +26,8 @@ SUITE_FILES = {
     "real-ood": [DATA / "v2" / "test_ood.jsonl"],
     "real-v1": [DATA / "v1" / "test.jsonl"],
 }
-SPLITS = ("visible", "hidden", "all")
+SPLITS = ("visible", "hidden", "all", "fast")
+FAST_CASES = ROOT / "eval" / "gate" / "fast_cases.txt"
 
 
 @dataclass
@@ -87,7 +89,11 @@ def load_suite(name: str, split: str = "visible", limit: int | None = None) -> l
         raise ValueError(f"unknown split {split!r}; choose from {', '.join(SPLITS)}")
     if name == "seeded":
         rows = [r for path in SUITE_FILES[name] for r in _read(path)]
-        rows = [r for r in rows if split == "all" or r["split"] == split]
+        if split == "fast":
+            fast = set(FAST_CASES.read_text().split())
+            rows = [r for r in rows if r["id"] in fast and r["split"] == "visible"]
+        else:
+            rows = [r for r in rows if split == "all" or r["split"] == split]
         cases = [seeded_case(r) for r in rows]
     elif name == "real-v1":
         cases = [real_case(r, f"v1-{i}") for i, r in enumerate(_read(SUITE_FILES[name][0]))]

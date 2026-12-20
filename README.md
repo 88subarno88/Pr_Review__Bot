@@ -1,6 +1,7 @@
 # PR-Reviewer: A QLoRA Fine-Tuned, Self-Hosted Code Review Model
 
 [![CI](https://github.com/88subarno88/Pr_Review__Bot/actions/workflows/ci.yml/badge.svg)](https://github.com/88subarno88/Pr_Review__Bot/actions/workflows/ci.yml)
+[![Eval gate](https://github.com/88subarno88/Pr_Review__Bot/actions/workflows/eval-gate.yml/badge.svg)](https://github.com/88subarno88/Pr_Review__Bot/actions/workflows/eval-gate.yml)
 
 A 3B open-weight model, fine-tuned with QLoRA on real GitHub PR review comments,
 served locally with Ollama, and plugged into a GitHub PR bot as a free
@@ -383,6 +384,22 @@ Sonnet is the only judge above the 0.4 bar on both kinds of task. Two limits:
 Opus and Sonnet are both Claude models, so part of their agreement may be shared
 taste, and 30 pairs leave wide intervals.
 
+### Eval gate in CI
+
+Every PR that changes `prompts/`, `review/`, `eval/` or the benchmark data runs
+`.github/workflows/eval-gate.yml`: Claude Haiku 5.5 (`haiku-pr`, the structured
+whole-PR reviewer, through Claude Code) on 50 fixed seeded cases (3 bugs from each
+category and 20 clean controls, `eval/gate/fast_cases.txt`). Seeded scoring of
+structured findings needs no judge model, so the only noise is the reviewer's own.
+The job fails if recall drops, or false positives per clean PR rise, by more than
+the spread between the baseline's runs (never by less than one case), and it posts
+the numbers on the PR. The baseline (`eval/gate/baseline.json`) comes from S8's
+three `haiku-pr` runs on those cases: recall 0.93 in every run (28 of 30 bugs), no
+false positives, so a PR fails at 26 of 30 bugs or 2 false positives. The PR is
+measured against the base branch's baseline, so it can't lower its own bar; the
+baseline changes only in an `eval:` commit. `make gate` runs the same check
+locally.
+
 The harness runs in three stages, so a run is generated once and judged many
 times ([ADR 0004](docs/adr/0004-two-stage-eval.md); commands in
 [eval/README.md](eval/README.md)): **generate** saves every output with a
@@ -528,6 +545,7 @@ review/render.py            # findings -> GitHub review body
 review/prompting.py         # local-model prompt, shared by training, eval and bot
 bench/                      # seeded-bug benchmark: seeds, mutators, matcher, data
 eval/                       # eval harness: generate, judge, compare (eval/README.md)
+eval/gate/                  # CI eval gate: the 50 fast cases and their baseline
 prompts/system_prompt.txt   # reviewer prompt (Gemini and OpenAI-compatible backends)
 prompts/local_reviewer.txt  # system prompt of the fine-tuned model
 finetune/
@@ -578,6 +596,7 @@ uv sync --all-groups
 make check        # ruff and unit tests, offline; CI runs the same
 make format       # fix formatting and auto-fixable lint
 make eval-smoke   # the eval harness end to end on 20 cases (needs Ollama)
+make gate         # the CI eval gate locally (needs Claude Code signed in)
 ```
 
 ## Stack
