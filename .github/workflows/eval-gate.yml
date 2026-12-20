@@ -1,0 +1,93 @@
+name: Eval gate
+
+# The bot's prompt on 50 fixed seeded cases (eval/gate), when a PR changes what
+# the reviewer sees or how it's scored. Fails on a recall drop or a rise in false
+# positives beyond the baseline's run-to-run spread; posts the numbers on the PR.
+on:
+  pull_request:
+    paths:
+      - "prompts/**"
+      - "review/**"
+      - "eval/**"
+      - "bench/data/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: eval-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    # Secrets aren't given to PRs from forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+      - name: Install from the lock file
+        run: |
+          uv sync --frozen --all-groups
+          echo "RUNS=$RUNNER_TEMP/runs" >> "$GITHUB_ENV"
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.353
+      - name: Take the baseline from the base branch
+        # So a PR can't pass by lowering the bar it is measured against.
+        run: |
+          git fetch --depth=1 origin "${{ github.base_ref }}"
+          if git show "origin/${{ github.base_ref }}:eval/gate/baseline.json" > "$RUNNER_TEMP/baseline.json"; then
+            echo "baseline from ${{ github.base_ref }}"
+          else
+            cp eval/gate/baseline.json "$RUNNER_TEMP/baseline.json"
+            echo "no baseline on ${{ github.base_ref }} yet; using this PR's"
+          fi
+      - name: Review the fast cases
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::error::Set the CLAUDE_CODE_OAUTH_TOKEN secret (from \`claude setup-token\`)."
+            exit 1
+          fi
+          uv run --frozen python -m eval.generate --system haiku-pr --suite seeded \
+            --split fast --run-id gate --runs-dir "$RUNS"
+      - name: Score them
+        run: uv run --frozen python -m eval.judge --runs-dir "$RUNS" seeded --run gate
+      - name: Compare with the baseline
+        id: gate
+        run: |
+          set +e
+          uv run --frozen python -m eval.gate --runs-dir "$RUNS" check --run gate \
+            --baseline "$RUNNER_TEMP/baseline.json" --report "$RUNNER_TEMP/gate.md"
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+      - name: Post the result on the PR
+        if: always() && steps.gate.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Edit the gate's own comment, found by its marker, or post a new one.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- eval-gate -->")) | .id' | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/gate.md"
+          else
+            gh pr comment "$PR" --body-file "$RUNNER_TEMP/gate.md"
+          fi
+      - name: Upload the run
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-gate-run
+          path: ${{ env.RUNS }}/gate
+          if-no-files-found: ignore
+      - name: Fail on a regression
+        if: steps.gate.outputs.status != '0'
+        run: |
+          echo "::error::Eval gate failed; see the PR comment."
+          exit 1

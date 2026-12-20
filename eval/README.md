@@ -43,6 +43,34 @@ same N.
 Judges and classifiers are given as `ollama:<model>`, `gemini:<model>` or
 `openai:<model>`.
 
+## The CI eval gate (S10)
+
+`eval/gate.py` and `.github/workflows/eval-gate.yml`. The gate reviews
+`--split fast` of the seeded suite (50 fixed visible cases, `eval/gate/fast_cases.txt`)
+with `haiku-pr` and compares with `eval/gate/baseline.json`:
+
+```bash
+make gate                                     # generate, score and check, locally
+uv run python -m eval.gate subset             # rewrite the case list (3 bugs per category, 20 controls)
+uv run python -m eval.gate baseline --runs seeded--haiku-pr--r1 seeded--haiku-pr--r2 seeded--haiku-pr--r3
+uv run python -m eval.gate check --run gate --runs-dir eval/gate/runs --report gate.md
+```
+
+A run fails if recall < baseline mean − margin, or false positives per clean PR >
+mean + margin, where the margin is the spread between the baseline's runs and at
+least one case; it also fails if it is incomplete or more than 10% of its reviews
+failed. In CI the baseline is read from the base branch.
+
+**Changing the baseline.** Only in its own `eval:` commit, with the command in the
+message, from runs committed under `eval/runs/`. `make reproduce` rebuilds it and
+fails if it differs. A change that is meant to lower recall (a cheaper prompt, say)
+fails the gate by design: merge it knowingly, then commit the new baseline.
+
+**Setup.** The workflow runs `claude -p` on your Claude plan. Run `claude
+setup-token` and save the token as the repository secret
+`CLAUDE_CODE_OAUTH_TOKEN` (`gh secret set CLAUDE_CODE_OAUTH_TOKEN`). PRs from
+forks don't get the secret and skip the gate.
+
 ## Files
 
 ```
