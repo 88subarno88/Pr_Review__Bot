@@ -61,3 +61,25 @@ but it counts in "Comments / clean PR" (ADR 0004).
 
 The hand check of the classifier: `python -m eval.classify --run <run_id>
 --classifier ollama:qwen2.5:7b --out sheet.md` writes 50 labels to mark.
+
+## Human labels for the judge (S9)
+
+The real-comment judge is checked against blind human labels:
+
+```bash
+python -m eval.label sample   # once: 50 single comments and 30 pairs, seed 0
+python -m eval.label run      # label in the terminal; q to stop, run again to resume
+python -m eval.label status
+python -m eval.label run --redo t07   # change an answer
+```
+
+The tasks come from the r1 runs of the real suite, one hunk per task. Five of
+the singles are comments that copy their diff, so the check covers the old
+judge's weakness. The pairs are the ones the judge compared (a system against
+`base-3b`), shown in random A/B order.
+
+```
+eval/labels/human_v1.tasks.jsonl   what you see: the hunk and the comment(s)
+eval/labels/human_v1.key.jsonl     who wrote each comment and the judge's verdict (don't open while labelling)
+eval/labels/human_v1.jsonl         your answers, with a reason; the latest per task counts
+```
