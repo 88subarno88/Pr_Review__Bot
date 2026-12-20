@@ -83,3 +83,15 @@ eval/labels/human_v1.tasks.jsonl   what you see: the hunk and the comment(s)
 eval/labels/human_v1.key.jsonl     who wrote each comment and the judge's verdict (don't open while labelling)
 eval/labels/human_v1.jsonl         your answers, with a reason; the latest per task counts
 ```
+
+A model can label the same tasks instead (`python -m eval.label auto --labeller
+claude-code:claude-opus-5-5`); its answers go to `opus_v1.jsonl`, never to the
+human file. `python -m eval.agreement --judges <spec> ...` then asks each judge
+every task, with and without the human comment, and writes Cohen's κ against the
+reference labels to `eval/labels/agreement.md`.
+
+The pairwise judge can take a fixed sample and work in parallel:
+`python -m eval.judge pairwise --run <id> --against <id> --judge
+claude-code:claude-sonnet-5-5 --limit 300 --workers 4`. `--limit` takes the
+first N hunks of the suite's fixed shuffle, so every system gets the same N. A
+Claude usage limit stops the run; run the same command again to resume.

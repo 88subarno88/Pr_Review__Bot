@@ -3,6 +3,7 @@
     python -m eval.label sample     # draw the tasks once (fixed seed)
     python -m eval.label run        # label them in the terminal; stop and resume any time
     python -m eval.label status
+    python -m eval.label auto --labeller claude-code:claude-opus-5-5   # a model labels instead
 
 Two kinds of task, all from the r1 runs of the real suite:
   - single: one comment on a hunk. Is it a good review comment? good or bad, with a reason.
@@ -12,6 +13,10 @@ Two kinds of task, all from the r1 runs of the real suite:
 The tasks file shows only the hunk and the comments. Which system wrote each comment,
 the judge's verdict and the A/B order are in the key file: don't open it until you're
 done. Answers are appended to human_v1.jsonl; the latest answer for a task counts.
+
+`auto` gives the same tasks and the same instructions to a model and writes its answers
+to their own file (opus_v1.jsonl for Opus), never to the human file: model labels are a
+reference, not human ground truth.
 """
 
 import argparse
@@ -25,6 +30,7 @@ from review.copying import copies_diff
 
 from .generate import ROOT, RUNS_DIR, now, read_jsonl
 from .judge import NO_COMMENT, Run
+from .systems import chat_info, make_chat
 
 LABELS_DIR = ROOT / "eval" / "labels"
 NAME = "human_v1"
@@ -232,6 +238,64 @@ def label(
     return saved
 
 
+# --- a model as labeller -------------------------------------------------------------
+
+LABELLER_SYSTEM = (
+    "You are labelling code-review comments to check an automatic judge. You see one change "
+    "(a diff hunk) and either one review comment or two (A and B). A comment is good if it is "
+    "correct about the code, points at a real problem or a real improvement, and makes clear "
+    "what to do. A comment that repeats or restates the code, or only praises it, is bad; "
+    "length is not a merit. Judge only from what the hunk shows. For one comment answer good "
+    "or bad; for two, answer which would help the author more, or tie if they are equally "
+    "useful or equally useless. Give a one-sentence reason, then the answer."
+)
+
+
+def labeller_schema(kind: str) -> dict:
+    answers = list(CHOICES[kind].values())
+    return {
+        "type": "object",
+        "properties": {"reason": {"type": "string"}, "answer": {"type": "string", "enum": answers}},
+        "required": ["reason", "answer"],
+        "additionalProperties": False,
+    }
+
+
+def task_prompt(task: dict) -> str:
+    parts = [f"File: {task['path']}", f"Change:\n```diff\n{task['diff'].rstrip()}\n```"]
+    if task["kind"] == "single":
+        parts.append(f"Comment:\n{task['comment'].strip()}")
+    else:
+        parts += [f"Comment A:\n{task['a'].strip()}", f"Comment B:\n{task['b'].strip()}"]
+    return "\n\n".join(parts)
+
+
+def auto_label(tasks: list[dict], out: Path, chat, labeller: dict, say=print) -> int:
+    """Ask the model every task without an answer in `out`; returns how many were saved."""
+    done = latest(read_jsonl(out))
+    saved = 0
+    out.parent.mkdir(parents=True, exist_ok=True)
+    for n, t in enumerate(tasks, 1):
+        if t["task_id"] in done:
+            continue
+        reply = chat.complete(LABELLER_SYSTEM, task_prompt(t), labeller_schema(t["kind"]))
+        try:
+            data = json.loads(reply.text)
+            answer = data["answer"] if data.get("answer") in CHOICES[t["kind"]].values() else None
+        except (ValueError, TypeError):
+            data, answer = {}, None
+        if answer is None:
+            say(f"[{n}/{len(tasks)}] {t['task_id']} unparsed reply, skipped: {reply.text[:120]!r}")
+            continue
+        row = {"task_id": t["task_id"], "kind": t["kind"], "answer": answer}
+        row |= {"reason": str(data.get("reason", "")), "labelled": now(), "labeller": labeller}
+        with open(out, "a") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        saved += 1
+        say(f"[{n}/{len(tasks)}] {t['task_id']} {answer}")
+    return saved
+
+
 def status(tasks: list[dict], answers: list[dict]) -> str:
     done = latest(answers)
     by_kind = Counter(t["kind"] for t in tasks)
@@ -242,10 +306,12 @@ def status(tasks: list[dict], answers: list[dict]) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["sample", "run", "status"])
+    parser.add_argument("command", choices=["sample", "run", "status", "auto"])
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--force", action="store_true", help="sample: overwrite the tasks")
     parser.add_argument("--redo", help="run: answer this task again (e.g. t07)")
+    parser.add_argument("--labeller", default="claude-code:claude-opus-5-5", help="auto: model")
+    parser.add_argument("--out", type=Path, help="auto: answers file (default opus_v1.jsonl)")
     args = parser.parse_args(argv)
     p = paths()
 
@@ -261,6 +327,11 @@ def main(argv: list[str] | None = None) -> None:
     if not p["tasks"].exists():
         raise SystemExit("Error: no tasks yet; run `python -m eval.label sample` first.")
     tasks = read_jsonl(p["tasks"])
+    if args.command == "auto":
+        out = args.out or LABELS_DIR / "opus_v1.jsonl"
+        auto_label(tasks, out, make_chat(args.labeller), chat_info(args.labeller))
+        print(status(tasks, read_jsonl(out)))
+        return
     if args.command == "run":
         try:
             label(tasks, p["answers"], redo=args.redo)

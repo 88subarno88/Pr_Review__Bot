@@ -101,3 +101,48 @@ def test_redo_replaces_an_answer(tmp_path):
 def test_show_hides_nothing_needed_and_reveals_nothing_else():
     text = label.show(TASKS[1], 2, 3)
     assert "[2/3] t02 · pair · b.py" in text and "COMMENT A:\nx" in text and "COMMENT B:\ny" in text
+
+
+class FakeChat:
+    def __init__(self, replies):
+        self.replies, self.prompts = iter(replies), []
+
+    def complete(self, system, user, schema=None):
+        self.prompts.append((system, user, schema))
+        return SimpleNamespace(text=next(self.replies))
+
+
+def test_auto_label_writes_model_answers_to_their_own_file(tmp_path):
+    out = tmp_path / "opus_v1.jsonl"
+    chat = FakeChat(
+        [
+            json.dumps({"reason": "real bug", "answer": "good"}),
+            "not json",  # unparsed: skipped, never guessed
+            json.dumps({"reason": "only style", "answer": "bad"}),
+        ]
+    )
+    saved = label.auto_label(TASKS, out, chat, {"spec": "fake:model"}, say=lambda _: None)
+    assert saved == 2
+    rows = label.latest(label.read_jsonl(out))
+    assert {k: v["answer"] for k, v in rows.items()} == {"t01": "good", "t03": "bad"}
+    assert rows["t01"]["labeller"] == {"spec": "fake:model"}
+    # the model sees the task and the allowed answers for its kind
+    _, user, schema = chat.prompts[1]
+    assert "Comment A:\nx" in user and "Comment B:\ny" in user
+    assert schema["properties"]["answer"]["enum"] == ["A", "B", "tie"]
+    # a second pass asks only what is missing
+    again = FakeChat([json.dumps({"reason": "B is right", "answer": "B"})])
+    label.auto_label(TASKS, out, again, {"spec": "fake:model"}, say=lambda _: None)
+    assert len(again.prompts) == 1
+    assert label.latest(label.read_jsonl(out))["t02"]["answer"] == "B"
+
+
+def test_claude_code_is_a_judge_provider():
+    from eval.systems import ClaudeCodeChat, make_chat
+
+    chat = make_chat("claude-code:claude-opus-5-5")
+    assert isinstance(chat, ClaudeCodeChat) and chat.model == "claude-opus-5-5"
+    calls = []
+    chat.call = lambda system, user, model, schema: calls.append((model, schema)) or "ok"
+    assert chat.complete("sys", "user", {"type": "object"}) == "ok"
+    assert calls == [("claude-opus-5-5", {"type": "object"})]

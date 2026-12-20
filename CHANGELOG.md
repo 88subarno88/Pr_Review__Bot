@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Judge check (S9): Claude Opus 5.5 labelled 80 blind tasks; `qwen2.5:7b` agrees
+  at κ 0.26 on pairs and calls 8 of 9 diff copies good, Claude Sonnet 5.5 at
+  0.50 (0.74 on single comments). Real-comment win rates are now judged by
+  Sonnet on 300 hunks per system: v1 0.58, v1.1 0.67, 3-shot 0.50, Haiku 0.95
+  (the old judge said 0.33, 0.26, 0.22, 0.93).
+- `eval.label` (blind labelling, by hand or by a model), `eval.agreement`
+  (Cohen's κ per judge); Claude models as judges (`claude-code:<model>`); the
+  pairwise judge takes `--limit` and `--workers`.
+- Fixed: a Claude usage limit during judging was cached as an unparsed reply;
+  it now stops the run, to be resumed.
 - v1.1 model: the v1 recipe retrained on dataset v2 (`finetune/Modelfile.v1.1`,
   eval system `tuned-v1.1`). Seeded recall 0.40 (v1 0.38), precision 0.79 (v1
   0.73); judge win rate against the untuned 3B 0.26 (v1 0.33).

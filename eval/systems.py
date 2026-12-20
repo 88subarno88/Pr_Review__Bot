@@ -312,7 +312,17 @@ def system_info(name: str, backend) -> dict:
     return info
 
 
-def make_chat(spec: str) -> JsonBackend:
+class ClaudeCodeChat:
+    """A Claude model as judge or labeller, through `claude -p` on the user's plan."""
+
+    def __init__(self, model: str, call=claude_code):
+        self.model, self.call = model, call
+
+    def complete(self, system: str, user: str, schema: dict | None = None) -> Completion:
+        return self.call(system, user, self.model, schema)
+
+
+def make_chat(spec: str) -> JsonBackend | ClaudeCodeChat:
     """A judge or classifier model; only its `complete(system, user, schema)` is used."""
     provider, _, model = spec.partition(":")
     if not model:
@@ -330,7 +340,11 @@ def make_chat(spec: str) -> JsonBackend:
             system_prompt="-",
             temperature=0.0,
         )
-    raise SystemExit(f"Error: unknown judge provider {provider!r}; use ollama, gemini or openai.")
+    if provider == "claude-code":
+        return ClaudeCodeChat(model)
+    raise SystemExit(
+        f"Error: unknown judge provider {provider!r}; use ollama, gemini, openai or claude-code."
+    )
 
 
 def slug(spec: str) -> str:
@@ -343,4 +357,6 @@ def chat_info(spec: str) -> dict:
     info = {"spec": spec, "provider": provider, "model": model}
     if provider == "ollama":
         info["digest"] = ollama_digest(model)
+    if provider == "claude-code":
+        info |= {"cli": claude_version(), "billing": "the user's Claude plan"}
     return info

@@ -23,7 +23,12 @@ baseline and a frontier API.
   3B finds 66%; the v1 fine-tune finds 38% and 3-shot prompting 40%, both worse
   (p < 0.001). Claude Haiku finds 90%. See [Evaluation](#evaluation).
 - v1.1, retrained on the fixed dataset v2, finds 40%: no better than v1 on
-  seeded bugs, and the judge prefers its comments less often on real hunks.
+  seeded bugs.
+- **On real PR hunks the fine-tunes write better comments than the untuned
+  3B** (judge win rate 0.58 for v1, 0.67 for v1.1). The first judge, a local
+  7B, said the opposite; checked against reference labels it scored κ 0.26,
+  so it was replaced by Claude Sonnet 5.5 (κ 0.50). See
+  [Judge check](#judge-check).
 - The first evaluation (ROUGE/BLEU, 20 judged rows) was flawed; what was wrong
   is [below](#what-was-wrong-with-the-old-numbers).
 
@@ -303,19 +308,27 @@ output saved in `eval/runs/` and scored from there.
 **Did fine-tuning beat few-shot prompting? No, and neither beat the untuned
 model.** On seeded bugs, `tuned-v1` finds 0.38 and `base-3b-3shot` 0.40 of the
 bugs, against 0.66 for `base-3b` (paired difference −0.28 and −0.26, p < 0.001
-each). On real hunks the judge prefers the untuned model's comment too: win rate
-0.33 for the fine-tune and 0.22 for 3-shot. Both learned to sound like a human
-reviewer, and human review comments are mostly questions and style notes (37%
-and 25% of dataset v2), not bug reports.
+each). Both learned to sound like a human reviewer, and human review comments
+are mostly questions and style notes (37% and 25% of dataset v2), not bug
+reports.
 
-**Did retraining on the fixed data help? Not much.** `tuned-v1.1`, trained on
-dataset v2, finds 0.40 of the seeded bugs (v1: 0.38; the intervals overlap) with
-higher precision (0.79 against 0.73). On real hunks its win rate against the
-untuned model falls to 0.26 (v1: 0.33), with more ties (720 of 1,134). Ten times
-more data of the same kind did not turn a reviewer's voice into a bug finder.
+**But on real hunks the fine-tunes write the better comment.** Judged by Claude
+Sonnet 5.5 on 300 hunks, `tuned-v1` beats the untuned model with a win rate of
+0.58 [0.55, 0.62] and `tuned-v1.1` with 0.67 [0.63, 0.70]; 3-shot draws (0.50).
+So fine-tuning traded bug-finding for comments that read like a good human
+review. (The first judge, `qwen2.5:7b`, reported 0.33, 0.26 and 0.22; it failed
+the judge check below.)
+
+**Did retraining on the fixed data help? For comments, yes; for bugs, no.**
+`tuned-v1.1`, trained on dataset v2, finds 0.40 of the seeded bugs (v1: 0.38;
+the intervals overlap) with higher precision (0.79 against 0.73), and its real
+comments win more often than v1's (0.67 against 0.58, intervals apart). Ten
+times more data of the same kind made a better reviewer's voice, not a bug
+finder.
 
 Claude Haiku is the strongest: 0.90 recall with almost no false bug claims, and
-its per-hunk comment beats the 3B's with a judge win rate of 0.93. All 8,250
+its per-hunk comment beats the 3B's with a win rate of 0.95; on whole PRs, where
+it stays silent on hunks without a problem, 0.74. All 8,250
 Haiku reviews in this baseline would have cost $6.23 at API prices
 (≈ $0.0007 per hunk).
 
@@ -327,9 +340,11 @@ Haiku reviews in this baseline would have cost $6.23 at API prices
   (`qwen2.5:7b`) first labels each comment with a bug category and a line; a
   comment it finds no bug in is not a finding.
 - **Real hunks** (dataset v2's test split, 1,134 hunks from 464 PRs that no
-  training row shares). A pairwise judge (`qwen2.5:7b`, local) is asked which of
-  two comments is the better review, twice with positions swapped; if the two
-  answers disagree, it's a tie. It doesn't see the human comment.
+  training row shares). A pairwise judge is asked which of two comments is the
+  better review, twice with positions swapped; if the two answers disagree, it's
+  a tie. It doesn't see the human comment. The headline judge is Claude Sonnet
+  5.5 on a fixed sample of 300 hunks (the same for every system); the first
+  judge, `qwen2.5:7b`, on all 1,134 is kept in the tables for comparison.
 - Local models run at temperature 0.2, so each system ran three times; tables pool
   the runs, and the spread table shows how far single runs differ.
 - Intervals are bootstrap over cases (1,000 resamples, seed 0); differences are
@@ -337,13 +352,36 @@ Haiku reviews in this baseline would have cost $6.23 at API prices
 - `make reproduce` rebuilds every table below from the committed runs and fails
   if anything changes.
 
-**Caveats.** The judge and the classifier are a 7B model; their agreement with
-human labels is not yet measured (roadmap S9). The seeded diffs show the removed
-safe line, which makes the bugs easier to spot than in real code. `haiku-pr`
-reviews the whole PR and stays silent when it finds no problem (66% of real
-hunks), so the judge, which compares one comment with another, mostly marks it
-down for saying nothing. Its "copies the diff" figure counts the code it quotes
-as evidence and in suggestion blocks.
+**Caveats.** The seeded classifier is `qwen2.5:7b` and is not yet checked by
+hand. The seeded diffs show the removed safe line, which makes the bugs easier
+to spot than in real code. `haiku-pr` reviews the whole PR and stays silent when
+it finds no problem (66% of real hunks); Sonnet scores silence next to a wrong
+comment as a win or a tie, while `qwen2.5:7b` mostly marked it down. Its "copies
+the diff" figure counts the code it quotes as evidence and in suggestion blocks.
+Sonnet is a Claude model judging Claude Haiku, so Haiku's win rates may carry
+some self-preference.
+
+### Judge check
+
+Roadmap step S9. 80 blind tasks drawn from the real runs (50 single comments,
+good or bad; 30 pairs the judge had compared, A, B or tie; one hunk each, nine
+of them comments that copy the diff) were labelled by **Claude Opus 5.5**, not
+by a person: the labels are a strong model's reference, not human ground truth.
+Opus was strict: it called 8 of the 50 single comments good. Each judge then
+answered the same tasks (`python -m eval.agreement`; `eval/labels/agreement.md`).
+
+| Judge | Singles κ | Pairs κ | Copies called good |
+|---|---|---|---|
+| `qwen2.5:7b` (S8 judge) | −0.07 | 0.26 (published verdicts) | 8 / 9 |
+| **Claude Sonnet 5.5** | **0.74** [0.36, 1.00] | **0.50** [0.17, 0.76] | 0 / 9 |
+| Claude Haiku 5.5 | 0.26 | 0.46 | 3 / 9 |
+
+Cohen's κ against the Opus labels, with 95% bootstrap intervals, judge not shown
+the human comment (showing it lowered every judge's κ). `qwen2.5:7b` calls
+almost every comment good, copies included, so its win rates measure little;
+Sonnet is the only judge above the 0.4 bar on both kinds of task. Two limits:
+Opus and Sonnet are both Claude models, so part of their agreement may be shared
+taste, and 30 pairs leave wide intervals.
 
 The harness runs in three stages, so a run is generated once and judged many
 times ([ADR 0004](docs/adr/0004-two-stage-eval.md); commands in
@@ -417,10 +455,15 @@ Pairwise judge (A against B; win rate counts a tie as half a win):
 
 | A | B | Judge | Sees human comment | Judged | W / T / L | Excluded | A's win rate | Sign test p |
 |---|---|---|---|---|---|---|---|---|
+| base-3b-3shot `real--base-3b-3shot--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 44 / 212 / 44 | 0 | 0.50 [0.47, 0.53] | 1.000 |
 | base-3b-3shot `real--base-3b-3shot--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 117 / 266 / 751 | 0 | 0.22 [0.20, 0.24] | <0.001 |
+| haiku-hunk `real--haiku-hunk--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 269 / 30 / 1 | 0 | 0.95 [0.93, 0.96] | <0.001 |
 | haiku-hunk `real--haiku-hunk--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 1007 / 98 / 29 | 0 | 0.93 [0.92, 0.94] | <0.001 |
+| haiku-pr `real--haiku-pr--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 155 / 132 / 13 | 0 | 0.74 [0.70, 0.77] | <0.001 |
 | haiku-pr `real--haiku-pr--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 324 / 64 / 746 | 0 | 0.31 [0.29, 0.34] | <0.001 |
+| tuned-v1 `real--tuned-v1--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 86 / 179 / 35 | 0 | 0.58 [0.55, 0.62] | <0.001 |
 | tuned-v1 `real--tuned-v1--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 233 / 291 / 610 | 0 | 0.33 [0.31, 0.36] | <0.001 |
+| tuned-v1.1 `real--tuned-v1.1--r1` | base-3b `real--base-3b--r1` | claude-code:claude-sonnet-5-5 | no | 300 | 124 / 151 / 25 | 0 | 0.67 [0.63, 0.70] | <0.001 |
 | tuned-v1.1 `real--tuned-v1.1--r1` | base-3b `real--base-3b--r1` | ollama:qwen2.5:7b | no | 1134 | 185 / 229 / 720 | 0 | 0.26 [0.24, 0.29] | <0.001 |
 <!-- results:end -->
 
@@ -456,13 +499,16 @@ positives.
 - The local models comment once on every hunk, even on clean code: about one
   comment per clean PR, though few of them claim a bug.
 - Trained on small single-hunk diffs, so it isn't suited to whole-PR audits.
-- The judge and classifier are a local 7B model, not yet checked against human
-  labels (S9).
+- The real-comment judge is checked against Claude Opus 5.5 labels, not human
+  ones, on 80 tasks; the seeded classifier (`qwen2.5:7b`) is not checked yet.
+- Sonnet's win rates cover 300 of the 1,134 real hunks.
 
 ## Where each model fits
 
 - Local 3B (untuned): free, private, 0.5 s per hunk; finds about two in three
   seeded bugs, and misses most null checks, race conditions and wrong operators.
+- Local 3B fine-tune (v1.1): same cost; finds fewer seeded bugs (0.40) but
+  writes the better comment on two in three real hunks.
 - Claude Haiku: finds nine in ten seeded bugs for under a tenth of a cent per
   hunk, at 4–6 s; the stronger choice when the code may leave the machine.
 

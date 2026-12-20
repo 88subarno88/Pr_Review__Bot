@@ -1,0 +1,153 @@
+{
+  "reference": "Claude Opus 5.5 (eval/labels/opus_v1.jsonl)",
+  "judges": {
+    "ollama:qwen2.5:7b__noref": {
+      "spec": "ollama:qwen2.5:7b",
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "single": {
+        "n": 50,
+        "kappa": -0.07184241019698721,
+        "ci": [
+          -0.24117574714057308,
+          0.0660107964324831
+        ],
+        "agree": 0.26
+      },
+      "pair": {
+        "n": 30,
+        "kappa": 0.22455573505654278,
+        "ci": [
+          -0.005025125628140736,
+          0.4677633629421848
+        ],
+        "agree": 0.4666666666666667
+      }
+    },
+    "ollama:qwen2.5:7b__ref": {
+      "spec": "ollama:qwen2.5:7b",
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "single": {
+        "n": 50,
+        "kappa": 0.01477832512315262,
+        "ci": [
+          -0.1232524640588224,
+          0.15034221235664072
+        ],
+        "agree": 0.36
+      },
+      "pair": {
+        "n": 30,
+        "kappa": 0.18181818181818185,
+        "ci": [
+          -0.01696790160491971,
+          0.3868405098479919
+        ],
+        "agree": 0.4
+      }
+    },
+    "claude-code:claude-sonnet-5-5__noref": {
+      "spec": "claude-code:claude-sonnet-5-5",
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "cli": "2.1.353 (Claude Code)",
+      "billing": "the user's Claude plan",
+      "single": {
+        "n": 50,
+        "kappa": 0.7368421052631576,
+        "ci": [
+          0.3589743589743595,
+          1.0
+        ],
+        "agree": 0.94
+      },
+      "pair": {
+        "n": 30,
+        "kappa": 0.4962686567164178,
+        "ci": [
+          0.17371630188175635,
+          0.7601860465116278
+        ],
+        "agree": 0.7
+      }
+    },
+    "claude-code:claude-sonnet-5-5__ref": {
+      "spec": "claude-code:claude-sonnet-5-5",
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "cli": "2.1.353 (Claude Code)",
+      "billing": "the user's Claude plan",
+      "single": {
+        "n": 50,
+        "kappa": 0.5614035087719299,
+        "ci": [
+          0.12634772191521476,
+          0.8647689718792446
+        ],
+        "agree": 0.9
+      },
+      "pair": {
+        "n": 30,
+        "kappa": 0.3155893536121673,
+        "ci": [
+          1.0379428797927895e-16,
+          0.6175383107626514
+        ],
+        "agree": 0.6
+      }
+    },
+    "claude-code:claude-haiku-5-5__noref": {
+      "spec": "claude-code:claude-haiku-5-5",
+      "provider": "claude-code",
+      "model": "claude-haiku-5-5",
+      "cli": "2.1.353 (Claude Code)",
+      "billing": "the user's Claude plan",
+      "single": {
+        "n": 50,
+        "kappa": 0.25847457627118625,
+        "ci": [
+          -0.018923353315367493,
+          0.5081238983339967
+        ],
+        "agree": 0.72
+      },
+      "pair": {
+        "n": 30,
+        "kappa": 0.45812807881773393,
+        "ci": [
+          0.2207284902597403,
+          0.6990092182623213
+        ],
+        "agree": 0.6333333333333333
+      }
+    },
+    "claude-code:claude-haiku-5-5__ref": {
+      "spec": "claude-code:claude-haiku-5-5",
+      "provider": "claude-code",
+      "model": "claude-haiku-5-5",
+      "cli": "2.1.353 (Claude Code)",
+      "billing": "the user's Claude plan",
+      "single": {
+        "n": 50,
+        "kappa": 0.36440677966101687,
+        "ci": [
+          0.09624863088718488,
+          0.6259980356963218
+        ],
+        "agree": 0.76
+      },
+      "pair": {
+        "n": 30,
+        "kappa": 0.23469387755102047,
+        "ci": [
+          -0.03270223752151467,
+          0.5257073018514665
+        ],
+        "agree": 0.5
+      }
+    }
+  }
+}
