@@ -36,6 +36,8 @@ minutes), into `eval/smoke/`.
 | `haiku-pr-rag` | `haiku-pr` with code retrieved from a tree-sitter index instead (S12) |
 | `haiku-pr-agent` | `haiku-pr` as an agent with read-only tools over the repo (S13) |
 | `haiku-pr-agent-forced` | the same, made to call at least one tool before answering (S13) |
+| `haiku-pr-sc-verify` | `haiku-pr` sampled 3 times, each finding checked by a verifier that also sees retrieved code (S14) |
+| `haiku-pr-s1`, `haiku-pr-verify`, `haiku-pr-sc` | derived from `haiku-pr-sc-verify` runs by `python -m eval.sweep derive`: the first sample, it verified, and the 3 samples' votes (S14) |
 | `openai` | any OpenAI-compatible server (`OPENAI_BASE_URL`, `OPENAI_MODEL`, `OPENAI_API_KEY`) |
 
 | Suite | Cases |
@@ -81,6 +83,31 @@ the change applied, which `read_file`, `grep`, `find_references` and
 `get_definition` read (`review/agent`, ADR 0006). Their output rows have a
 `trace`: each step's input tokens and every tool call with its arguments, result
 size, time and status.
+
+## Verifier and self-consistency (S14)
+
+`haiku-pr-sc-verify` runs `review/verify.py`'s `Checked`: the reviewer three
+times in parallel, findings grouped across samples (same file and category,
+lines within 3), and each group checked by a verifier call that sees the claim,
+the file's diff and retrieved code, but not the reviewer's evidence. A finding's
+score is its share of votes times the verdict's weight (confirmed 1, unsure 0.5,
+refuted 0); the bot keeps those at `MIN_SCORE` (0.5) or more. Each output row
+keeps every candidate with its samples, verdict and score in `candidates`, and
+each call's tokens, cost and time in `trace`.
+
+The verifier checks each finding on its own, so the smaller pipelines are subsets
+of a combined run and need no more calls:
+
+```bash
+uv run python -m eval.sweep derive --run seeded--haiku-pr-sc-verify--r1   # writes the s1, verify and sc runs
+uv run python -m eval.sweep curve                                         # eval/curve.{json,md,svg}
+```
+
+A derived run's manifest has `derived_from` (the parent run, its outputs hash and
+the rule). Its tokens and cost are the sum of the calls it uses; its latency is
+modelled as the slowest sample plus the slowest check, which is how the backend
+runs them. `curve` re-scores the runs at every threshold of four scores: the
+reviewer's own confidence, the verdict, the votes, and votes × verdict.
 
 ## The CI eval gate (S10)
 

@@ -93,6 +93,8 @@ def output_row(case: Case, result: ReviewResult | None, error: str | None, laten
         # candidate, kept or left out, or the full files the prompt included.
         "context": case.request.context_log,
         "trace": result.trace or None,  # the agent's steps and every tool call (S13)
+        # Findings before the threshold, with votes, verdict and score (S14).
+        "candidates": result.candidates or None,
         "errors": result.errors,
         "latency_s": round(latency, 3),
         "calls": usage.calls,
