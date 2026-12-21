@@ -92,7 +92,7 @@ def test_a_fix_for_exactly_the_commented_lines_is_a_suggestion():
     body = inline.comment_body(f, (5, 6))
     assert body.startswith("**high** · null_check\nx can be None here.\n\nWhy: See f().")
     assert "```suggestion\ny = 3\nz = 5\n```" in body
-    assert body.endswith(f"<!-- pr-review fp={inline.fingerprint(f)} -->")
+    assert body.endswith(f"<!-- pr-review fp={inline.fingerprint(f)} cat=null_check -->")
 
 
 def test_a_clamped_comment_shows_the_fix_but_not_as_a_suggestion():
@@ -126,7 +126,15 @@ def test_posted_reads_the_bots_own_comments_only():
         SimpleNamespace(body="A human's comment.", path="app.py", line=5),
         SimpleNamespace(body=inline.comment_body(f, (6, 6)), path="app.py", line=None),
     ]
-    assert inline.posted(comments) == {(inline.fingerprint(f), "app.py", 5)}
+    assert inline.posted(comments) == {
+        ("fp", inline.fingerprint(f), "app.py", 5),
+        ("category", "null_check", "app.py", 5),
+    }
+
+
+def test_posted_reads_a_marker_without_a_category():
+    c = SimpleNamespace(body="<!-- pr-review fp=0123456789ab -->", path="app.py", line=5)
+    assert inline.posted([c]) == {("fp", "0123456789ab", "app.py", 5)}
 
 
 # The plan
@@ -153,10 +161,22 @@ def test_plan_puts_what_it_cannot_place_outside_worst_first():
 def test_plan_skips_a_finding_already_on_the_same_line():
     changed = [ChangedFile("app.py", "modified", TWO_HUNKS)]
     f = finding()
-    out = inline.plan([f, f], changed, {(inline.fingerprint(f), "app.py", 5)})
+    out = inline.plan([f, f], changed, {("fp", inline.fingerprint(f), "app.py", 5)})
     assert out.comments == [] and out.repeated == 2
-    moved = inline.plan([f], changed, {(inline.fingerprint(f), "app.py", 6)})
+    moved = inline.plan([f], changed, {("fp", inline.fingerprint(f), "app.py", 6)})
     assert len(moved.comments) == 1
+
+
+def test_plan_skips_a_reworded_finding_of_the_same_category_on_the_same_line():
+    # The S15 demo (#19): a second run worded the same off-by-one differently.
+    changed = [ChangedFile("app.py", "modified", TWO_HUNKS)]
+    first, reworded = finding(), finding(claim="Dereferences x without a None check.")
+    already = inline.posted(
+        [SimpleNamespace(body=inline.comment_body(first, (5, 5)), path="app.py", line=5)]
+    )
+    assert inline.plan([reworded], changed, already).repeated == 1
+    other = finding(category="off_by_one", claim="Index is one too far.")
+    assert len(inline.plan([other], changed, already).comments) == 1
 
 
 def test_plan_doesnt_post_the_same_finding_twice_in_one_review():

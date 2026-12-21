@@ -6,8 +6,11 @@ A finding is clamped to the part of its range a hunk shows; one no hunk shows, o
 one in a file the diff doesn't show, goes into the review's summary instead.
 
 A comment carries a fingerprint of its finding (file, category and the claim with
-case, punctuation and spacing ignored) in a hidden HTML comment, so a later run
-doesn't post the same finding on the same line again.
+case, punctuation and spacing ignored) and its category in a hidden HTML comment.
+A later run doesn't post a finding on a line that already has the bot's comment
+with the same fingerprint or the same category: a model words the same finding
+differently from one run to the next, so the fingerprint alone misses repeats
+(the S15 demo, #19, posted one twice).
 """
 
 import hashlib
@@ -20,8 +23,8 @@ from review.pr import ChangedFile
 MAX_INLINE = 50  # more than this on one PR is noise; the rest go into the summary
 
 _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
-_MARKER = "<!-- pr-review fp={} -->"
-_MARKER_RE = re.compile(r"<!-- pr-review fp=([0-9a-f]{12}) -->")
+_MARKER = "<!-- pr-review fp={} cat={} -->"
+_MARKER_RE = re.compile(r"<!-- pr-review fp=([0-9a-f]{12})(?: cat=([a-z_]+))? -->")
 
 
 def right_side(patch: str | None) -> list[tuple[int, int]]:
@@ -91,17 +94,23 @@ def comment_body(f: Finding, lines: tuple[int, int]) -> str:
         else:
             where = f"{f.line_start}" + (f"-{f.line_end}" if f.line_end != f.line_start else "")
             parts.append(f"Suggested change for line {where}:\n{_fence(f.suggestion)}")
-    parts.append(_MARKER.format(fingerprint(f)))
+    parts.append(_MARKER.format(fingerprint(f), f.category))
     return "\n\n".join(parts)
 
 
-def posted(comments) -> set[tuple[str, str, int]]:
-    """(fingerprint, path, line) of the bot's comments already on the PR."""
+def keys(fp: str, category: str | None, path: str, line: int) -> set[tuple]:
+    """What makes a later comment on this line a repeat of this one."""
+    out = {("fp", fp, path, line)}
+    return out | {("category", category, path, line)} if category else out
+
+
+def posted(comments) -> set[tuple]:
+    """The repeat keys of the bot's comments already on the PR."""
     out = set()
     for c in comments:
         match = _MARKER_RE.search(c.body or "")
         if match and c.line is not None:
-            out.add((match.group(1), c.path, c.line))
+            out |= keys(match.group(1), match.group(2), c.path, c.line)
     return out
 
 
@@ -123,11 +132,11 @@ def plan(findings: list[Finding], files: list[ChangedFile], already: set | None 
         if lines is None or len(out.comments) >= MAX_INLINE:
             out.outside.append(f)
             continue
-        key = (fingerprint(f), f.file, lines[1])
-        if key in seen:
+        mine = keys(fingerprint(f), f.category, f.file, lines[1])
+        if mine & seen:
             out.repeated += 1
             continue
-        seen.add(key)
+        seen |= mine
         comment = {
             "path": f.file,
             "line": lines[1],
