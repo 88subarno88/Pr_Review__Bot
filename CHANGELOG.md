@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-21: Context engineering
 
 - Static analyzers (S11, `review/analyzers`): ruff, bandit and semgrep (pinned
   Python rules) on the changed files after the change, in parallel with a
