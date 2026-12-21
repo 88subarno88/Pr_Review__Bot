@@ -289,6 +289,14 @@ seeded-bug benchmark's, plus `other`.
 - **Budgets, not silent cuts.** Diffs that are too large, pre-change files that
   don't fit the token budget, and hunks too long for the 3B model are skipped and
   listed in the review under "Not fully reviewed".
+- **Inline comments** (`review/inline.py`). Each finding is posted on the diff
+  lines it is about, and its fix becomes a one-click `suggestion` when it
+  replaces exactly those lines. A finding on lines the diff doesn't show goes
+  into the review body, which also counts the findings by severity. The review
+  is always a `COMMENT`, never an approval or a change request. Each comment has
+  a hidden fingerprint (file, category, normalized claim), so a later run on the
+  same PR doesn't post a finding again on the same line. If GitHub refuses a
+  comment, the whole review is posted as a body instead.
 - Every provider call has a timeout and retries with backoff on 429 and 5xx
   (`review/http.py`). The adapters call the HTTP APIs directly, with no SDKs;
   [ADR 0002](docs/adr/0002-own-provider-adapters.md) says why.
@@ -784,6 +792,7 @@ review/findings.py          # Finding schema and reply parsing
 review/pr.py                # review request/result, diff budgets and line numbers
 review/http.py              # timeout + retry with backoff for every provider call
 review/render.py            # findings -> GitHub review body
+review/inline.py            # findings -> inline comments on diff lines, repeats skipped
 review/analyzers/           # ruff, bandit, semgrep on changed lines; triage backend
 review/index/               # tree-sitter symbol index, retrieval, token-budget packing
 review/agent/               # read-only tools and the agent loop (step and token budgets)

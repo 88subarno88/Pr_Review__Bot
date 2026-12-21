@@ -215,7 +215,10 @@ def test_main_posts_the_rendered_review(monkeypatch, bot_env):
 
     [review] = pr.reviews
     assert review["event"] == "COMMENT"
-    assert review["body"].startswith("Looks fine.\n\n### Findings (1)")
+    # The fake finding is on line 3, which the one-line diff doesn't show.
+    assert review["body"].startswith("Looks fine.\n\n**1 finding:** 1 high (1 below).")
+    assert "### Not on a line of the diff (1)" in review["body"]
+    assert review["comments"] == [] and review["commit"].sha == "head-sha"
     [request] = backend.requests
     assert request.title == "Fix bug" and request.files[0].base_content == "a = 1\n"
 
