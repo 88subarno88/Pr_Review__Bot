@@ -120,6 +120,7 @@ class Plan:
     inline: list[Finding] = field(default_factory=list)
     outside: list[Finding] = field(default_factory=list)  # for the summary
     repeated: int = 0  # already on the PR at the same line, not posted again
+    posted: bool = False  # whether a review was posted
 
 
 def plan(findings: list[Finding], files: list[ChangedFile], already: set | None = None) -> Plan:

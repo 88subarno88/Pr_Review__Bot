@@ -1,0 +1,10 @@
+{
+  "zen": "Keep it logically awesome.",
+  "hook_id": 7,
+  "hook": {
+    "type": "App",
+    "events": [
+      "pull_request"
+    ]
+  }
+}

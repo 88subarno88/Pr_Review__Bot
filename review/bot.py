@@ -119,25 +119,39 @@ def main():
         len(result.skipped),
         len(result.errors),
     )
-    plan = inline.plan(result.findings, request.files, inline.posted(pr.get_review_comments()))
-    body = render_review(result, backend.label, plan)
+    post_review(pr, repo, result, backend.label, request.files, bool(os.environ.get("DRY_RUN")))
 
-    if os.environ.get("DRY_RUN"):
+
+def post_review(pr, repo, result, label: str, files: list[ChangedFile], dry_run=False, quiet=False):
+    """Post `result` as one COMMENT review: findings inline where the diff shows
+    their lines (`files`: the PR's whole diff), the rest in the body. With `quiet`
+    (a later review of the same PR), post nothing unless there is something new.
+    Returns the plan."""
+    plan = inline.plan(result.findings, files, inline.posted(pr.get_review_comments()))
+    if quiet and not (plan.comments or plan.outside or result.errors or result.skipped):
+        log.info("Nothing new to post (%d repeats skipped).", plan.repeated)
+        return plan
+    body = render_review(result, label, plan)
+
+    if dry_run:
         print(body)
         for c in plan.comments:
             print(f"\n--- {c['path']}:{c.get('start_line', c['line'])}-{c['line']}\n{c['body']}")
-        return
+        return plan
     commit = repo.get_commit(pr.head.sha)
     try:
         pr.create_review(commit=commit, body=body, event="COMMENT", comments=plan.comments)
     except GithubException as e:
+        if e.status != 422:
+            raise
         # GitHub refuses the whole review if one comment's line won't resolve.
         log.warning("inline comments refused (%s); posting the findings in the body", e.status)
-        body = render_review(result, backend.label)
-        pr.create_review(commit=commit, body=body, event="COMMENT")
+        pr.create_review(commit=commit, body=render_review(result, label), event="COMMENT")
+    plan.posted = True
     log.info(
         "Review posted: %d inline, %d in the body, %d repeats skipped.",
         len(plan.comments),
         len(plan.outside),
         plan.repeated,
     )
+    return plan

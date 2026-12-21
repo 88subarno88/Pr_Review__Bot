@@ -29,3 +29,7 @@ eval/smoke/
 eval/gate/runs/
 # Unfinished-run temp files.
 eval/runs/**/*.tmp
+
+# GitHub App private keys (S16)
+secrets/
+*.pem

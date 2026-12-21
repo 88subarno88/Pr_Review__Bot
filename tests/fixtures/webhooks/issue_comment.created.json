@@ -1,0 +1,15 @@
+{
+  "action": "created",
+  "issue": {
+    "number": 3
+  },
+  "comment": {
+    "body": "hi"
+  },
+  "repository": {
+    "full_name": "octo-org/demo"
+  },
+  "installation": {
+    "id": 42
+  }
+}
