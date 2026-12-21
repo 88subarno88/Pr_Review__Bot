@@ -6,9 +6,9 @@
   side of the diff, clamped to the hunk that shows them, with the fix as a
   one-click suggestion when it covers exactly the commented lines; the rest go
   into the body, with counts by severity and the skipped files. Always a
-  `COMMENT`. A fingerprint (file, category, normalized claim) in each comment
-  stops repeats on the same line; if GitHub refuses a comment, the review is
-  posted as a body.
+  `COMMENT`. A finding isn't posted on a line that already has the bot's
+  comment with the same fingerprint (file, category, normalized claim) or the
+  same category; if GitHub refuses a comment, the review is posted as a body.
 
 - Static analyzers (S11, `review/analyzers`): ruff, bandit and semgrep (pinned
   Python rules) on the changed files after the change, in parallel with a

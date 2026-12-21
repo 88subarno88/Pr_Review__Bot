@@ -295,8 +295,10 @@ seeded-bug benchmark's, plus `other`.
   into the review body, which also counts the findings by severity. The review
   is always a `COMMENT`, never an approval or a change request. Each comment has
   a hidden fingerprint (file, category, normalized claim), so a later run on the
-  same PR doesn't post a finding again on the same line. If GitHub refuses a
-  comment, the whole review is posted as a body instead.
+  same PR doesn't post a finding again on the same line. Because a model words
+  the same finding differently each run, a comment of the same category already
+  on that line also counts as a repeat. If GitHub refuses a comment, the whole
+  review is posted as a body instead.
 - Every provider call has a timeout and retries with backoff on 429 and 5xx
   (`review/http.py`). The adapters call the HTTP APIs directly, with no SDKs;
   [ADR 0002](docs/adr/0002-own-provider-adapters.md) says why.
