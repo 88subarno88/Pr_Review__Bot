@@ -19,12 +19,16 @@ class FakePR:
         self.head = SimpleNamespace(sha="head-sha")
         self._files = files
         self.reviews = []
+        self.review_comments = []  # already on the PR, as get_review_comments() returns them
 
     def get_files(self):
         return list(self._files)
 
     def create_review(self, **kwargs):
         self.reviews.append(kwargs)
+
+    def get_review_comments(self):
+        return list(self.review_comments)
 
 
 class FakeRepo:
@@ -42,6 +46,9 @@ class FakeRepo:
 
     def get_pull(self, number):
         return self.pr
+
+    def get_commit(self, sha):
+        return SimpleNamespace(sha=sha)
 
 
 @pytest.fixture

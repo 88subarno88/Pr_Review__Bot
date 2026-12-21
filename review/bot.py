@@ -8,6 +8,10 @@ RETRIEVAL=1 adds related code from a checkout of the PR head at REPO_PATH
 model read that checkout with tools before it answers (S13). SAMPLES=3 reviews the
 PR three times and keeps findings most samples agree on, VERIFY=1 has a second call
 check each finding, and MIN_SCORE (default 0.5) is the score a finding needs (S14).
+
+Findings go on the lines of the diff they are about, with one-click suggestions,
+and the rest into the review's body; the review is always a COMMENT, and a finding
+already posted on the same line isn't posted again (S15).
 """
 
 import logging
@@ -15,8 +19,9 @@ import os
 import subprocess
 from pathlib import Path
 
-from github import Github
+from github import Github, GithubException
 
+from review import inline
 from review.analyzers.backend import WithAnalyzers
 from review.backends import JsonBackend, make_backend
 from review.pr import ChangedFile, ReviewRequest
@@ -114,10 +119,25 @@ def main():
         len(result.skipped),
         len(result.errors),
     )
-    body = render_review(result, backend.label)
+    plan = inline.plan(result.findings, request.files, inline.posted(pr.get_review_comments()))
+    body = render_review(result, backend.label, plan)
 
     if os.environ.get("DRY_RUN"):
         print(body)
+        for c in plan.comments:
+            print(f"\n--- {c['path']}:{c.get('start_line', c['line'])}-{c['line']}\n{c['body']}")
         return
-    pr.create_review(body=body, event="COMMENT")
-    log.info("Review posted.")
+    commit = repo.get_commit(pr.head.sha)
+    try:
+        pr.create_review(commit=commit, body=body, event="COMMENT", comments=plan.comments)
+    except GithubException as e:
+        # GitHub refuses the whole review if one comment's line won't resolve.
+        log.warning("inline comments refused (%s); posting the findings in the body", e.status)
+        body = render_review(result, backend.label)
+        pr.create_review(commit=commit, body=body, event="COMMENT")
+    log.info(
+        "Review posted: %d inline, %d in the body, %d repeats skipped.",
+        len(plan.comments),
+        len(plan.outside),
+        plan.repeated,
+    )

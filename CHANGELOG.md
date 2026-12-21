@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Inline review comments (S15, `review/inline.py`): findings go on the right
+  side of the diff, clamped to the hunk that shows them, with the fix as a
+  one-click suggestion when it covers exactly the commented lines; the rest go
+  into the body, with counts by severity and the skipped files. Always a
+  `COMMENT`. A finding isn't posted on a line that already has the bot's
+  comment with the same fingerprint (file, category, normalized claim) or the
+  same category; if GitHub refuses a comment, the review is posted as a body.
+
 - Static analyzers (S11, `review/analyzers`): ruff, bandit and semgrep (pinned
   Python rules) on the changed files after the change, in parallel with a
   timeout, keeping reports on changed lines. `ANALYZERS=1` has the bot's model

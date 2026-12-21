@@ -1,5 +1,7 @@
 """Turn a ReviewResult into the markdown body of a GitHub review."""
 
+from collections import Counter
+
 from review.findings import SEVERITIES, Finding
 from review.pr import ReviewResult
 
@@ -32,13 +34,34 @@ def _order(f: Finding):
     return (_RANK.get(f.severity, len(SEVERITIES)), f.file, f.line_start)
 
 
-def render_review(result: ReviewResult, label: str) -> str:
-    """Summary, findings (worst first), what was skipped, errors, and who reviewed."""
+def counts(findings: list[Finding]) -> str:
+    """ "3 findings: 1 high, 2 medium", worst first."""
+    n = Counter(f.severity or "unrated" for f in findings)
+    parts = [f"{n[s]} {s}" for s in (*SEVERITIES, "unrated") if n[s]]
+    word = "finding" if len(findings) == 1 else "findings"
+    return f"**{len(findings)} {word}:** " + ", ".join(parts)
+
+
+def render_review(result: ReviewResult, label: str, plan=None) -> str:
+    """Summary, findings (worst first), what was skipped, errors, and who reviewed.
+
+    With a `review.inline.Plan`, the findings posted inline are only counted, and
+    the body lists the ones that couldn't go on a diff line."""
     blocks = [result.summary.strip()] if result.summary.strip() else []
 
     findings = sorted(result.findings, key=_order)
+    heading = f"### Findings ({len(findings)})"
+    if plan is not None and findings:
+        where = [
+            f"{len(plan.inline)} inline" if plan.inline else "",
+            f"{len(plan.outside)} below" if plan.outside else "",
+            f"{plan.repeated} already commented on" if plan.repeated else "",
+        ]
+        blocks.append(counts(findings) + " (" + ", ".join(w for w in where if w) + ").")
+        findings = sorted(plan.outside, key=_order)
+        heading = f"### Not on a line of the diff ({len(findings)})"
     if findings:
-        blocks.append(f"### Findings ({len(findings)})")
+        blocks.append(heading)
         size = sum(len(b) for b in blocks)
         for i, f in enumerate(findings):
             text = render_finding(f)
@@ -47,7 +70,7 @@ def render_review(result: ReviewResult, label: str) -> str:
                 break
             blocks.append(text)
             size += len(text)
-    elif not result.errors:
+    elif not result.errors and not result.findings:
         blocks.append("No problems found in the reviewed changes.")
 
     if result.skipped:
