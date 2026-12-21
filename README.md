@@ -347,7 +347,8 @@ To run it:
 1. Create a GitHub App (Settings → Developer settings → GitHub Apps).
    - Webhook URL: `https://<your host>/webhook`. Set a webhook secret.
    - Permissions: Pull requests read and write, Contents read, Metadata read.
-   - Subscribe to the **Pull request** event.
+   - Subscribe to the **Pull request**, **Pull request review thread** and
+     **Pull request review comment** events (the last two are feedback, S17).
    - Download a private key into `secrets/app.pem` (gitignored).
 2. Copy `.env.example` to `.env` and fill in the "GitHub App" section and the
    backend's key.
@@ -359,6 +360,29 @@ To run it:
 Without Docker: `uv sync --group app`, then `python -m app serve`. That runs
 the api and a worker in one process, with an in-memory queue when
 `DATABASE_URL` is unset.
+
+#### Traces, feedback and the dashboard
+
+Roadmap step S17.
+
+- **Traces** (`review/obs.py`): one OpenTelemetry trace per review, with the
+  `review_id`, repo and PR. Each model call is a child span with the model,
+  prompt version, tokens and cost; the steps (collecting the diff and the cache,
+  posting) are spans with what they did. Spans go to any OTLP endpoint; set
+  `OTEL_EXPORTER_OTLP_*` in `.env` for Langfuse. Without OpenTelemetry installed
+  (the Action), tracing is off and costs nothing.
+- **Every posted finding is stored** (`findings` table) with its GitHub comment
+  id, the prompt version, the model and the pipeline settings (backend,
+  incremental or not, the repo's config).
+- **Feedback** (`app/feedback.py`, `feedback` table), once per person and kind:
+  👍 and 👎 reactions on the comment; resolved threads; replies; and suggestions
+  whose code is now in the PR, near the line, whether committed with one click
+  or by hand. GitHub sends no webhook for reactions, so the worker reads them
+  every 10 minutes for findings from the last 14 days.
+- **Dashboard:** `python -m app dashboard --out docs/dashboard` writes the cost
+  per PR, p95 time to review, findings per PR and acceptance (of the findings
+  people rated, the share with 👍 or an applied suggestion), overall and per
+  day.
 
 ---
 
@@ -847,6 +871,7 @@ review/http.py              # timeout + retry with backoff for every provider ca
 review/render.py            # findings -> GitHub review body
 review/inline.py            # findings -> inline comments on diff lines, repeats skipped
 app/                        # the GitHub App: webhook receiver, worker, Postgres store (S16)
+review/obs.py               # OpenTelemetry spans per review and per model call (S17)
 review/analyzers/           # ruff, bandit, semgrep on changed lines; triage backend
 review/index/               # tree-sitter symbol index, retrieval, token-budget packing
 review/agent/               # read-only tools and the agent loop (step and token budgets)

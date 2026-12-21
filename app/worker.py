@@ -15,16 +15,19 @@ lacks a permission).
 
 import logging
 import time
+import uuid
 from datetime import timedelta
 
 import httpx
 from github import GithubException, RateLimitExceededException
 
-from app import incremental
+from app import feedback, incremental
 from app.config import RepoConfig, cost_usd, load_config
-from app.store import Job
+from app.store import Job, now
+from review import inline
 from review.bot import collect_request, post_review
 from review.http import ProviderError
+from review.obs import metadata, prompt_version, set_attributes, span
 from review.pr import ReviewResult
 
 log = logging.getLogger("app.worker")
@@ -54,6 +57,37 @@ def over_budget(config: RepoConfig, store, repo: str, pr_number: int) -> str | N
     return None
 
 
+def posted_findings(job: Job, pr, plan, review_id, version, model, pipeline) -> list[dict]:
+    """Rows for the findings table: each posted finding with the comment it became
+    (None if it went in the review body) and what produced it."""
+    ids = inline.comment_ids(pr.get_review_comments())
+    placed = [(f, c["line"]) for f, c in zip(plan.inline, plan.comments, strict=True)]
+    rows = []
+    for f, line in [*placed, *((f, f.line_start) for f in plan.outside)]:
+        fp = inline.fingerprint(f)
+        rows.append(
+            {
+                "review_id": review_id,
+                "installation_id": job.installation_id,
+                "repo": job.repo,
+                "pr_number": job.pr_number,
+                "head_sha": job.head_sha,
+                "path": f.file,
+                "line": line,
+                "category": f.category,
+                "severity": f.severity,
+                "fingerprint": fp,
+                "claim": f.claim,
+                "suggestion": f.suggestion,
+                "comment_id": ids.get((fp, f.file, line)) if f in plan.inline else None,
+                "prompt_version": version,
+                "model": model,
+                "pipeline": pipeline,
+            }
+        )
+    return rows
+
+
 class Worker:
     """`github_for(installation_id)` gives a Github client for one installation;
     `backends(name)` gives the review backend "primary" or "local"."""
@@ -64,7 +98,14 @@ class Worker:
 
     def run_forever(self, poll: float = 2.0) -> None:
         while True:
-            if not self.run_once():
+            if self.run_once():
+                continue
+            if self.store.due("feedback_sweep", feedback.SWEEP_EVERY):
+                try:
+                    feedback.sweep(self.store, self.github_for, now)
+                except Exception:  # feedback is best effort; reviews come first
+                    log.exception("feedback sweep failed")
+            else:
                 self.sleep(poll)
 
     def run_once(self) -> bool:
@@ -107,6 +148,23 @@ class Worker:
         )
 
     def process(self, job: Job) -> tuple[str, dict]:
+        """Review one job inside a trace (review/obs.py); the detail says what happened."""
+        review_id = uuid.uuid4().hex
+        attributes = {
+            "langfuse.trace.name": "review",
+            "langfuse.session.id": f"{job.repo}#{job.pr_number}",
+            "langfuse.trace.metadata.review_id": review_id,
+            "langfuse.trace.metadata.repo": job.repo,
+            "langfuse.trace.metadata.pr": job.pr_number,
+            "langfuse.trace.metadata.head_sha": job.head_sha,
+            "langfuse.trace.metadata.attempt": job.attempts,
+        }
+        with span("review", attributes) as s:
+            status, detail = self._review(job, review_id)
+            set_attributes(s, metadata(status=status, **detail))
+        return status, {"review_id": review_id, **detail}
+
+    def _review(self, job: Job, review_id: str) -> tuple[str, dict]:
         started = time.monotonic()
         repo = self.github_for(job.installation_id).get_repo(job.repo)
         pr = repo.get_pull(job.pr_number)
@@ -127,16 +185,27 @@ class Worker:
             backend, name = self.backends("local"), "local"
             notes.append(f"Budget cap reached ({reason}), so the local model reviewed this push.")
 
-        full = collect_request(
-            pr, repo, backend.needs_base_files, getattr(backend, "needs_head_files", False)
-        )
-        full.files = [f for f in full.files if not config.ignored(f.path)]
-        patches = incremental.since(repo, last, job.head_sha)
-        request = incremental.narrow(full, patches)
-        model = getattr(backend, "model", backend.label)
-        request, cached, pending, n_cached = incremental.split(
-            request, self.store.cache_get, incremental.prompt_version(backend), model
-        )
+        with span("collect") as s:
+            full = collect_request(
+                pr, repo, backend.needs_base_files, getattr(backend, "needs_head_files", False)
+            )
+            full.files = [f for f in full.files if not config.ignored(f.path)]
+            patches = incremental.since(repo, last, job.head_sha)
+            request = incremental.narrow(full, patches)
+            model = getattr(backend, "model", backend.label)
+            request, cached, pending, n_cached = incremental.split(
+                request, self.store.cache_get, prompt_version(backend), model
+            )
+            set_attributes(
+                s,
+                metadata(
+                    files=len(full.files),
+                    incremental=patches is not None,
+                    to_review=len(request.files),
+                    cached_hunks=n_cached,
+                    cache_hit=n_cached > 0 and not pending,
+                ),
+            )
 
         if request.files:
             result = backend.review(request)
@@ -150,7 +219,21 @@ class Worker:
         cost = cost_usd(result.usage, getattr(backend, "model", None))
         if cost:
             self.store.add_spend(job.repo, job.pr_number, cost)
-        plan = post_review(pr, repo, result, backend.label, full.files, quiet=last is not None)
+        with span("post") as s:
+            plan = post_review(pr, repo, result, backend.label, full.files, quiet=last is not None)
+            pipeline = {
+                "backend": name,
+                "label": backend.label,
+                "incremental": patches is not None,
+                "config": config.model_dump(),
+            }
+            if plan.posted:
+                self.store.add_findings(
+                    posted_findings(
+                        job, pr, plan, review_id, prompt_version(backend), model, pipeline
+                    )
+                )
+            set_attributes(s, metadata(posted=plan.posted, inline=len(plan.comments)))
         self.store.mark_reviewed(job.repo, job.pr_number, job.head_sha)
         return "done", {
             "backend": name,

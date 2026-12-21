@@ -18,6 +18,7 @@ import httpx
 
 from review.findings import REVIEW_SCHEMA, TRIAGE_SCHEMA, Finding, parse_review
 from review.http import ProviderError, make_client, post_json
+from review.obs import traced_call
 from review.pr import (
     ReviewRequest,
     ReviewResult,
@@ -89,6 +90,12 @@ class JsonBackend:
 
     name = "json"
     needs_base_files = True
+
+    def __init_subclass__(cls, **kwargs):
+        # Every provider's `complete` is one model call: trace it (review/obs.py).
+        super().__init_subclass__(**kwargs)
+        if "complete" in cls.__dict__ and not getattr(cls.complete, "traced", False):
+            cls.complete = traced_call(cls.complete)
 
     def __init__(self, client: httpx.Client | None, system_prompt: str | None, sleep):
         self.client = client or make_client()
@@ -316,6 +323,7 @@ class LocalBackend:
     def label(self) -> str:
         return f"the fine-tuned local model ({self.model}, Ollama)"
 
+    @traced_call
     def generate(self, hunk: str) -> Completion:
         payload = {
             "model": self.model,
