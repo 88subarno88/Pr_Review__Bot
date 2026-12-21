@@ -309,6 +309,57 @@ window (`OLLAMA_CONTEXT_LENGTH`); the default is far smaller than a PR.
 Note: local mode only works for self-hosted runs. The GitHub Action runs on
 GitHub's servers and can't reach `localhost:11434`, so CI uses the API backend.
 
+### As a GitHub App
+
+The Action above needs no infrastructure. The App (`app/`, roadmap step S16) is
+the hosted version. It reviews every PR in the repos it is installed on, and
+reviews a push by only what changed since the last review.
+
+```
+GitHub ──webhook──▶ api (FastAPI) ──▶ jobs table (Postgres) ◀── worker ──▶ backend
+         signed       checks the        one row per delivery     claims jobs    posts the
+                      signature, 200                              (SKIP LOCKED)  review
+```
+
+- **api** (`app/webhook.py`) checks `X-Hub-Signature-256` and queues one job per
+  delivery id, so a redelivered webhook queues nothing. It answers at once.
+- **worker** (`app/worker.py`) gets an installation token for the repo, then:
+  1. skips the job if the PR is closed, the commit was already reviewed, or a
+     newer push exists (that push has its own job);
+  2. reads `.prreviewer.yml` from the base branch;
+  3. narrows the diff to what changed since the last review, and leaves out
+     ignored files and hunks already reviewed (cached by hunk, file context,
+     prompt and model);
+  4. reviews, then posts inline as in S15. A later push posts only what's new.
+  GitHub rate limits wait for the reset. 5xx and network errors retry with
+  backoff (up to 5 attempts). A job whose worker died is picked up again after a
+  10-minute lease. [ADR 0007](docs/adr/0007-postgres-job-queue.md) says why
+  Postgres and not Redis.
+- **Budget caps** per PR and per day (in US dollars) come from the repo's
+  config. Past a cap, the fine-tuned local model reviews instead, or nothing
+  does (`BUDGET_FALLBACK=none`), and the review says so. Example config:
+  [.prreviewer.example.yml](.prreviewer.example.yml).
+- `python -m app stats` prints jobs by status and the time from webhook to
+  posted review (p50, p95).
+
+To run it:
+
+1. Create a GitHub App (Settings → Developer settings → GitHub Apps).
+   - Webhook URL: `https://<your host>/webhook`. Set a webhook secret.
+   - Permissions: Pull requests read and write, Contents read, Metadata read.
+   - Subscribe to the **Pull request** event.
+   - Download a private key into `secrets/app.pem` (gitignored).
+2. Copy `.env.example` to `.env` and fill in the "GitHub App" section and the
+   backend's key.
+3. `docker compose up -d` (add `--profile local` for Ollama, the budget
+   fallback). The api listens on `127.0.0.1:8080`; put an HTTPS proxy or a
+   tunnel in front of it.
+4. Install the App on a repo and open a PR.
+
+Without Docker: `uv sync --group app`, then `python -m app serve`. That runs
+the api and a worker in one process, with an in-memory queue when
+`DATABASE_URL` is unset.
+
 ---
 
 ## Seeded-bug benchmark
@@ -795,6 +846,7 @@ review/pr.py                # review request/result, diff budgets and line numbe
 review/http.py              # timeout + retry with backoff for every provider call
 review/render.py            # findings -> GitHub review body
 review/inline.py            # findings -> inline comments on diff lines, repeats skipped
+app/                        # the GitHub App: webhook receiver, worker, Postgres store (S16)
 review/analyzers/           # ruff, bandit, semgrep on changed lines; triage backend
 review/index/               # tree-sitter symbol index, retrieval, token-budget packing
 review/agent/               # read-only tools and the agent loop (step and token budgets)

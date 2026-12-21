@@ -1,0 +1,22 @@
+# Per-repo settings for the PR reviewer GitHub App. Put this file at the root of
+# your default branch as .prreviewer.yml. It is read from the PR's base branch,
+# so a PR can't change its own settings. Every key is optional.
+
+# Report only these categories (default: all). sql_injection, off_by_one,
+# null_check, resource_leak, unsafe_deserialization, hardcoded_secret,
+# exception_swallow, race_condition, wrong_operator, missing_await, other
+# categories: [sql_injection, hardcoded_secret, null_check]
+
+# Drop findings below this severity: critical, high, medium or low (default).
+min_severity: medium
+
+# Don't review files matching these patterns.
+ignore:
+  - "docs/*"
+  - "*.lock"
+  - "**/migrations/*"
+
+# US dollars. When either is reached, the fine-tuned local model reviews instead
+# (or nothing does, if the App runs with BUDGET_FALLBACK=none). null: no cap.
+max_cost_per_pr: 0.10
+max_cost_per_day: 1.00

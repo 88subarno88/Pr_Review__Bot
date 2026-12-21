@@ -1,0 +1,46 @@
+{
+  "action": "synchronize",
+  "number": 3,
+  "pull_request": {
+    "url": "https://api.github.com/repos/octo-org/demo/pulls/3",
+    "number": 3,
+    "state": "open",
+    "draft": false,
+    "title": "Paginate API results",
+    "user": {
+      "login": "octocat",
+      "type": "User"
+    },
+    "head": {
+      "ref": "paginate",
+      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "repo": {
+        "full_name": "octo-org/demo"
+      }
+    },
+    "base": {
+      "ref": "main",
+      "sha": "1111111111111111111111111111111111111111",
+      "repo": {
+        "full_name": "octo-org/demo"
+      }
+    },
+    "merged": false
+  },
+  "repository": {
+    "id": 1296269,
+    "full_name": "octo-org/demo",
+    "private": false,
+    "default_branch": "main"
+  },
+  "installation": {
+    "id": 42,
+    "node_id": "MDIzOkludGVncmF0aW9uSW5zdGFsbGF0aW9uNDI="
+  },
+  "sender": {
+    "login": "octocat",
+    "type": "User"
+  },
+  "before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "after": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

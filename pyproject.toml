@@ -16,6 +16,13 @@ dependencies = [
 ]
 
 [dependency-groups]
+# The GitHub App service (app/): webhook receiver, worker and their database.
+app = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "psycopg[binary]>=3.2",
+    "pyyaml>=6.0",
+]
 analyzers = [
     "bandit>=1.9.4",
     "ruff>=0.17.7",
@@ -61,6 +68,11 @@ testpaths = ["tests"]
 # The fine-tune scripts are run from finetune/ as plain scripts, not a package;
 # tests import them by module name.
 pythonpath = [".", "tests", "finetune/src", "finetune/data"]
-# No test may touch the network.
-addopts = "--disable-socket"
+# No test may touch the network. Unix sockets are allowed: asyncio uses a
+# socketpair for its event loop (the App's webhook tests run one).
+addopts = "--disable-socket --allow-unix-socket"
 xfail_strict = true
+filterwarnings = [
+    # FastAPI's TestClient on today's Starlette; harmless until FastAPI moves.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]

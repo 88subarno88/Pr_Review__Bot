@@ -1,0 +1,61 @@
+# The GitHub App service (S16, ADR 0007). Settings come from .env (.env.example,
+# "GitHub App"); the private key is mounted read-only from ./secrets.
+#
+#   docker compose up -d                  api on :8080, worker, Postgres
+#   docker compose --profile local up -d  ... and Ollama, for the budget fallback
+#   docker compose exec api python -m app stats
+
+x-app: &app
+  build: .
+  # The key file must be readable by this user: run as yourself (APP_UID=$(id -u))
+  # or `sudo chown 10001 secrets/app.pem`; keep it chmod 600 either way.
+  user: "${APP_UID:-10001}"
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://prreviewer:prreviewer@db:5432/prreviewer
+    GITHUB_APP_PRIVATE_KEY_PATH: /run/secrets/app.pem
+    OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+  volumes:
+    - ./secrets/app.pem:/run/secrets/app.pem:ro
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *app
+    command: ["python", "-m", "app", "api"]
+    ports:
+      - "127.0.0.1:8080:8080"  # put a TLS proxy or a tunnel in front; GitHub needs https
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app", "worker"]
+    healthcheck:
+      disable: true
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: prreviewer
+      POSTGRES_PASSWORD: prreviewer  # only reachable inside the compose network
+      POSTGRES_DB: prreviewer
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "prreviewer"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local"]
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  ollama:

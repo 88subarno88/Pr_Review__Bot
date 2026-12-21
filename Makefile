@@ -2,7 +2,7 @@
 # Commands run through uv so they use the locked environment.
 RUN ?= uv run --frozen
 
-.PHONY: check lint test format bench eval-smoke baseline reproduce gate
+.PHONY: check lint test test-pg format bench eval-smoke baseline reproduce gate
 
 ## Lint and unit tests: what CI runs.
 check: lint test
@@ -14,6 +14,14 @@ lint:
 ## Unit tests: offline, no models, no API keys.
 test:
 	$(RUN) pytest
+
+## The App's store tests against a throwaway Postgres (needs Docker; CI runs them too).
+test-pg:
+	docker run -d --rm --name prr-test-pg -p 127.0.0.1:55432:5432 \
+		-e POSTGRES_USER=test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test postgres:16
+	until docker exec prr-test-pg pg_isready -U test >/dev/null 2>&1; do sleep 1; done; sleep 1
+	PG_TEST_URL=postgresql://test:test@127.0.0.1:55432/test $(RUN) pytest tests/test_app_store.py; \
+		status=$$?; docker stop prr-test-pg >/dev/null; exit $$status
 
 ## Rewrite files to fix formatting and auto-fixable lint findings.
 format:

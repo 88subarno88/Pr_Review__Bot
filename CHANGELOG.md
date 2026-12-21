@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.4.0 — 2026-12-21: Context engineering
+## Unreleased
+
+- GitHub App service (S16, `app/`, ADR 0007): a FastAPI webhook receiver that
+  checks `X-Hub-Signature-256` and queues one job per delivery id; a worker
+  that claims jobs from a Postgres table (`FOR UPDATE SKIP LOCKED`, with a
+  lease), uses installation tokens, retries with backoff and waits out rate
+  limits; incremental reviews (only what changed since the last reviewed
+  commit) and a per-hunk cache; per-repo `.prreviewer.yml` (categories,
+  minimum severity, ignored paths, cost caps per PR and per day, with the local
+  model as the fallback); `python -m app stats` for time to review. Dockerfile
+  and `compose.yaml` (api, worker, Postgres, optional Ollama). Store tests run
+  against Postgres in CI and with `make test-pg`.
 
 - Inline review comments (S15, `review/inline.py`): findings go on the right
   side of the diff, clamped to the hunk that shows them, with the fix as a
@@ -9,6 +20,8 @@
   `COMMENT`. A finding isn't posted on a line that already has the bot's
   comment with the same fingerprint (file, category, normalized claim) or the
   same category; if GitHub refuses a comment, the review is posted as a body.
+
+## 0.4.0 — 2026-12-21: Context engineering
 
 - Static analyzers (S11, `review/analyzers`): ruff, bandit and semgrep (pinned
   Python rules) on the changed files after the change, in parallel with a
