@@ -24,6 +24,13 @@
   logged. `AGENT=1` in the bot; eval systems `haiku-pr-agent` and
   `haiku-pr-agent-forced`, whose outputs save the trace.
 
+- Verifier and self-consistency (S14, `review/verify.py`): the reviewer sampled
+  N times with findings grouped across samples, a verifier call per finding that
+  sees the claim and the code but not the reviewer's reasoning (confirmed,
+  refuted or unsure), and a score threshold. Bot: `SAMPLES`, `VERIFY`,
+  `MIN_SCORE`. Eval system `haiku-pr-sc-verify`; `python -m eval.sweep` derives
+  the smaller pipelines from its runs and draws the precision-recall curve.
+
 ## 0.3.0 — 2026-12-20: Calibrated and gated
 
 - CI eval gate (S10): PRs that change prompts, the bot, the eval or the benchmark

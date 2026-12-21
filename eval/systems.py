@@ -37,6 +37,7 @@ from review.prompting import (
     pick_fewshot,
     user_turn,
 )
+from review.verify import MIN_SCORE, Checked
 
 from .suites import DATA
 
@@ -117,6 +118,18 @@ SYSTEMS = {
         "workers": 4,
         "context": "agent",
         "agent": "forced",
+    },
+    # S14: haiku-pr sampled 3 times, every finding checked by a verifier that also
+    # sees retrieved code (the reviewer sees the diff only, as in haiku-pr). The
+    # single-sample, votes-only and verifier-only rows are derived from these runs
+    # by eval/sweep.py, without more calls.
+    "haiku-pr-sc-verify": {
+        "backend": "claude-code",
+        "model": "claude-haiku-5-5",
+        "free_text": False,
+        "workers": 2,
+        "context": "retrieval",
+        "checked": {"samples": 3, "verify": True, "reviewer_context": False},
     },
     # Any OpenAI-compatible server: OPENAI_BASE_URL, OPENAI_MODEL, OPENAI_API_KEY.
     "openai": {"backend": "openai", "model": None, "free_text": False},
@@ -303,6 +316,8 @@ def make_system(name: str):
         return AnalyzersOnly()
     if spec.get("analyzers"):
         return WithAnalyzers(make_system_spec(spec))
+    if spec.get("checked"):
+        return Checked(make_system_spec(spec), **spec["checked"])
     if spec.get("agent"):
         return AgentBackend(make_system_spec(spec), require_tools=spec["agent"] == "forced")
     return make_system_spec(spec)
@@ -357,6 +372,11 @@ def system_info(name: str, backend) -> dict:
         }.get(spec.get("context"))
         or ("diff + static analyzer reports" if spec.get("analyzers") else "diff only"),
     }
+    if spec.get("checked"):
+        checked = {"min_score": MIN_SCORE} | spec["checked"]
+        info["checked"] = checked
+        if not checked.get("reviewer_context", True):
+            info["context"] = "diff only; the verifier also sees retrieved code"
     if info["backend"] == "local":
         info |= {"options": LOCAL_OPTIONS, "temperature": LOCAL_OPTIONS["temperature"]}
         info["shots"] = spec.get("shots", 0)

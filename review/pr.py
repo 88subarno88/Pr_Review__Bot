@@ -74,6 +74,9 @@ class ReviewResult:
     usage: Usage = field(default_factory=Usage)
     raw: list[str] = field(default_factory=list)  # each model reply, unparsed, for the eval
     trace: list[dict] = field(default_factory=list)  # the agent's steps and tool calls
+    # Every finding before the confidence threshold, with its votes, verdict and
+    # score (review.verify); empty when no check ran.
+    candidates: list[dict] = field(default_factory=list)
 
 
 def approx_tokens(text: str) -> int:

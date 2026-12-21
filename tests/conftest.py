@@ -48,5 +48,14 @@ class FakeRepo:
 def bot_env(monkeypatch):
     for key, value in {"GITHUB_TOKEN": "t", "REPO_NAME": "o/r", "PR_NUMBER": "7"}.items():
         monkeypatch.setenv(key, value)
-    for key in ("BACKEND", "DRY_RUN", "ANALYZERS"):
+    for key in (
+        "BACKEND",
+        "DRY_RUN",
+        "ANALYZERS",
+        "AGENT",
+        "RETRIEVAL",
+        "SAMPLES",
+        "VERIFY",
+        "MIN_SCORE",
+    ):
         monkeypatch.delenv(key, raising=False)
