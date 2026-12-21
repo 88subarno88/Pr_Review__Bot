@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-21: Context engineering
 
 - Inline review comments (S15, `review/inline.py`): findings go on the right
   side of the diff, clamped to the hunk that shows them, with the fix as a
