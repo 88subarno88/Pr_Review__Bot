@@ -42,6 +42,10 @@ baseline and a frontier API.
   Haiku called a tool in 2 of 723 reviews. Forced to use them, it lost 0.03
   recall and 0.05 precision (p < 0.01) at three times the cost. See
   [Agent with tools](#agent-with-tools).
+- **Voting across 3 samples does help.** Keeping only findings all 3 of Haiku's
+  samples agree on lifts precision from 0.73 to 0.87 (p < 0.001) for 0.03
+  recall. A verifier call on each finding adds nothing: it confirms almost
+  everything. See [Verifier and self-consistency](#verifier-and-self-consistency).
 - The first evaluation (ROUGE/BLEU, 20 judged rows) was flawed; what was wrong
   is [below](#what-was-wrong-with-the-old-numbers).
 
@@ -264,7 +268,10 @@ RETRIEVAL=1 REPO_PATH=path/to/checkout REPO_NAME=owner/repo PR_NUMBER=6 uv run p
 # Let the model read the checkout with tools before it answers (up to 8 replies)
 AGENT=1 REPO_PATH=path/to/checkout REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 
-# Review 3 times, have a second call check each finding, keep those scoring >= 0.5
+# Review 3 times and keep only the findings all 3 agree on (measured best, S14)
+SAMPLES=3 MIN_SCORE=1 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
+
+# Also have a second call check each finding; keep those scoring >= 0.5
 SAMPLES=3 VERIFY=1 MIN_SCORE=0.5 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 ```
 
@@ -532,6 +539,56 @@ look up, and Haiku sees that. The agent is for bugs that need other files, which
 this benchmark doesn't have. The bot keeps it off by default (`AGENT=1` turns it
 on).
 
+### Verifier and self-consistency
+
+Roadmap step S14 (`review/verify.py`). Haiku reviews the diff 3 times in parallel.
+Findings from different samples are grouped when they share a file and category
+and their lines are within 3 of each other; a group's votes are the share of
+samples that found it. A second Haiku call then checks each group. It sees the
+claim, the diff of that file and the retrieved code (callees, callers, tests), but
+not the reviewer's reasoning, and answers confirmed, unsure or refuted. Score =
+votes × verdict (1, 0.5, 0). Findings scoring below a threshold are dropped.
+
+Each run stores every candidate with its votes, verdict and per-call cost, so the
+smaller pipelines are subsets of the full one: `python -m eval.sweep derive`
+builds them from the stored calls with no new ones, and `eval.sweep curve` sweeps
+the threshold. The derived latency is an estimate (slowest sample plus slowest
+check). Same 241 cases, 3 runs:
+
+| System | Recall | Precision | FP / clean PR | $ / PR | Latency p95 |
+|---|---|---|---|---|---|
+| Diff only (`haiku-pr`) | 0.90 [0.86, 0.94] | 0.73 [0.69, 0.77] | 0.03 | $0.0009 | 9.5 s |
+| First sample only (`haiku-pr-s1`) | 0.91 [0.87, 0.95] | 0.73 [0.69, 0.78] | 0.04 | $0.0008 | 9.1 s |
+| + verifier, keep ≥ 0.5 (`haiku-pr-verify`) | 0.88 [0.84, 0.92] | 0.73 [0.69, 0.78] | 0.04 | $0.0020 | 15.3 s |
+| 3 samples, keep ≥ 2/3 (`haiku-pr-sc`) | 0.91 [0.87, 0.95] | 0.76 [0.72, 0.80] | 0.04 | $0.0023 | 9.6 s |
+| 3 samples + verifier, keep ≥ 0.5 (`haiku-pr-sc-verify`) | 0.88 [0.84, 0.91] | 0.76 [0.71, 0.80] | 0.04 | $0.0039 | 16.4 s |
+| 3 samples, keep 3/3 (from the curve) | 0.87 | 0.87 | 0.03 | $0.0023 | 9.6 s |
+
+![Precision against recall for four scores](eval/curve.svg)
+
+Paired on the same cases (the first sample is the reference; it matches
+`haiku-pr`, +0.00 recall and precision, p > 0.6):
+
+- **Agreement between samples is the useful signal.** Keeping findings all 3
+  samples agree on raises precision by +0.14 [+0.11, +0.17] (p < 0.001) for
+  −0.035 recall [−0.055, −0.019]. Keeping 2 of 3 gives +0.03 precision (p 0.02)
+  at no recall cost. The samples run in parallel, so latency is unchanged; the
+  price is 2.6 times the diff-only cost.
+- **The verifier doesn't help.** It confirmed 805 of 863 candidates, 305 of the
+  324 wrong ones among them. Of the 30 it refuted, 19 were real bugs. Adding it
+  costs −0.03 recall (p < 0.001), no precision (−0.00, p 0.55), double the cost
+  and 6 more seconds. On the curve, the verdict line is flat at 0.73 precision.
+- **Haiku's own confidence works only at the top.** Keeping findings it rates
+  ≥ 0.92 gives 0.90 precision but 0.39 recall; below 0.85 the threshold does
+  almost nothing. Votes get nearly the same precision for 0.04 recall instead
+  of 0.52.
+- False positives on clean PRs stay near 0.04 throughout. Most wrong findings are
+  side claims on PRs that do have a bug, and those are what voting removes.
+
+Points behind the plot: [eval/curve.md](eval/curve.md). The bot can run either
+pipeline; given these results the suggested setting is `SAMPLES=3 MIN_SCORE=1`
+with no verifier.
+
 ### Eval gate in CI
 
 Every PR that changes `prompts/`, `review/`, `eval/` or the benchmark data runs
@@ -556,7 +613,7 @@ uncommitted code; **judge** scores saved outputs; **compare** writes the tables.
 Failed generations are counted and shown, never scored as bad reviews.
 
 <!-- results:start -->
-From 52 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
+From 64 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals over cases (1,000 resamples, seed 0). Errors are failed generations, counted and never scored. $ / PR uses eval/prices.json.
 
 ### Seeded-bug benchmark
 
@@ -571,7 +628,11 @@ From 52 runs by `python -m eval.compare`. Brackets are 95% bootstrap intervals o
 | haiku-pr-agent-forced | structured | 3 | 241 | 0.87 [0.82, 0.91] | 0.68 [0.64, 0.73] | 0.77 [0.72, 0.81] | 0.05 [0.01, 0.12] | 0.05 [0.01, 0.12] | 0.3% | $0.0028 | 14.2 / 24.0 s |
 | haiku-pr-full | structured | 3 | 241 | 0.89 [0.85, 0.93] | 0.69 [0.65, 0.74] | 0.78 [0.74, 0.81] | 0.05 [0.01, 0.12] | 0.05 [0.01, 0.12] | 0.0% | $0.0017 | 5.7 / 9.1 s |
 | haiku-pr-rag | structured | 3 | 241 | 0.89 [0.85, 0.93] | 0.69 [0.65, 0.73] | 0.78 [0.74, 0.81] | 0.06 [0.01, 0.13] | 0.06 [0.01, 0.13] | 0.0% | $0.0011 | 5.8 / 9.6 s |
+| haiku-pr-s1 | structured | 3 | 241 | 0.91 [0.87, 0.95] | 0.73 [0.69, 0.78] | 0.81 [0.78, 0.85] | 0.04 [0.00, 0.10] | 0.04 [0.00, 0.10] | 0.0% | $0.0008 | 5.6 / 9.1 s |
 | haiku-pr-sa | structured | 3 | 241 | 0.92 [0.87, 0.95] | 0.73 [0.69, 0.77] | 0.81 [0.78, 0.85] | 0.04 [0.00, 0.10] | 0.04 [0.00, 0.10] | 0.0% | $0.0009 | 6.1 / 10.3 s |
+| haiku-pr-sc | structured | 3 | 241 | 0.91 [0.87, 0.95] | 0.76 [0.72, 0.80] | 0.83 [0.79, 0.86] | 0.04 [0.00, 0.10] | 0.04 [0.00, 0.10] | 0.0% | $0.0023 | 6.0 / 9.6 s |
+| haiku-pr-sc-verify | structured | 3 | 241 | 0.88 [0.84, 0.91] | 0.76 [0.71, 0.80] | 0.81 [0.77, 0.84] | 0.04 [0.00, 0.10] | 0.04 [0.00, 0.10] | 0.0% | $0.0039 | 10.9 / 16.4 s |
+| haiku-pr-verify | structured | 3 | 241 | 0.88 [0.84, 0.92] | 0.73 [0.69, 0.78] | 0.80 [0.76, 0.83] | 0.04 [0.00, 0.10] | 0.04 [0.00, 0.10] | 0.0% | $0.0020 | 10.3 / 15.3 s |
 | tuned-v1 | ollama_qwen2.5_7b | 3 | 241 | 0.38 [0.32, 0.43] | 0.73 [0.66, 0.80] | 0.50 [0.44, 0.56] | 0.09 [0.04, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
 | tuned-v1.1 | ollama_qwen2.5_7b | 3 | 241 | 0.40 [0.34, 0.45] | 0.79 [0.73, 0.86] | 0.53 [0.47, 0.58] | 0.08 [0.03, 0.13] | 1.06 [1.00, 1.13] | 0.0% | $0.0000 | 0.5 / 1.1 s |
 
@@ -587,24 +648,28 @@ Run-to-run spread (lowest – highest single run):
 | haiku-pr-agent-forced (structured) | 3 | 0.86 – 0.88 | 0.04 – 0.08 |
 | haiku-pr-full (structured) | 3 | 0.88 – 0.90 | 0.04 – 0.06 |
 | haiku-pr-rag (structured) | 3 | 0.87 – 0.90 | 0.04 – 0.08 |
+| haiku-pr-s1 (structured) | 3 | 0.90 – 0.92 | 0.04 – 0.04 |
 | haiku-pr-sa (structured) | 3 | 0.91 – 0.92 | 0.02 – 0.06 |
+| haiku-pr-sc (structured) | 3 | 0.90 – 0.92 | 0.04 – 0.04 |
+| haiku-pr-sc-verify (structured) | 3 | 0.86 – 0.89 | 0.04 – 0.04 |
+| haiku-pr-verify (structured) | 3 | 0.87 – 0.89 | 0.04 – 0.04 |
 | tuned-v1 (ollama_qwen2.5_7b) | 3 | 0.34 – 0.40 | 0.08 – 0.12 |
 | tuned-v1.1 (ollama_qwen2.5_7b) | 3 | 0.33 – 0.46 | 0.04 – 0.10 |
 
 Recall by category (pooled over runs):
 
-| Category | analyzers (structured) | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | haiku-pr-agent (structured) | haiku-pr-agent-forced (structured) | haiku-pr-full (structured) | haiku-pr-rag (structured) | haiku-pr-sa (structured) | tuned-v1 (ollama_qwen2.5_7b) | tuned-v1.1 (ollama_qwen2.5_7b) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| exception_swallow | 1.00 | 0.94 | 0.69 | 1.00 | 0.98 | 1.00 | 0.98 | 1.00 | 1.00 | 1.00 | 0.78 | 0.78 |
-| hardcoded_secret | 0.86 | 0.98 | 0.62 | 1.00 | 0.94 | 0.92 | 0.92 | 0.89 | 0.89 | 0.95 | 0.32 | 0.55 |
-| missing_await | 0.00 | 0.65 | 0.31 | 0.96 | 0.96 | 1.00 | 1.00 | 1.00 | 0.90 | 0.98 | 0.35 | 0.35 |
-| null_check | 0.00 | 0.26 | 0.20 | 0.87 | 0.83 | 0.87 | 0.76 | 0.81 | 0.83 | 0.85 | 0.09 | 0.11 |
-| off_by_one | 0.00 | 0.60 | 0.28 | 0.78 | 0.53 | 0.45 | 0.35 | 0.42 | 0.48 | 0.52 | 0.35 | 0.35 |
-| race_condition | 0.00 | 0.19 | 0.21 | 1.00 | 1.00 | 1.00 | 1.00 | 0.98 | 1.00 | 1.00 | 0.12 | 0.35 |
-| resource_leak | 0.67 | 0.67 | 0.24 | 0.94 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.31 | 0.31 |
-| sql_injection | 0.95 | 0.86 | 0.41 | 0.95 | 0.87 | 0.86 | 0.87 | 0.94 | 0.89 | 0.94 | 0.46 | 0.35 |
-| unsafe_deserialization | 1.00 | 0.97 | 0.81 | 1.00 | 1.00 | 1.00 | 0.98 | 1.00 | 1.00 | 1.00 | 0.84 | 0.62 |
-| wrong_operator | 0.00 | 0.30 | 0.09 | 0.47 | 0.95 | 0.95 | 0.88 | 0.91 | 0.95 | 0.95 | 0.05 | 0.16 |
+| Category | analyzers (structured) | base-3b (ollama_qwen2.5_7b) | base-3b-3shot (ollama_qwen2.5_7b) | haiku-hunk (ollama_qwen2.5_7b) | haiku-pr (structured) | haiku-pr-agent (structured) | haiku-pr-agent-forced (structured) | haiku-pr-full (structured) | haiku-pr-rag (structured) | haiku-pr-s1 (structured) | haiku-pr-sa (structured) | haiku-pr-sc (structured) | haiku-pr-sc-verify (structured) | haiku-pr-verify (structured) | tuned-v1 (ollama_qwen2.5_7b) | tuned-v1.1 (ollama_qwen2.5_7b) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| exception_swallow | 1.00 | 0.94 | 0.69 | 1.00 | 0.98 | 1.00 | 0.98 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.78 | 0.78 |
+| hardcoded_secret | 0.86 | 0.98 | 0.62 | 1.00 | 0.94 | 0.92 | 0.92 | 0.89 | 0.89 | 0.92 | 0.95 | 0.97 | 0.94 | 0.91 | 0.32 | 0.55 |
+| missing_await | 0.00 | 0.65 | 0.31 | 0.96 | 0.96 | 1.00 | 1.00 | 1.00 | 0.90 | 0.96 | 0.98 | 0.98 | 0.88 | 0.86 | 0.35 | 0.35 |
+| null_check | 0.00 | 0.26 | 0.20 | 0.87 | 0.83 | 0.87 | 0.76 | 0.81 | 0.83 | 0.85 | 0.85 | 0.85 | 0.81 | 0.83 | 0.09 | 0.11 |
+| off_by_one | 0.00 | 0.60 | 0.28 | 0.78 | 0.53 | 0.45 | 0.35 | 0.42 | 0.48 | 0.53 | 0.52 | 0.43 | 0.42 | 0.50 | 0.35 | 0.35 |
+| race_condition | 0.00 | 0.19 | 0.21 | 1.00 | 1.00 | 1.00 | 1.00 | 0.98 | 1.00 | 1.00 | 1.00 | 1.00 | 0.92 | 0.92 | 0.12 | 0.35 |
+| resource_leak | 0.67 | 0.67 | 0.24 | 0.94 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.94 | 0.94 | 0.31 | 0.31 |
+| sql_injection | 0.95 | 0.86 | 0.41 | 0.95 | 0.87 | 0.86 | 0.87 | 0.94 | 0.89 | 0.92 | 0.94 | 0.94 | 0.94 | 0.92 | 0.46 | 0.35 |
+| unsafe_deserialization | 1.00 | 0.97 | 0.81 | 1.00 | 1.00 | 1.00 | 0.98 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.97 | 0.97 | 0.84 | 0.62 |
+| wrong_operator | 0.00 | 0.30 | 0.09 | 0.47 | 0.95 | 0.95 | 0.88 | 0.91 | 0.95 | 0.93 | 0.95 | 0.96 | 0.96 | 0.93 | 0.05 | 0.16 |
 
 Difference from base-3b on the same cases (paired bootstrap):
 
@@ -618,7 +683,11 @@ Difference from base-3b on the same cases (paired bootstrap):
 | haiku-pr-agent-forced (structured) | 0.21 [0.14, 0.27], p <0.001 | 0.01 [-0.05, 0.07], p 0.740 | -0.01 [-0.08, 0.06], p 0.798 |
 | haiku-pr-full (structured) | 0.23 [0.17, 0.29], p <0.001 | 0.03 [-0.04, 0.09], p 0.484 | -0.01 [-0.07, 0.05], p 0.774 |
 | haiku-pr-rag (structured) | 0.23 [0.17, 0.30], p <0.001 | 0.02 [-0.04, 0.09], p 0.446 | -0.01 [-0.07, 0.06], p 0.962 |
+| haiku-pr-s1 (structured) | 0.25 [0.19, 0.31], p <0.001 | 0.06 [-0.00, 0.11], p 0.060 | -0.03 [-0.09, 0.04], p 0.490 |
 | haiku-pr-sa (structured) | 0.26 [0.19, 0.31], p <0.001 | 0.06 [0.01, 0.12], p 0.042 | -0.03 [-0.09, 0.04], p 0.524 |
+| haiku-pr-sc (structured) | 0.25 [0.19, 0.31], p <0.001 | 0.07 [0.01, 0.13], p 0.018 | -0.03 [-0.09, 0.04], p 0.490 |
+| haiku-pr-sc-verify (structured) | 0.22 [0.15, 0.28], p <0.001 | 0.06 [0.00, 0.11], p 0.042 | -0.03 [-0.09, 0.04], p 0.490 |
+| haiku-pr-verify (structured) | 0.22 [0.16, 0.28], p <0.001 | 0.04 [-0.01, 0.10], p 0.126 | -0.03 [-0.09, 0.04], p 0.490 |
 | tuned-v1 (ollama_qwen2.5_7b) | -0.28 [-0.34, -0.23], p <0.001 | -0.26 [-0.31, -0.21], p <0.001 | 0.03 [-0.04, 0.10], p 0.504 |
 | tuned-v1.1 (ollama_qwen2.5_7b) | -0.26 [-0.32, -0.20], p <0.001 | -0.23 [-0.28, -0.17], p <0.001 | 0.01 [-0.05, 0.07], p 0.776 |
 
@@ -687,6 +756,9 @@ positives.
 - Retrieval is measured only on seeded bugs, which are local by construction; it
   isn't tested on bugs that need another file to see. The same holds for the
   agent with tools.
+- The verifier is the same model as the reviewer (Haiku). A stronger verifier
+  isn't tested, and the S14 variants other than the full pipeline are derived
+  from its calls, so their latency is an estimate.
 - Analyzer triage is measured only with Haiku, which needs it least; the local
   3B models (free text, one hunk at a time) can't take the reports yet.
 

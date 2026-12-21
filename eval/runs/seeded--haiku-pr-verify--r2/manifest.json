@@ -1,0 +1,84 @@
+{
+  "run_id": "seeded--haiku-pr-verify--r2",
+  "started": "2026-12-21T10:12:02+00:00",
+  "finished": "2026-12-21T10:37:17+00:00",
+  "command": "python -m eval.sweep derive --run seeded--haiku-pr-sc-verify--r2",
+  "git": {
+    "commit": "b9f542756d16b5da7250de4d21bec99814b28c65",
+    "dirty": false,
+    "allow_dirty": false
+  },
+  "system": {
+    "name": "haiku-pr-verify",
+    "backend": "claude-code",
+    "model": "claude-haiku-5-5",
+    "label": "claude-haiku-5-5 (Claude Code), 3 samples, verified",
+    "free_text": false,
+    "per_hunk": false,
+    "context": "diff only; the verifier also sees retrieved code",
+    "checked": {
+      "samples": [
+        0
+      ],
+      "verify": true,
+      "min_score": 0.5
+    },
+    "temperature": null,
+    "cli": "2.1.353 (Claude Code)",
+    "cli_flags": [
+      "--setting-sources",
+      "",
+      "--strict-mcp-config",
+      "--tools",
+      "",
+      "--no-session-persistence",
+      "--output-format",
+      "json"
+    ],
+    "effort": "default",
+    "billing": "the user's Claude plan; cost_usd is the API-equivalent"
+  },
+  "suite": {
+    "name": "seeded",
+    "split": "visible",
+    "files": {
+      "bench/data/bench.jsonl": "e81340aa9fb02b713173f19545fdbc610de8cca6a1418ebdb4bbd071b0afe1c5",
+      "bench/data/clean_controls.jsonl": "1cd10b09d53c9c32a36a754d9d7016d175e6828fdd0c303ad5b03f5c9b015775"
+    },
+    "cases": 241,
+    "case_ids_sha256": "c32adada8c2e84d3d37483e7f1b1dcf9691c14ac43348ee5f4bfed2fc2cf5aaa",
+    "limit": null
+  },
+  "prompts": {
+    "local_reviewer.txt": "02b7c0229ee5ed9aace27c5c553db51a1f1c259870a5bef49e51294119fb49fa",
+    "qwen2.5_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "system_prompt.txt": "d53bed738b970584a83039aee53ed23b0a76259a69b827e69c2a7a37a9448c26"
+  },
+  "context": {
+    "mode": "retrieval",
+    "source": "bench/.cache clones at each case's pinned commit",
+    "index_version": 1,
+    "budget_tokens": 6000,
+    "max_snippet_lines": 60,
+    "max_matches": 3,
+    "max_callers": 5,
+    "max_tests": 3
+  },
+  "python": "3.12.3",
+  "counts": {
+    "ok": 241,
+    "error": 0,
+    "not_reviewed": 0
+  },
+  "derived_from": {
+    "run_id": "seeded--haiku-pr-sc-verify--r2",
+    "outputs_sha256": "72fcc4fd4357069393d55317cc07546e91421344a88a39af0ba1e207b5dc75ec",
+    "rule": {
+      "samples": [
+        0
+      ],
+      "verify": true
+    },
+    "latency": "slowest sample + slowest check"
+  }
+}

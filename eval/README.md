@@ -109,6 +109,19 @@ modelled as the slowest sample plus the slowest check, which is how the backend
 runs them. `curve` re-scores the runs at every threshold of four scores: the
 reviewer's own confidence, the verdict, the votes, and votes × verdict.
 
+Commands for the S14 rows (code at `b9f5427`):
+
+```bash
+for i in 1 2 3; do
+  uv run python -m eval.generate --system haiku-pr-sc-verify --suite seeded --run-id seeded--haiku-pr-sc-verify--r$i
+  uv run python -m eval.sweep derive --run seeded--haiku-pr-sc-verify--r$i
+  for s in haiku-pr-sc-verify haiku-pr-s1 haiku-pr-verify haiku-pr-sc; do
+    uv run python -m eval.judge seeded --run seeded--$s--r$i
+  done
+done
+uv run python -m eval.sweep curve
+```
+
 ## The CI eval gate (S10)
 
 `eval/gate.py` and `.github/workflows/eval-gate.yml`. The gate reviews
