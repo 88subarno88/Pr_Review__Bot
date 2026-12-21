@@ -3,6 +3,7 @@
 #
 #   docker compose up -d                  api on :8080, worker, Postgres
 #   docker compose --profile local up -d  ... and Ollama, for the budget fallback
+#   docker compose --profile tunnel up -d ... and a smee.io tunnel for the webhooks
 #   docker compose exec api python -m app stats
 
 x-app: &app
@@ -47,6 +48,17 @@ services:
       test: ["CMD", "pg_isready", "-U", "prreviewer"]
       interval: 5s
       retries: 10
+    restart: unless-stopped
+
+  # Forwards webhooks from a smee.io channel (SMEE_URL in .env) to the api, for a
+  # demo on a laptop with no public address. smee.io is for development: anyone
+  # with the channel URL can see the payloads (the api still checks signatures).
+  tunnel:
+    image: node:22-alpine
+    profiles: ["tunnel"]
+    command: ["npx", "--yes", "smee-client@5.0.0", "--url", "${SMEE_URL:-}",
+              "--target", "http://api:8080/webhook"]
+    depends_on: [api]
     restart: unless-stopped
 
   ollama:

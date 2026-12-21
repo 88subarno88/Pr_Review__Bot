@@ -354,7 +354,10 @@ To run it:
    backend's key.
 3. `docker compose up -d` (add `--profile local` for Ollama, the budget
    fallback). The api listens on `127.0.0.1:8080`; put an HTTPS proxy or a
-   tunnel in front of it.
+   tunnel in front of it. On a laptop, `--profile tunnel` forwards webhooks
+   from a [smee.io](https://smee.io) channel (`SMEE_URL`, also the App's
+   webhook URL); smee.io is for development, since anyone with the channel URL
+   can read the payloads.
 4. Install the App on a repo and open a PR.
 
 Without Docker: `uv sync --group app`, then `python -m app serve`. That runs
