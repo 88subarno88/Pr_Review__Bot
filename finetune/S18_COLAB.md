@@ -14,12 +14,13 @@ The epochs arm is v1.1 itself (the same recipe for 2 epochs), so it needs no run
 
 ## Once
 
-1. Make a [Weights & Biases](https://wandb.ai) account. Copy your API key from
-   wandb.ai/authorize.
-2. On [Hugging Face](https://huggingface.co), make a **write** token
+1. On [Hugging Face](https://huggingface.co), make a **write** token
    (Settings → Access Tokens).
-3. In Colab, open the key icon (Secrets) and add `WANDB_API_KEY` and `HF_TOKEN`,
-   with notebook access on.
+2. In Colab, open the key icon (Secrets) and add `HF_TOKEN`, with notebook
+   access on.
+3. Optional: a [Weights & Biases](https://wandb.ai) API key as `WANDB_API_KEY`,
+   for live charts. Without it, add nothing: each arm's losses are saved to
+   `log_history.json` either way, and the ablations page plots those.
 
 ## Each session
 
@@ -31,8 +32,12 @@ from google.colab import drive, userdata
 import os
 
 drive.mount("/content/drive")
-os.environ["WANDB_API_KEY"] = userdata.get("WANDB_API_KEY")
 os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
+try:  # optional
+    os.environ["WANDB_API_KEY"] = userdata.get("WANDB_API_KEY")
+    WANDB = "--wandb"
+except Exception:
+    WANDB = ""
 ```
 
 ```python
@@ -46,7 +51,7 @@ os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
 ARM = "ref"
 QUANT = "q4_k_m q8_0" if ARM == "ref" else "q4_k_m"
 !python finetune/src/train.py --arm {ARM} --out /content/drive/MyDrive/s18/{ARM} \
-    --wandb --gguf --quant {QUANT} --gguf-dir /content/gguf \
+    {WANDB} --gguf --quant {QUANT} --gguf-dir /content/gguf \
     --push Ssubarno/pr-reviewer-ablations
 ```
 
@@ -56,7 +61,7 @@ The last lines should say `uploaded <arm>.Q4_K_M.gguf`. The GGUFs go to a
 
 **If Colab disconnects**, run cell 1 and the clone cell again, then the arm's
 cell with `--resume` added. It continues from the last checkpoint (every 250
-steps) and the same W&B run.
+steps) and, with W&B, the same W&B run.
 
 Run a smoke test first if anything in the setup changed:
 `--arm size-25 --max-steps 20` with no `--push`.
