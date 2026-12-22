@@ -24,7 +24,7 @@ The epochs arm is v1.1 itself (the same recipe for 2 epochs), so it needs no run
 
 ## Each session
 
-Runtime → Change runtime type → **T4 GPU**. Then run these cells.
+Open [the notebook](https://colab.research.google.com/github/88subarno88/Pr_Review__Bot/blob/s18-finetune-v2/finetune/S18_colab.ipynb) (the same cells), or paste these. Runtime → Change runtime type → **T4 GPU**.
 
 ```python
 # 1. setup: Drive keeps checkpoints and adapters across disconnects
