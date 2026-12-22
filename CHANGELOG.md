@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-12-22: Shipped
 
 - Observability and feedback (S17): OpenTelemetry traces (`review/obs.py`), one
   per review with a `review_id`, and a generation span per model call with
@@ -10,6 +10,8 @@
   records feedback (👍/👎 reactions, resolved threads, replies, applied
   suggestions) from webhooks and a periodic sweep; and `python -m app dashboard`
   writes cost per PR, p95 time to review, findings per PR and acceptance.
+  Migrations run under an advisory lock, and `/healthz` is not traced. A live
+  demo on a public repo (four PRs, real feedback) is in the README.
 
 - GitHub App service (S16, `app/`, ADR 0007): a FastAPI webhook receiver that
   checks `X-Hub-Signature-256` and queues one job per delivery id; a worker
