@@ -18,7 +18,7 @@ dependencies = [
 [dependency-groups]
 # The GitHub App service (app/): webhook receiver, worker and their database.
 app = [
-    "fastapi>=0.115",
+    "fastapi>=0.168",
     "uvicorn>=0.30",
     "psycopg[binary]>=3.2",
     "pyyaml>=6.0",

@@ -119,6 +119,12 @@ def test_health_check(client):
     assert client.get("/healthz").json() == {"ok": True}
 
 
+def test_health_check_is_not_traced(client):
+    exclude = client.app._telemetry["exclude"]
+    assert exclude({"path": "/healthz"})
+    assert not exclude({"path": "/webhook"})
+
+
 # Per-repo config
 
 

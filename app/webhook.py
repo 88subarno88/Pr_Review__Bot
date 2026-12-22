@@ -48,7 +48,14 @@ def job_for(event: str, delivery: str, payload: dict) -> NewJob | None:
 
 
 def create_app(store, secret: str) -> FastAPI:
-    app = FastAPI(title="PR reviewer", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(
+        title="PR reviewer",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        # the compose health check hits /healthz every few seconds; keep it out of traces
+        telemetry={"exclude": lambda scope: scope.get("path") == "/healthz"},
+    )
 
     @app.get("/healthz")
     def healthz():
