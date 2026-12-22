@@ -56,7 +56,11 @@ class FakePR:
     def create_review(self, **review):
         self.reviews.append(review)
         for c in review.get("comments") or []:  # GitHub keeps them on the PR
-            self.comments.append(SimpleNamespace(body=c["body"], path=c["path"], line=c["line"]))
+            self.comments.append(
+                SimpleNamespace(
+                    id=1000 + len(self.comments), body=c["body"], path=c["path"], line=c["line"]
+                )
+            )
 
 
 class FakeRepo:
@@ -143,7 +147,7 @@ def test_a_second_delivery_for_the_same_commit_posts_nothing():
     worker, store, backends = make_worker(FakeRepo(pr), primary=Backend([finding()]))
     run(worker, store, delivery="d1")
     job = run(worker, store, delivery="d2")  # e.g. reopened, or a manual redelivery
-    assert job.status == "skipped" and job.detail == {"reason": "already reviewed"}
+    assert job.status == "skipped" and job.detail["reason"] == "already reviewed"
     assert len(pr.reviews) == 1 and len(backends["primary"].requests) == 1
 
 

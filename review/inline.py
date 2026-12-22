@@ -114,6 +114,16 @@ def posted(comments) -> set[tuple]:
     return out
 
 
+def comment_ids(comments) -> dict[tuple[str, str, int], int]:
+    """(fingerprint, path, line) -> GitHub id, for the bot's comments on the PR."""
+    out = {}
+    for c in comments:
+        match = _MARKER_RE.search(c.body or "")
+        if match and c.line is not None:
+            out[(match.group(1), c.path, c.line)] = c.id
+    return out
+
+
 @dataclass
 class Plan:
     comments: list[dict] = field(default_factory=list)  # as GitHub's create-review API takes them

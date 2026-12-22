@@ -47,3 +47,45 @@ CREATE TABLE IF NOT EXISTS spend (
     at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS spend_repo_at ON spend (repo, at);
+
+-- Every finding a review posted (S17), with what produced it: the prompt version,
+-- the model and the pipeline settings. comment_id is the GitHub review comment it
+-- became; NULL for a finding listed in the review's body.
+CREATE TABLE IF NOT EXISTS findings (
+    id bigserial PRIMARY KEY,
+    review_id text NOT NULL,
+    installation_id bigint NOT NULL,
+    repo text NOT NULL,
+    pr_number integer NOT NULL,
+    head_sha text NOT NULL,
+    path text NOT NULL,
+    line integer NOT NULL,
+    category text NOT NULL,
+    severity text,
+    fingerprint text NOT NULL,
+    claim text NOT NULL,
+    suggestion text NOT NULL DEFAULT '',
+    comment_id bigint UNIQUE,
+    prompt_version text NOT NULL,
+    model text NOT NULL,
+    pipeline jsonb NOT NULL,
+    posted_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS findings_pr ON findings (repo, pr_number);
+
+-- What people did with a finding: thumbs_up, thumbs_down (reactions), resolved
+-- (the thread), replied, applied (its suggestion is in the code). actor is a hash
+-- of the GitHub login, so one person counts once per kind.
+CREATE TABLE IF NOT EXISTS feedback (
+    finding_id bigint NOT NULL REFERENCES findings (id) ON DELETE CASCADE,
+    kind text NOT NULL,
+    actor text NOT NULL,
+    at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (finding_id, kind, actor)
+);
+
+-- When periodic tasks last ran (the feedback sweep).
+CREATE TABLE IF NOT EXISTS meta (
+    key text PRIMARY KEY,
+    at timestamptz NOT NULL
+);

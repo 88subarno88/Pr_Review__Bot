@@ -3,7 +3,8 @@
 GitHub waits 10 seconds for an answer and redelivers on failure, so nothing slow
 happens here: a `pull_request` event that asks for a review becomes one row in the
 jobs table, keyed by its delivery id, and the worker does the rest. A redelivery
-has the same id and queues nothing.
+has the same id and queues nothing. Review-thread and review-comment events are
+feedback on posted findings (app/feedback.py) and are recorded here directly.
 """
 
 import hashlib
@@ -14,6 +15,7 @@ import logging
 from fastapi import FastAPI, Request, Response
 from starlette.concurrency import run_in_threadpool
 
+from app import feedback
 from app.store import NewJob
 
 log = logging.getLogger("app.webhook")
@@ -46,7 +48,14 @@ def job_for(event: str, delivery: str, payload: dict) -> NewJob | None:
 
 
 def create_app(store, secret: str) -> FastAPI:
-    app = FastAPI(title="PR reviewer", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(
+        title="PR reviewer",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        # the compose health check hits /healthz every few seconds; keep it out of traces
+        telemetry={"exclude": lambda scope: scope.get("path") == "/healthz"},
+    )
 
     @app.get("/healthz")
     def healthz():
@@ -64,7 +73,11 @@ def create_app(store, secret: str) -> FastAPI:
         if not delivery:
             return Response(status_code=400)
         try:
-            job = job_for(event, delivery, json.loads(body))
+            payload = json.loads(body)
+            if event in feedback.EVENTS:
+                changed = await run_in_threadpool(feedback.from_webhook, event, payload, store)
+                return {"feedback": changed}
+            job = job_for(event, delivery, payload)
         except (ValueError, KeyError, TypeError):
             return Response(status_code=400)
         if job is None:

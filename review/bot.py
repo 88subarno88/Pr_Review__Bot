@@ -21,7 +21,7 @@ from pathlib import Path
 
 from github import Github, GithubException
 
-from review import inline
+from review import inline, obs
 from review.analyzers.backend import WithAnalyzers
 from review.backends import JsonBackend, make_backend
 from review.pr import ChangedFile, ReviewRequest
@@ -68,6 +68,7 @@ def repo_index(root: Path, repo_name: str):
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    obs.setup()
     backend = json_backend = make_backend()
     if os.environ.get("AGENT"):
         if not isinstance(backend, JsonBackend):
@@ -112,6 +113,17 @@ def main():
     log.info("Reviewing PR #%s '%s': %d files", pr.number, pr.title, len(request.files))
     log.info("Backend: %s", backend.label)
 
+    attributes = {
+        "langfuse.trace.name": "review",
+        "langfuse.session.id": f"{os.environ['REPO_NAME']}#{pr.number}",
+        "langfuse.trace.metadata.repo": os.environ["REPO_NAME"],
+        "langfuse.trace.metadata.pr": pr.number,
+    }
+    with obs.span("review", attributes):
+        _review_and_post(pr, repo, backend, request)
+
+
+def _review_and_post(pr, repo, backend, request):
     result = backend.review(request)
     log.info(
         "%d findings, %d skipped, %d errors",

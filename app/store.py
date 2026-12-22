@@ -14,6 +14,7 @@ from pathlib import Path
 SCHEMA = Path(__file__).with_name("schema.sql")
 LEASE = timedelta(minutes=10)  # longer than any review; a dead worker's job is retried after it
 MAX_ATTEMPTS = 5
+MIGRATE_LOCK = 7_014_116  # any fixed number; names the migration's advisory lock
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,9 @@ class MemoryStore:
     reviewed: dict[tuple[str, int], str] = field(default_factory=dict)
     cache: dict[str, list] = field(default_factory=dict)
     spending: list[tuple[str, int, float, datetime]] = field(default_factory=list)
+    finding_rows: list[dict] = field(default_factory=list)
+    feedback: dict[tuple[int, str, str], datetime] = field(default_factory=dict)
+    meta: dict[str, datetime] = field(default_factory=dict)
 
     def __post_init__(self):
         self._lock = threading.Lock()
@@ -133,6 +137,64 @@ class MemoryStore:
     def finished(self) -> list[Job]:
         return [j for j in self.jobs.values() if j.finished_at is not None]
 
+    # Findings and feedback (S17)
+
+    def add_findings(self, rows: list[dict]) -> list[int]:
+        with self._lock:
+            ids = []
+            for row in rows:
+                new_id = len(self.finding_rows) + 1
+                self.finding_rows.append({**row, "id": new_id, "posted_at": self.clock()})
+                ids.append(new_id)
+            return ids
+
+    def finding_for_comment(self, comment_id: int) -> int | None:
+        return next((r["id"] for r in self.finding_rows if r["comment_id"] == comment_id), None)
+
+    def add_feedback(self, finding_id: int, kind: str, actor: str) -> bool:
+        """Record one person's feedback; False if they already gave this kind."""
+        with self._lock:
+            key = (finding_id, kind, actor)
+            if key in self.feedback:
+                return False
+            self.feedback[key] = self.clock()
+            return True
+
+    def remove_feedback(self, finding_id: int, kind: str, actor: str | None = None) -> None:
+        with self._lock:
+            for key in [k for k in self.feedback if k[:2] == (finding_id, kind)]:
+                if actor is None or key[2] == actor:
+                    del self.feedback[key]
+
+    def recent_findings(self, since: datetime, limit: int = 200) -> list[dict]:
+        """Posted inline since `since`, newest first: the ones the sweep checks."""
+        rows = [r for r in self.finding_rows if r["comment_id"] and r["posted_at"] >= since]
+        return sorted(rows, key=lambda r: r["posted_at"], reverse=True)[:limit]
+
+    def due(self, key: str, every: timedelta) -> bool:
+        """True, and the time noted, if `key` last ran `every` ago or more (or never)."""
+        with self._lock:
+            t = self.clock()
+            if key in self.meta and self.meta[key] > t - every:
+                return False
+            self.meta[key] = t
+            return True
+
+    def report_rows(self) -> dict[str, list[dict]]:
+        """Everything the dashboard reads."""
+        return {
+            "findings": [dict(r) for r in self.finding_rows],
+            "feedback": [
+                {"finding_id": f, "kind": k, "actor": a, "at": at}
+                for (f, k, a), at in self.feedback.items()
+            ],
+            "spend": [
+                {"repo": r, "pr_number": n, "cost_usd": c, "at": at}
+                for r, n, c, at in self.spending
+            ],
+            "jobs": [vars(j) for j in self.finished()],
+        }
+
 
 _JOB_COLUMNS = (
     "id, delivery_id, installation_id, repo, pr_number, head_sha, status, attempts, "
@@ -163,8 +225,14 @@ class PgStore:
             return cur.rowcount
 
     def migrate(self) -> None:
+        # The api and the worker both migrate at startup; CREATE ... IF NOT EXISTS
+        # isn't safe run twice at once, so one waits for the other.
         with self._connect() as conn:
-            conn.execute(SCHEMA.read_text())
+            conn.execute("SELECT pg_advisory_lock(%s)", (MIGRATE_LOCK,))
+            try:
+                conn.execute(SCHEMA.read_text())
+            finally:
+                conn.execute("SELECT pg_advisory_unlock(%s)", (MIGRATE_LOCK,))
 
     def enqueue(self, job: NewJob) -> bool:
         return (
@@ -272,3 +340,79 @@ class PgStore:
             f"SELECT {_JOB_COLUMNS} FROM jobs WHERE finished_at IS NOT NULL", fetch="all"
         )
         return [Job(**r) for r in rows]
+
+    # Findings and feedback (S17)
+
+    _FINDING_COLUMNS = (
+        "review_id, installation_id, repo, pr_number, head_sha, path, line, category, "
+        "severity, fingerprint, claim, suggestion, comment_id, prompt_version, model, pipeline"
+    )
+
+    def add_findings(self, rows: list[dict]) -> list[int]:
+        columns = self._FINDING_COLUMNS.split(", ")
+        placeholders = ", ".join(["%s"] * len(columns))
+        ids = []
+        with self._connect() as conn:
+            for row in rows:
+                values = [json.dumps(row[c]) if c == "pipeline" else row.get(c) for c in columns]
+                cur = conn.execute(
+                    f"INSERT INTO findings ({self._FINDING_COLUMNS}) VALUES ({placeholders}) "
+                    "RETURNING id",
+                    values,
+                )
+                ids.append(cur.fetchone()["id"])
+        return ids
+
+    def finding_for_comment(self, comment_id: int) -> int | None:
+        row = self._run("SELECT id FROM findings WHERE comment_id = %s", (comment_id,), fetch="one")
+        return row["id"] if row else None
+
+    def add_feedback(self, finding_id: int, kind: str, actor: str) -> bool:
+        return (
+            self._run(
+                "INSERT INTO feedback (finding_id, kind, actor) VALUES (%s, %s, %s) "
+                "ON CONFLICT DO NOTHING",
+                (finding_id, kind, actor),
+            )
+            == 1
+        )
+
+    def remove_feedback(self, finding_id: int, kind: str, actor: str | None = None) -> None:
+        if actor is None:
+            self._run(
+                "DELETE FROM feedback WHERE finding_id = %s AND kind = %s", (finding_id, kind)
+            )
+        else:
+            self._run(
+                "DELETE FROM feedback WHERE finding_id = %s AND kind = %s AND actor = %s",
+                (finding_id, kind, actor),
+            )
+
+    def recent_findings(self, since: datetime, limit: int = 200) -> list[dict]:
+        return self._run(
+            f"SELECT id, posted_at, {self._FINDING_COLUMNS} FROM findings "
+            "WHERE comment_id IS NOT NULL AND posted_at >= %s ORDER BY posted_at DESC LIMIT %s",
+            (since, limit),
+            fetch="all",
+        )
+
+    def due(self, key: str, every: timedelta) -> bool:
+        row = self._run(
+            """
+            INSERT INTO meta (key, at) VALUES (%(key)s, now())
+            ON CONFLICT (key) DO UPDATE SET at = now() WHERE meta.at <= now() - %(every)s
+            RETURNING key""",
+            {"key": key, "every": every},
+            fetch="one",
+        )
+        return row is not None
+
+    def report_rows(self) -> dict[str, list[dict]]:
+        return {
+            "findings": self._run(
+                f"SELECT id, posted_at, {self._FINDING_COLUMNS} FROM findings", fetch="all"
+            ),
+            "feedback": self._run("SELECT finding_id, kind, actor, at FROM feedback", fetch="all"),
+            "spend": self._run("SELECT repo, pr_number, cost_usd, at FROM spend", fetch="all"),
+            "jobs": [vars(j) for j in self.finished()],
+        }

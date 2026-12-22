@@ -6,7 +6,6 @@ defaults; an invalid one means the defaults and a note in the review.
 """
 
 import fnmatch
-import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,10 +13,10 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from review import pricing
 from review.findings import SEVERITIES, Category, Finding, Severity
 
 CONFIG_FILE = ".prreviewer.yml"
-PRICES = Path(__file__).resolve().parents[1] / "eval" / "prices.json"
 
 
 class RepoConfig(BaseModel):
@@ -68,15 +67,9 @@ def load_config(repo, ref: str) -> tuple[RepoConfig, str | None]:
     return parse_config(content.decoded_content.decode("utf-8", errors="replace"))
 
 
-def cost_usd(usage, model: str | None, prices_path: Path = PRICES) -> float:
-    """What a review cost: as the provider reported it, else by its tokens at the
-    model's price. A model without a price (a local one) is free."""
-    if usage.cost_usd is not None:
-        return usage.cost_usd
-    price = json.loads(prices_path.read_text())["models"].get(model or "")
-    if not price:
-        return 0.0
-    return (usage.input_tokens * price["input"] + usage.output_tokens * price["output"]) / 1e6
+def cost_usd(usage, model: str | None) -> float:
+    """What a review cost (review/pricing.py)."""
+    return pricing.cost_usd(usage.input_tokens, usage.output_tokens, model, usage.cost_usd)
 
 
 @dataclass(frozen=True)

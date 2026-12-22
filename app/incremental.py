@@ -45,11 +45,6 @@ def hunk_key(f: ChangedFile, hunk: str, prompt_version: str, model: str) -> str:
     return _sha(f.path, hunk, context, prompt_version, model)
 
 
-def prompt_version(backend) -> str:
-    prompt = getattr(backend, "system_prompt", None) or getattr(backend, "prompt", None) or ""
-    return _sha(prompt)[:16]
-
-
 def split(
     request: ReviewRequest, cache_get, prompt_version: str, model: str
 ) -> tuple[ReviewRequest, list[Finding], dict[str, tuple[str, str]], int]:

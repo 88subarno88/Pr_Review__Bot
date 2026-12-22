@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Observability and feedback (S17): OpenTelemetry traces (`review/obs.py`), one
+  per review with a `review_id`, and a generation span per model call with
+  model, prompt version, tokens and cost, exported over OTLP (Langfuse or any
+  backend) when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. The App stores every
+  posted finding with its comment id, prompt version, model and pipeline;
+  records feedback (👍/👎 reactions, resolved threads, replies, applied
+  suggestions) from webhooks and a periodic sweep; and `python -m app dashboard`
+  writes cost per PR, p95 time to review, findings per PR and acceptance.
+
 - GitHub App service (S16, `app/`, ADR 0007): a FastAPI webhook receiver that
   checks `X-Hub-Signature-256` and queues one job per delivery id; a worker
   that claims jobs from a Postgres table (`FOR UPDATE SKIP LOCKED`, with a

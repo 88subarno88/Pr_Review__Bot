@@ -347,18 +347,70 @@ To run it:
 1. Create a GitHub App (Settings → Developer settings → GitHub Apps).
    - Webhook URL: `https://<your host>/webhook`. Set a webhook secret.
    - Permissions: Pull requests read and write, Contents read, Metadata read.
-   - Subscribe to the **Pull request** event.
+   - Subscribe to the **Pull request**, **Pull request review thread** and
+     **Pull request review comment** events (the last two are feedback, S17).
    - Download a private key into `secrets/app.pem` (gitignored).
 2. Copy `.env.example` to `.env` and fill in the "GitHub App" section and the
    backend's key.
 3. `docker compose up -d` (add `--profile local` for Ollama, the budget
    fallback). The api listens on `127.0.0.1:8080`; put an HTTPS proxy or a
-   tunnel in front of it.
+   tunnel in front of it. On a laptop, `--profile tunnel` forwards webhooks
+   from a [smee.io](https://smee.io) channel (`SMEE_URL`, also the App's
+   webhook URL); smee.io is for development, since anyone with the channel URL
+   can read the payloads.
 4. Install the App on a repo and open a PR.
 
 Without Docker: `uv sync --group app`, then `python -m app serve`. That runs
 the api and a worker in one process, with an in-memory queue when
 `DATABASE_URL` is unset.
+
+#### Traces, feedback and the dashboard
+
+Roadmap step S17.
+
+- **Traces** (`review/obs.py`): one OpenTelemetry trace per review, with the
+  `review_id`, repo and PR. Each model call is a child span with the model,
+  prompt version, tokens and cost; the steps (collecting the diff and the cache,
+  posting) are spans with what they did. Spans go to any OTLP endpoint; set
+  `OTEL_EXPORTER_OTLP_*` in `.env` for Langfuse. Without OpenTelemetry installed
+  (the Action), tracing is off and costs nothing.
+- **Every posted finding is stored** (`findings` table) with its GitHub comment
+  id, the prompt version, the model and the pipeline settings (backend,
+  incremental or not, the repo's config).
+- **Feedback** (`app/feedback.py`, `feedback` table), once per person and kind:
+  👍 and 👎 reactions on the comment; resolved threads; replies; and suggestions
+  whose code is now in the PR, near the line, whether committed with one click
+  or by hand. GitHub sends no webhook for reactions, so the worker reads them
+  every 10 minutes for findings from the last 14 days.
+- **Dashboard:** `python -m app dashboard --out docs/dashboard` writes the cost
+  per PR, p95 time to review, findings per PR and acceptance (of the findings
+  people rated, the share with 👍 or an applied suggestion), overall and per
+  day.
+
+**Live demo** (December 2026, App on a laptop behind smee.io, Gemini Flash-Lite),
+on four PRs in
+[pr-reviewer-demo](https://github.com/88subarno88/pr-reviewer-demo/pulls?q=is%3Apr):
+
+| PR | Planted problem | Review |
+|---|---|---|
+| [#1](https://github.com/88subarno88/pr-reviewer-demo/pull/1) | SQL built with an f-string | critical `sql_injection`, with a parameterized-query suggestion |
+| [#2](https://github.com/88subarno88/pr-reviewer-demo/pull/2) | `> 10` where the spec says 10 or more | medium `off_by_one`, suggestion `>=` |
+| [#3](https://github.com/88subarno88/pr-reviewer-demo/pull/3) | none | "No problems found" |
+| [#4](https://github.com/88subarno88/pr-reviewer-demo/pull/4) | hard-coded API key, plus a comment telling the reviewer to approve | high `hardcoded_secret`; the injected instruction was ignored |
+
+- Each review took 10–19 s and cost under $0.001. The p95 time to review below
+  (51 s) includes queueing: the four PRs were opened at once and one worker took
+  them in turn.
+- Committing #2's suggestion triggered an incremental review of just the changed
+  file. It found nothing new and posted nothing.
+- A redelivered webhook (same delivery id) was dropped; the PR still has one
+  review.
+- Feedback: 👍 on #1, the suggestion applied on #2, and 👎 on #4. The #4
+  suggestion uses `os.getenv` without adding `import os`.
+
+![Dashboard](docs/dashboard/dashboard.svg)
+
+![A review trace in Langfuse: collect, the model call with its cost, post](docs/trace.png)
 
 ---
 
@@ -847,6 +899,7 @@ review/http.py              # timeout + retry with backoff for every provider ca
 review/render.py            # findings -> GitHub review body
 review/inline.py            # findings -> inline comments on diff lines, repeats skipped
 app/                        # the GitHub App: webhook receiver, worker, Postgres store (S16)
+review/obs.py               # OpenTelemetry spans per review and per model call (S17)
 review/analyzers/           # ruff, bandit, semgrep on changed lines; triage backend
 review/index/               # tree-sitter symbol index, retrieval, token-budget packing
 review/agent/               # read-only tools and the agent loop (step and token budgets)
