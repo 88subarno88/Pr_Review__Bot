@@ -47,7 +47,7 @@ ARM = "ref"
 QUANT = "q4_k_m q8_0" if ARM == "ref" else "q4_k_m"
 !python finetune/src/train.py --arm {ARM} --out /content/drive/MyDrive/s18/{ARM} \
     --wandb --gguf --quant {QUANT} --gguf-dir /content/gguf \
-    --push <hf-user>/pr-reviewer-ablations
+    --push Ssubarno/pr-reviewer-ablations
 ```
 
 The last lines should say `uploaded <arm>.Q4_K_M.gguf`. The GGUFs go to a

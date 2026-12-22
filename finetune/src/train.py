@@ -13,7 +13,7 @@ S18's ablations train one arm each (finetune/src/arms.py, steps in
 finetune/S18_COLAB.md):
 
     !python finetune/src/train.py --arm r8 --out /content/drive/MyDrive/s18/r8 \
-        --wandb --gguf --push 88subarno88/pr-reviewer-ablations
+        --wandb --gguf --push Ssubarno/pr-reviewer-ablations
 
 The loss covers only the review comment (the assistant turn). Without that mask
 the model also learns to reproduce the diff, which is what v1's outputs did.
