@@ -14,6 +14,7 @@ from pathlib import Path
 SCHEMA = Path(__file__).with_name("schema.sql")
 LEASE = timedelta(minutes=10)  # longer than any review; a dead worker's job is retried after it
 MAX_ATTEMPTS = 5
+MIGRATE_LOCK = 7_014_116  # any fixed number; names the migration's advisory lock
 
 
 @dataclass(frozen=True)
@@ -224,8 +225,14 @@ class PgStore:
             return cur.rowcount
 
     def migrate(self) -> None:
+        # The api and the worker both migrate at startup; CREATE ... IF NOT EXISTS
+        # isn't safe run twice at once, so one waits for the other.
         with self._connect() as conn:
-            conn.execute(SCHEMA.read_text())
+            conn.execute("SELECT pg_advisory_lock(%s)", (MIGRATE_LOCK,))
+            try:
+                conn.execute(SCHEMA.read_text())
+            finally:
+                conn.execute("SELECT pg_advisory_unlock(%s)", (MIGRATE_LOCK,))
 
     def enqueue(self, job: NewJob) -> bool:
         return (

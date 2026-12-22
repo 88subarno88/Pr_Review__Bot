@@ -207,3 +207,27 @@ def test_due_runs_once_per_interval(store):
     assert store.due("feedback_sweep", timedelta(minutes=10)) is False
     assert store.due("other", timedelta(minutes=10)) is True
     assert store.due("feedback_sweep", timedelta(0)) is True
+
+
+@pg
+@pytest.mark.enable_socket
+def test_concurrent_migrations_dont_collide():
+    empty_pg()
+    with PgStore(PG_URL)._connect() as conn:
+        conn.execute(
+            "DROP TABLE IF EXISTS jobs, reviewed, hunk_cache, spend, feedback, findings, meta"
+        )
+    errors = []
+
+    def migrate():
+        try:
+            PgStore(PG_URL).migrate()
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    threads = [threading.Thread(target=migrate) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
