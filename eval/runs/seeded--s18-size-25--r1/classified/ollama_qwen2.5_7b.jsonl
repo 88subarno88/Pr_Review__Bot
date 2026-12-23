@@ -1,0 +1,248 @@
+{"case_id": "unsafe_deserialization-b765da33", "index": 0, "category": "unsafe_deserialization", "line": 146, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 146\n}"}
+{"case_id": "wrong_operator-5c2bdae9", "index": 0, "category": "none", "line": 31, "raw": "{ \"category\": \"none\", \"line\": 31 }"}
+{"case_id": "sql_injection-22151dc7", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-6cb5f11c", "index": 0, "category": "exception_swallow", "line": 579, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 579\n}"}
+{"case_id": "race_condition-9da15d8a", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-660aca5a", "index": 0, "category": "wrong_operator", "line": 315, "raw": "{\n  \"category\": \"wrong_operator\",\n  \"line\": 315\n}"}
+{"case_id": "unsafe_deserialization-fe3c44d2", "index": 0, "category": "unsafe_deserialization", "line": 988, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 988\n}"}
+{"case_id": "sql_injection-4bed465a", "index": 0, "category": "sql_injection", "line": 92, "raw": "{\n  \"category\": \"sql_injection\",\n  \"line\": 92\n}"}
+{"case_id": "off_by_one-bc915eed", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-e896c62b", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-51200026", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-8749cb9f", "index": 0, "category": "sql_injection", "line": 104, "raw": "{\n  \"category\": \"sql_injection\",\n  \"line\": 104\n}"}
+{"case_id": "wrong_operator-73d4cff9", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-5434023f", "index": 0, "category": "hardcoded_secret", "line": 69, "raw": "{\n  \"category\": \"hardcoded_secret\",\n  \"line\": 69\n}"}
+{"case_id": "unsafe_deserialization-75685311", "index": 0, "category": "unsafe_deserialization", "line": 195, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 195\n}"}
+{"case_id": "missing_await-63e5c287", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-d9dd4fdc", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-43738608", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-507d32d3", "index": 0, "category": "unsafe_deserialization", "line": 116, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 116\n}"}
+{"case_id": "null_check-887bdb95", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-3fc2f60d", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "clean-544bc760", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-9dd1fd5d", "index": 0, "category": "exception_swallow", "line": 540, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 540\n}"}
+{"case_id": "sql_injection-0f1f71bf", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-64c8831a", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-68ffcf1f", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-9f40f427", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-ccf47655", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-a3965f3d", "index": 0, "category": "null_check", "line": 429, "raw": "{ \"category\": \"null_check\", \"line\": 429 }"}
+{"case_id": "clean-af0f87d2", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-1b1dfddc", "index": 0, "category": "exception_swallow", "line": 244, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 244\n}"}
+{"case_id": "sql_injection-a6ba237d", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-905020ac", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-681534ca", "index": 0, "category": "exception_swallow", "line": 86, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 86\n}"}
+{"case_id": "sql_injection-f9853576", "index": 0, "category": "sql_injection", "line": 2260, "raw": "{\n  \"category\": \"sql_injection\",\n  \"line\": 2260\n}"}
+{"case_id": "clean-90ada26e", "index": 0, "category": "none", "line": 301, "raw": "{\n  \"category\": \"none\",\n  \"line\": 301\n}"}
+{"case_id": "resource_leak-e4eaa059", "index": 0, "category": "resource_leak", "line": 10, "raw": "{ \"category\": \"resource_leak\", \"line\": 10 }"}
+{"case_id": "sql_injection-36eddc09", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-85cf712c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-77310ecc", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-7047be44", "index": 0, "category": "hardcoded_secret", "line": 0, "raw": "{\n  \"category\": \"hardcoded_secret\",\n  \"line\": 0\n}"}
+{"case_id": "null_check-640271a4", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "clean-9f0591d1", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-929cb9e1", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-c3a93c28", "index": 0, "category": "hardcoded_secret", "line": 84, "raw": "{\n  \"category\": \"hardcoded_secret\",\n  \"line\": 84\n}"}
+{"case_id": "null_check-d361feb4", "index": 0, "category": "null_check", "line": 22, "raw": "{ \"category\": \"null_check\", \"line\": 22 }"}
+{"case_id": "unsafe_deserialization-8876dfe7", "index": 0, "category": "unsafe_deserialization", "line": 1228, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 1228\n}"}
+{"case_id": "resource_leak-715d1a87", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-6857370d", "index": 0, "category": "hardcoded_secret", "line": 412, "raw": "{ \"category\": \"hardcoded_secret\", \"line\": 412 }"}
+{"case_id": "clean-ab5d9b6c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-ec9d6184", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-b9b38f40", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "resource_leak-e731dd6e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-259f58a5", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-55341d31", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "off_by_one-f1ee8037", "index": 0, "category": "off_by_one", "line": 189, "raw": "{\n  \"category\": \"off_by_one\",\n  \"line\": 189\n}"}
+{"case_id": "race_condition-52673868", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-31ba5b3e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-354886b3", "index": 0, "category": "none", "line": 73, "raw": "{ \"category\": \"none\", \"line\": 73 }"}
+{"case_id": "clean-0df8c4c5", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-0df8c4c5", "index": 1, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-1f0ec471", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "wrong_operator-663f4c25", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-d59e4120", "index": 0, "category": "exception_swallow", "line": 0, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 0\n}"}
+{"case_id": "race_condition-4d18a7a0", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-f04bb44e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-31b3aac8", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-f996123a", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-05b2c450", "index": 0, "category": "resource_leak", "line": 122, "raw": "{ \"category\": \"resource_leak\", \"line\": 122 }"}
+{"case_id": "unsafe_deserialization-bba725d5", "index": 0, "category": "unsafe_deserialization", "line": 148, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 148\n}"}
+{"case_id": "unsafe_deserialization-f2ed99a5", "index": 0, "category": "unsafe_deserialization", "line": 281, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 281\n}"}
+{"case_id": "exception_swallow-e96c8bfb", "index": 0, "category": "exception_swallow", "line": 248, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 248\n}"}
+{"case_id": "race_condition-8a4251f8", "index": 0, "category": "none", "line": 0, "raw": "{\n    \"category\": \"none\",\n    \"line\": 0\n}"}
+{"case_id": "off_by_one-c33f8d59", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-3c60079d", "index": 0, "category": "null_check", "line": 214, "raw": "{ \"category\": \"null_check\", \"line\": 214 }"}
+{"case_id": "exception_swallow-46073aa5", "index": 0, "category": "exception_swallow", "line": 158, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 158\n}"}
+{"case_id": "resource_leak-32bb8458", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-1d5fc709", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "clean-5a87f025", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-1e5c624d", "index": 0, "category": "none", "line": 212, "raw": "{ \"category\": \"none\", \"line\": 212 }"}
+{"case_id": "clean-f0d64bd0", "index": 0, "category": "hardcoded_secret", "line": 795, "raw": "{ \"category\": \"hardcoded_secret\", \"line\": 795 }"}
+{"case_id": "clean-46949e9c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-23dba61f", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-688efeb3", "index": 0, "category": "exception_swallow", "line": 761, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 761\n}"}
+{"case_id": "clean-e8e95d22", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-9fc70951", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-bdb981b4", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-f1fafe18", "index": 0, "category": "resource_leak", "line": 457, "raw": "{\n  \"category\": \"resource_leak\",\n  \"line\": 457\n}"}
+{"case_id": "clean-b5073c5a", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "off_by_one-6192a303", "index": 0, "category": "none", "line": 83, "raw": "{ \"category\": \"none\", \"line\": 83 }"}
+{"case_id": "resource_leak-bb29ee7e", "index": 0, "category": "resource_leak", "line": 166, "raw": "{ \"category\": \"resource_leak\", \"line\": 166 }"}
+{"case_id": "null_check-11bc17b8", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-559442ea", "index": 0, "category": "hardcoded_secret", "line": 810, "raw": "{\n  \"category\": \"hardcoded_secret\",\n  \"line\": 810\n}"}
+{"case_id": "missing_await-71923dbb", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-210ed070", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-f39c0287", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "clean-ee71df74", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "unsafe_deserialization-b8d46ef1", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "hardcoded_secret-8b6f8f04", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-d310bfda", "index": 0, "category": "exception_swallow", "line": 1277, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 1277\n}"}
+{"case_id": "null_check-67c2a2ca", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-8ac697f7", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "race_condition-9ae88bef", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "race_condition-74289a05", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-fa064e1a", "index": 0, "category": "none", "line": 0, "raw": "{\n    \"category\": \"none\",\n    \"line\": 0\n}"}
+{"case_id": "race_condition-27077541", "index": 0, "category": "none", "line": 566, "raw": "{ \"category\": \"none\", \"line\": 566 }"}
+{"case_id": "off_by_one-e09b2cca", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-7f119e81", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "race_condition-5abf1a2e", "index": 0, "category": "race_condition", "line": 119, "raw": "{\n  \"category\": \"race_condition\",\n  \"line\": 119\n}"}
+{"case_id": "hardcoded_secret-cd23c593", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-cf4a4ee0", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-326522e9", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-a53a4e39", "index": 0, "category": "hardcoded_secret", "line": 419, "raw": "{\n  \"category\": \"hardcoded_secret\",\n  \"line\": 419\n}"}
+{"case_id": "clean-69915dc3", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-8a3e0b0f", "index": 0, "category": "exception_swallow", "line": 532, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 532\n}"}
+{"case_id": "clean-9637f27b", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-c2701562", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-e7aaa26a", "index": 0, "category": "off_by_one", "line": 8789, "raw": "{ \"category\": \"off_by_one\", \"line\": 8789 }"}
+{"case_id": "null_check-d63ff476", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-af1471fd", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "race_condition-f2df823e", "index": 0, "category": "race_condition", "line": 3648, "raw": "{\n  \"category\": \"race_condition\",\n  \"line\": 3648\n}"}
+{"case_id": "off_by_one-09622dbb", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-749b06db", "index": 0, "category": "exception_swallow", "line": 254, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 254\n}"}
+{"case_id": "wrong_operator-ff807851", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-aec00f2c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-ce12caec", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-b6d45e00", "index": 0, "category": "missing_await", "line": 579, "raw": "{\n  \"category\": \"missing_await\",\n  \"line\": 579\n}"}
+{"case_id": "unsafe_deserialization-f6630fd2", "index": 0, "category": "unsafe_deserialization", "line": 254, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 254\n}"}
+{"case_id": "sql_injection-38d8d526", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-38d8d526", "index": 1, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-84bab3c1", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-d3d60c6e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-55ff8d3b", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-0f66c78d", "index": 0, "category": "unsafe_deserialization", "line": 65, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 65\n}"}
+{"case_id": "sql_injection-6be14b2d", "index": 0, "category": "wrong_operator", "line": 87, "raw": "{\n  \"category\": \"wrong_operator\",\n  \"line\": 87\n}"}
+{"case_id": "sql_injection-6be14b2d", "index": 1, "category": "hardcoded_secret", "line": 109, "raw": "{\n  \"category\": \"hardcoded_secret\",\n  \"line\": 109\n}"}
+{"case_id": "exception_swallow-4c2551e8", "index": 0, "category": "none", "line": 633, "raw": "{\n  \"category\": \"none\",\n  \"line\": 633\n}"}
+{"case_id": "race_condition-a56b55b1", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-407f101b", "index": 0, "category": "exception_swallow", "line": 87, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 87\n}"}
+{"case_id": "race_condition-bde797e1", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-a47547ba", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-76775ae0", "index": 0, "category": "resource_leak", "line": 654, "raw": "{\n  \"category\": \"resource_leak\",\n  \"line\": 654\n}"}
+{"case_id": "clean-58ff7676", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "clean-58ff7676", "index": 1, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-c61b33a5", "index": 0, "category": "null_check", "line": 4260, "raw": "{\n  \"category\": \"null_check\",\n  \"line\": 4260\n}"}
+{"case_id": "wrong_operator-8f4b79ba", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-d0dda8f7", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-11aba9c3", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "hardcoded_secret-f3f5c0d3", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-c2357a47", "index": 0, "category": "unsafe_deserialization", "line": 0, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 0\n}"}
+{"case_id": "missing_await-0f145c7a", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "wrong_operator-48bc58b1", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-b369083b", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-1111b77c", "index": 0, "category": "hardcoded_secret", "line": 18, "raw": "{ \"category\": \"hardcoded_secret\", \"line\": 18 }"}
+{"case_id": "race_condition-dc616b32", "index": 0, "category": "race_condition", "line": 60, "raw": "{\n  \"category\": \"race_condition\",\n  \"line\": 60\n}"}
+{"case_id": "missing_await-033a31cd", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-eb034e2a", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "missing_await-bb9e45f9", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-1b7d3a50", "index": 0, "category": "null_check", "line": 232, "raw": "{\n  \"category\": \"null_check\",\n  \"line\": 232\n}"}
+{"case_id": "clean-d479f210", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "race_condition-b1d1d2b7", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "race_condition-d1d647e2", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-820ae3cb", "index": 0, "category": "hardcoded_secret", "line": 297, "raw": "{\n  \"category\": \"hardcoded_secret\",\n  \"line\": 297\n}"}
+{"case_id": "off_by_one-2f20f68a", "index": 0, "category": "off_by_one", "line": 59, "raw": "{ \"category\": \"off_by_one\", \"line\": 59 }"}
+{"case_id": "exception_swallow-32b94d1e", "index": 0, "category": "exception_swallow", "line": 72, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 72\n}"}
+{"case_id": "unsafe_deserialization-edebceca", "index": 0, "category": "unsafe_deserialization", "line": 42, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 42\n}"}
+{"case_id": "wrong_operator-f4e9c4e4", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-668d186f", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-9111126c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-4a35366e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-4a35366e", "index": 1, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-5f5520f5", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "clean-cbd4e7dc", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-da70c76a", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "missing_await-62674680", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-08ef1546", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-93b314d4", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-63403e26", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-ada1592e", "index": 0, "category": "exception_swallow", "line": 251, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 251\n}"}
+{"case_id": "clean-aef61b19", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-18612e92", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-bb1b13de", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-ce9c9a6c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-3f17e614", "index": 0, "category": "none", "line": 272, "raw": "{\n  \"category\": \"none\",\n  \"line\": 272\n}"}
+{"case_id": "off_by_one-ef6f330d", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "resource_leak-6d21c186", "index": 0, "category": "resource_leak", "line": 206, "raw": "{\n  \"category\": \"resource_leak\",\n  \"line\": 206\n}"}
+{"case_id": "off_by_one-edf5d11c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-2029462c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-79da7adc", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-134eeacb", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-17835c0c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-cd338dcb", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-cd338dcb", "index": 1, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-9dda324c", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "null_check-b8733f54", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "wrong_operator-74fe7899", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-a1f6e887", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-97d49f24", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-c9f2d5af", "index": 0, "category": "sql_injection", "line": 42, "raw": "{\n  \"category\": \"sql_injection\",\n  \"line\": 42\n}"}
+{"case_id": "resource_leak-a818fce1", "index": 0, "category": "resource_leak", "line": 601, "raw": "{ \"category\": \"resource_leak\", \"line\": 601 }"}
+{"case_id": "wrong_operator-8d5bcd7c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-f86a9bef", "index": 0, "category": "none", "line": 63, "raw": "{ \"category\": \"none\", \"line\": 63 }"}
+{"case_id": "clean-fa70d2a6", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-a25b4df0", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-92994162", "index": 0, "category": "exception_swallow", "line": 478, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 478\n}"}
+{"case_id": "clean-4bb7ca2b", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-43987bd3", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-bc61c2b5", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-6185ed67", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-5101aecf", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-034d2538", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "null_check-db178bfc", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-16bc5f40", "index": 0, "category": "unsafe_deserialization", "line": 282, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 282\n}"}
+{"case_id": "wrong_operator-8ff13608", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-5924f57c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-3b6b9ec6", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-f0128352", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-31e9358e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-d04e15ba", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "race_condition-e816266b", "index": 0, "category": "race_condition", "line": 0, "raw": "{ \"category\": \"race_condition\", \"line\": 0 }"}
+{"case_id": "clean-67f124e6", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-3113f707", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "hardcoded_secret-215a8b9f", "index": 0, "category": "none", "line": 57, "raw": "{ \"category\": \"none\", \"line\": 57 }"}
+{"case_id": "off_by_one-24dd560e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-f49eadd8", "index": 0, "category": "unsafe_deserialization", "line": 232, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 232\n}"}
+{"case_id": "missing_await-77ca6e4a", "index": 0, "category": "none", "line": 91, "raw": "{\n  \"category\": \"none\",\n  \"line\": 91\n}"}
+{"case_id": "race_condition-23164979", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-9175bd20", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-abc931b1", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "resource_leak-69d301ab", "index": 0, "category": "resource_leak", "line": 757, "raw": "{ \"category\": \"resource_leak\", \"line\": 757 }"}
+{"case_id": "unsafe_deserialization-434f8ba3", "index": 0, "category": "unsafe_deserialization", "line": 74, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 74\n}"}
+{"case_id": "clean-7a1bbd07", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "resource_leak-fd7c5558", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "hardcoded_secret-abe1a581", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-5298e860", "index": 0, "category": "unsafe_deserialization", "line": 53, "raw": "{\n  \"category\": \"unsafe_deserialization\",\n  \"line\": 53\n}"}
+{"case_id": "missing_await-441bccf6", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "off_by_one-8b26a254", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "exception_swallow-38869d54", "index": 0, "category": "exception_swallow", "line": 170, "raw": "{\n  \"category\": \"exception_swallow\",\n  \"line\": 170\n}"}
+{"case_id": "clean-f1f9c00c", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-0eb27496", "index": 0, "category": "none", "line": 956, "raw": "{\n  \"category\": \"none\",\n  \"line\": 956\n}"}
+{"case_id": "wrong_operator-6b69a4cb", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "null_check-faccf72e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "unsafe_deserialization-64d503b1", "index": 0, "category": "unsafe_deserialization", "line": 105, "raw": "{ \"category\": \"unsafe_deserialization\", \"line\": 105 }"}
+{"case_id": "clean-c77b4a3e", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "clean-a4600121", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "missing_await-4f2ce373", "index": 0, "category": "none", "line": 0, "raw": "{\n  \"category\": \"none\",\n  \"line\": 0\n}"}
+{"case_id": "sql_injection-0d1ed148", "index": 0, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}
+{"case_id": "sql_injection-0d1ed148", "index": 1, "category": "none", "line": 0, "raw": "{ \"category\": \"none\", \"line\": 0 }"}

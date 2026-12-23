@@ -1,0 +1,20 @@
+{
+  "name": "data-actionable",
+  "model": "3b",
+  "rank": 16,
+  "modules": "all",
+  "filter": "actionable",
+  "fraction": 1.0,
+  "epochs": 1.0,
+  "model_id": "unsloth/Qwen2.5-Coder-3B-Instruct",
+  "alpha": 32,
+  "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ]
+}

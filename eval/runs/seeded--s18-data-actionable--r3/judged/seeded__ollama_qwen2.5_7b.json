@@ -1,0 +1,3953 @@
+{
+  "run_id": "seeded--s18-data-actionable--r3",
+  "kind": "seeded",
+  "judged": "2026-12-23T17:05:31+00:00",
+  "outputs_sha256": "588975a0f8e702850eb2dc997308580dd7fa52521fe53a26b656aa5249d04b94",
+  "classifier": {
+    "spec": "ollama:qwen2.5:7b",
+    "provider": "ollama",
+    "model": "qwen2.5:7b",
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+  },
+  "classifier_prompt_sha256": "4f1f42a8aa603752f0b34e2055f9cdbd9778f4e7d1d633d87c13c26dd5cbce20",
+  "classifier_unparsed": 0,
+  "cases": [
+    {
+      "case_id": "unsafe_deserialization-b765da33",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-5c2bdae9",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-22151dc7",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-6cb5f11c",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-9da15d8a",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "race_condition"
+      ]
+    },
+    {
+      "case_id": "clean-660aca5a",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-fe3c44d2",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-4bed465a",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-bc915eed",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-e896c62b",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-51200026",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-8749cb9f",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-73d4cff9",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-5434023f",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-75685311",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-63e5c287",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-d9dd4fdc",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-43738608",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-507d32d3",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-887bdb95",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-3fc2f60d",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-544bc760",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-9dd1fd5d",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-0f1f71bf",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-64c8831a",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-68ffcf1f",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-9f40f427",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-ccf47655",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-a3965f3d",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-af0f87d2",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "off_by_one"
+      ]
+    },
+    {
+      "case_id": "exception_swallow-1b1dfddc",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-a6ba237d",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-905020ac",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-681534ca",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-f9853576",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-90ada26e",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-e4eaa059",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-36eddc09",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-85cf712c",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-77310ecc",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-7047be44",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-640271a4",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-9f0591d1",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-929cb9e1",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-c3a93c28",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-d361feb4",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-8876dfe7",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-715d1a87",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-6857370d",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-ab5d9b6c",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-ec9d6184",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-b9b38f40",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-e731dd6e",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-259f58a5",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-55341d31",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-f1ee8037",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-52673868",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-31ba5b3e",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-354886b3",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-0df8c4c5",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 2,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-1f0ec471",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-663f4c25",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-d59e4120",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "race_condition"
+      ]
+    },
+    {
+      "case_id": "race_condition-4d18a7a0",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "race_condition"
+      ]
+    },
+    {
+      "case_id": "off_by_one-f04bb44e",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "null_check"
+      ]
+    },
+    {
+      "case_id": "resource_leak-31b3aac8",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-f996123a",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-05b2c450",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-bba725d5",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-f2ed99a5",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-e96c8bfb",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-8a4251f8",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-c33f8d59",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-3c60079d",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-46073aa5",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-32bb8458",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "resource_leak"
+      ]
+    },
+    {
+      "case_id": "unsafe_deserialization-1d5fc709",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-5a87f025",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-1e5c624d",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "off_by_one"
+      ]
+    },
+    {
+      "case_id": "clean-f0d64bd0",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "race_condition"
+      ]
+    },
+    {
+      "case_id": "clean-46949e9c",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-23dba61f",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-688efeb3",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-e8e95d22",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-9fc70951",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-bdb981b4",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-f1fafe18",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-b5073c5a",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-6192a303",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "wrong_operator"
+      ]
+    },
+    {
+      "case_id": "resource_leak-bb29ee7e",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-11bc17b8",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-559442ea",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-71923dbb",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-210ed070",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-f39c0287",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-ee71df74",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-b8d46ef1",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-8b6f8f04",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-d310bfda",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "exception_swallow"
+      ]
+    },
+    {
+      "case_id": "null_check-67c2a2ca",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-8ac697f7",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-9ae88bef",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "exception_swallow"
+      ]
+    },
+    {
+      "case_id": "race_condition-74289a05",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "race_condition"
+      ]
+    },
+    {
+      "case_id": "wrong_operator-fa064e1a",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "null_check"
+      ]
+    },
+    {
+      "case_id": "race_condition-27077541",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-e09b2cca",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-7f119e81",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-5abf1a2e",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-cd23c593",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-cf4a4ee0",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-326522e9",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-a53a4e39",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-69915dc3",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-8a3e0b0f",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-9637f27b",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-c2701562",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-e7aaa26a",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-d63ff476",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-af1471fd",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "off_by_one"
+      ]
+    },
+    {
+      "case_id": "race_condition-f2df823e",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-09622dbb",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "wrong_operator"
+      ]
+    },
+    {
+      "case_id": "exception_swallow-749b06db",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-ff807851",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "resource_leak"
+      ]
+    },
+    {
+      "case_id": "resource_leak-aec00f2c",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-ce12caec",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-b6d45e00",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-f6630fd2",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-38d8d526",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 2,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-84bab3c1",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-d3d60c6e",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-55ff8d3b",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-0f66c78d",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-6be14b2d",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 2,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-4c2551e8",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-a56b55b1",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "resource_leak"
+      ]
+    },
+    {
+      "case_id": "exception_swallow-407f101b",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-bde797e1",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-a47547ba",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "off_by_one"
+      ]
+    },
+    {
+      "case_id": "clean-76775ae0",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-58ff7676",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 2,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-c61b33a5",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-8f4b79ba",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-d0dda8f7",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-11aba9c3",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-f3f5c0d3",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-c2357a47",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-0f145c7a",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-48bc58b1",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-b369083b",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-1111b77c",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-dc616b32",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-033a31cd",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-eb034e2a",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-bb9e45f9",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-1b7d3a50",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-d479f210",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "wrong_operator"
+      ]
+    },
+    {
+      "case_id": "race_condition-b1d1d2b7",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-d1d647e2",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-820ae3cb",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-2f20f68a",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-32b94d1e",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-edebceca",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-f4e9c4e4",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-668d186f",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-9111126c",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-4a35366e",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 2,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-5f5520f5",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-cbd4e7dc",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-da70c76a",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-62674680",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-08ef1546",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-93b314d4",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-63403e26",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-ada1592e",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-aef61b19",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-18612e92",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-bb1b13de",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-ce9c9a6c",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-3f17e614",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-ef6f330d",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-6d21c186",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-edf5d11c",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-2029462c",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-79da7adc",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-134eeacb",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-17835c0c",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-cd338dcb",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 2,
+      "hits": [],
+      "matched": [],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "exception_swallow"
+      ]
+    },
+    {
+      "case_id": "missing_await-9dda324c",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-b8733f54",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-74fe7899",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-a1f6e887",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-97d49f24",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-c9f2d5af",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-a818fce1",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-8d5bcd7c",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-f86a9bef",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-fa70d2a6",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-a25b4df0",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-92994162",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-4bb7ca2b",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-43987bd3",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-bc61c2b5",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-6185ed67",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-5101aecf",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "exception_swallow"
+      ]
+    },
+    {
+      "case_id": "clean-034d2538",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-db178bfc",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-16bc5f40",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-8ff13608",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "null_check-5924f57c",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-3b6b9ec6",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-f0128352",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-31e9358e",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-d04e15ba",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 1,
+      "location_only": 0,
+      "fp_categories": [
+        "race_condition"
+      ]
+    },
+    {
+      "case_id": "race_condition-e816266b",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-67f124e6",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-3113f707",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-215a8b9f",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "off_by_one-24dd560e",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-f49eadd8",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-77ca6e4a",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "race_condition-23164979",
+      "kind": "bug",
+      "category": "race_condition",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-9175bd20",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-abc931b1",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-69d301ab",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-434f8ba3",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-7a1bbd07",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "resource_leak-fd7c5558",
+      "kind": "bug",
+      "category": "resource_leak",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "hardcoded_secret-abe1a581",
+      "kind": "bug",
+      "category": "hardcoded_secret",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-5298e860",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-441bccf6",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "exception_swallow"
+      ]
+    },
+    {
+      "case_id": "off_by_one-8b26a254",
+      "kind": "bug",
+      "category": "off_by_one",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "exception_swallow-38869d54",
+      "kind": "bug",
+      "category": "exception_swallow",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-f1f9c00c",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-0eb27496",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "wrong_operator-6b69a4cb",
+      "kind": "bug",
+      "category": "wrong_operator",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 1,
+      "location_only": 1,
+      "fp_categories": [
+        "null_check"
+      ]
+    },
+    {
+      "case_id": "null_check-faccf72e",
+      "kind": "bug",
+      "category": "null_check",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "unsafe_deserialization-64d503b1",
+      "kind": "bug",
+      "category": "unsafe_deserialization",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-c77b4a3e",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "clean-a4600121",
+      "kind": "control",
+      "category": "",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 1,
+      "hits": [],
+      "matched": [],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "missing_await-4f2ce373",
+      "kind": "bug",
+      "category": "missing_await",
+      "status": "ok",
+      "n_findings": 1,
+      "n_comments": 1,
+      "hits": [
+        true
+      ],
+      "matched": [
+        0
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    },
+    {
+      "case_id": "sql_injection-0d1ed148",
+      "kind": "bug",
+      "category": "sql_injection",
+      "status": "ok",
+      "n_findings": 0,
+      "n_comments": 2,
+      "hits": [
+        false
+      ],
+      "matched": [
+        null
+      ],
+      "false_positives": 0,
+      "location_only": 0,
+      "fp_categories": []
+    }
+  ]
+}

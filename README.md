@@ -209,6 +209,18 @@ overfitting. The served model is the final one (step 2,488). The loss is higher
 than v1's because v2's comments are longer and more varied, so the two are not
 comparable.
 
+### Ablations (S18)
+
+Ten arms, one factor changed at a time (rank 8/16/32, attention-only layers,
+actionable-only or acted-on-only comments, 25/50/100% of the data, 1.5B/3B/7B
+base), each trained once for 1 epoch and run three times on the seeded suite.
+No arm beats its untuned base model on the seeded bugs, and a larger base loses
+more to fine-tuning (7B: F1 0.82 untuned, 0.40 tuned). Training on actionable
+comments only is the one change that raises recall over the reference (+0.05);
+rank, layers and data size are within noise, and a Q8_0 base scores the same as
+Q4_K_M at 1.5x the memory. Full tables, intervals and the
+data-size chart: [docs/ablations.md](docs/ablations.md).
+
 ---
 
 ## Serving
