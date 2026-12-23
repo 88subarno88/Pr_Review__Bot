@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" font-family="sans-serif" font-size="12">
+<rect width="560" height="360" fill="white"/>
+<line x1="56" y1="312.0" x2="450" y2="312.0" stroke="#eee"/>
+<text x="50" y="316.0" text-anchor="end">0.0</text>
+<line x1="56" y1="253.6" x2="450" y2="253.6" stroke="#eee"/>
+<text x="50" y="257.6" text-anchor="end">0.2</text>
+<line x1="56" y1="195.2" x2="450" y2="195.2" stroke="#eee"/>
+<text x="50" y="199.2" text-anchor="end">0.4</text>
+<line x1="56" y1="136.8" x2="450" y2="136.8" stroke="#eee"/>
+<text x="50" y="140.8" text-anchor="end">0.6</text>
+<line x1="56" y1="78.4" x2="450" y2="78.4" stroke="#eee"/>
+<text x="50" y="82.4" text-anchor="end">0.8</text>
+<line x1="56" y1="20.0" x2="450" y2="20.0" stroke="#eee"/>
+<text x="50" y="24.0" text-anchor="end">1.0</text>
+<text x="56.0" y="328" text-anchor="middle">untuned</text>
+<text x="154.5" y="328" text-anchor="middle">25%</text>
+<text x="253.0" y="328" text-anchor="middle">50%</text>
+<text x="450.0" y="328" text-anchor="middle">100%</text>
+<line x1="56" y1="312" x2="450" y2="312" stroke="#888"/>
+<text x="253.0" y="352" text-anchor="middle">Share of the training data (3B, 1 epoch)</text>
+<text x="14" y="166.0" text-anchor="middle" transform="rotate(-90 14 166.0)">Score</text>
+<polyline points="56.0,115.8 154.5,226.0 253.0,231.7 450.0,211.6" fill="none" stroke="#2a6fdb" stroke-width="2"/>
+<line x1="56.0" y1="131.8" x2="56.0" y2="99.3" stroke="#2a6fdb" stroke-width="1"/>
+<circle cx="56.0" cy="115.8" r="4" fill="#2a6fdb"/>
+<line x1="154.5" y1="240.9" x2="154.5" y2="210.5" stroke="#2a6fdb" stroke-width="1"/>
+<circle cx="154.5" cy="226.0" r="4" fill="#2a6fdb"/>
+<line x1="253.0" y1="245.1" x2="253.0" y2="217.2" stroke="#2a6fdb" stroke-width="1"/>
+<circle cx="253.0" cy="231.7" r="4" fill="#2a6fdb"/>
+<line x1="450.0" y1="225.5" x2="450.0" y2="196.1" stroke="#2a6fdb" stroke-width="1"/>
+<circle cx="450.0" cy="211.6" r="4" fill="#2a6fdb"/>
+<line x1="464" y1="30" x2="482" y2="30" stroke="#2a6fdb" stroke-width="2"/>
+<text x="488" y="34">Recall</text>
+<polyline points="56.0,88.6 154.5,185.8 253.0,192.5 450.0,173.6" fill="none" stroke="#d1495b" stroke-width="2"/>
+<line x1="56.0" y1="101.5" x2="56.0" y2="75.7" stroke="#d1495b" stroke-width="1"/>
+<circle cx="56.0" cy="88.6" r="4" fill="#d1495b"/>
+<line x1="154.5" y1="204.1" x2="154.5" y2="167.6" stroke="#d1495b" stroke-width="1"/>
+<circle cx="154.5" cy="185.8" r="4" fill="#d1495b"/>
+<line x1="253.0" y1="209.1" x2="253.0" y2="175.5" stroke="#d1495b" stroke-width="1"/>
+<circle cx="253.0" cy="192.5" r="4" fill="#d1495b"/>
+<line x1="450.0" y1="189.9" x2="450.0" y2="157.3" stroke="#d1495b" stroke-width="1"/>
+<circle cx="450.0" cy="173.6" r="4" fill="#d1495b"/>
+<line x1="464" y1="50" x2="482" y2="50" stroke="#d1495b" stroke-width="2"/>
+<text x="488" y="54">F1</text>
+</svg>

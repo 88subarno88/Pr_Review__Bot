@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Fine-tuning ablations (S18): ten one-factor arms (`finetune/src/arms.py`)
+  trained in one Kaggle run (`finetune/S18_kaggle.ipynb`, `run_arms.py`), each
+  adapter uploaded to the Hub as it finishes. The arms run in the eval as LoRA
+  adapters on llama-server (`finetune/serve_arms.sh`; Ollama no longer loads
+  adapters), checked against the expected base and adapter, next to the untuned
+  base of each size. `python -m eval.ablations` writes `docs/ablations.md`: no
+  arm beats its untuned base on seeded bugs, larger bases lose more, and
+  actionable-only data is the one change that helps; Q8_0 is no better than
+  Q4_K_M.
+
 ## 1.0.0 — 2026-12-22: Shipped
 
 - Observability and feedback (S17): OpenTelemetry traces (`review/obs.py`), one

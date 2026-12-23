@@ -94,5 +94,5 @@ def test_trained_text_keeps_only_unmasked_tokens():
 
 def test_train_can_resume_and_keeps_v1_hyperparameters():
     args = train.parse_args(["--out", "x", "--resume"])
-    assert args.resume and args.epochs == 2
+    assert args.resume and train.settings(args)["epochs"] == 2
     assert not train.parse_args(["--out", "x"]).resume

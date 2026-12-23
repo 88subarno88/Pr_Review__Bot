@@ -6,6 +6,7 @@ exactly what produced it. Judges and classifiers are given as specs:
 OPENAI_API_KEY from the environment).
 """
 
+import hashlib
 import json
 import os
 import re
@@ -29,7 +30,7 @@ from review.backends import (
     OpenAICompatBackend,
 )
 from review.findings import REVIEW_SCHEMA
-from review.http import ProviderError
+from review.http import ProviderError, post_json
 from review.prompting import (
     LOCAL_OPTIONS,
     LOCAL_SYSTEM_PROMPT,
@@ -133,6 +134,60 @@ SYSTEMS = {
     },
     # Any OpenAI-compatible server: OPENAI_BASE_URL, OPENAI_MODEL, OPENAI_API_KEY.
     "openai": {"backend": "openai", "model": None, "free_text": False},
+}
+
+# S18: the ablation arms (finetune/src/arms.py), each a LoRA adapter on the same Q4
+# base GGUF that Ollama serves, run by llama.cpp's llama-server (Ollama no longer
+# loads adapters). `s18-none-<size>` is the base model on that server, no adapter.
+S18_ARMS = {
+    "ref": "3b",
+    "data-actionable": "3b",
+    "data-changed": "3b",
+    "r8": "3b",
+    "r32": "3b",
+    "attention": "3b",
+    "size-25": "3b",
+    "size-50": "3b",
+    "base-1.5b": "1.5b",
+    "base-7b": "7b",
+}
+for _arm, _size in S18_ARMS.items():
+    SYSTEMS[f"s18-{_arm}"] = {
+        "backend": "local",
+        "server": "llamacpp",
+        "base": f"qwen2.5-coder:{_size}",
+        "adapter": _arm,
+        "free_text": True,
+    }
+for _size in ("1.5b", "3b", "7b"):
+    SYSTEMS[f"s18-none-{_size}"] = {
+        "backend": "local",
+        "server": "llamacpp",
+        "base": f"qwen2.5-coder:{_size}",
+        "adapter": None,
+        "free_text": True,
+    }
+# The quantization arm: ref's adapter, and no adapter, on the Q8_0 3B base.
+Q8_BASE = "qwen2.5-coder:3b-instruct-q8_0"
+for _name, _adapter in (("s18-ref-q8", "ref"), ("s18-none-3b-q8", None)):
+    SYSTEMS[_name] = {
+        "backend": "local",
+        "server": "llamacpp",
+        "base": Q8_BASE,
+        "adapter": _adapter,
+        "free_text": True,
+    }
+LLAMACPP_URL = "http://localhost:8099"
+# LOCAL_OPTIONS in llama-server's names, plus Ollama's sampling defaults where
+# llama-server's differ (top_p 0.9, no min_p), so a request samples as it would on Ollama.
+LLAMACPP_OPTIONS = {
+    "temperature": LOCAL_OPTIONS["temperature"],
+    "n_predict": LOCAL_OPTIONS["num_predict"],
+    "repeat_penalty": LOCAL_OPTIONS["repeat_penalty"],
+    "repeat_last_n": 64,
+    "top_k": 40,
+    "top_p": 0.9,
+    "min_p": 0.0,
 }
 
 FEWSHOT_SOURCE = DATA / "v2" / "train.jsonl"
@@ -302,6 +357,77 @@ class GeminiHunkBackend(LocalBackend):
         return self.gemini.complete(LOCAL_SYSTEM_PROMPT, user_turn(hunk), schema=None)
 
 
+def ollama_blob(model: str, url: str | None = None) -> str | None:
+    """The GGUF file Ollama serves for a model (the FROM line of its Modelfile)."""
+    url = (url or os.environ.get("OLLAMA_URL", OLLAMA_URL)).rstrip("/")
+    try:
+        modelfile = httpx.post(f"{url}/api/show", json={"model": model}, timeout=10).json()
+    except (httpx.HTTPError, ValueError):
+        return None
+    found = re.search(r"^FROM (\S+)", modelfile.get("modelfile", ""), re.M)
+    return found.group(1) if found else None
+
+
+class LlamaCppBackend(LocalBackend):
+    """An S18 arm on llama-server: the local model's prompt and limits, one comment per hunk.
+
+    The server runs the arm's base GGUF with every adapter loaded and none applied
+    (`--lora-init-without-apply`); each request turns on this arm's adapter only, or
+    none for `adapter=None`. It refuses to run if the server has a different base
+    model or lacks the adapter, so a run can't silently score the wrong weights.
+    """
+
+    name = "llamacpp"
+
+    def __init__(self, url: str, base: str, adapter: str | None, *, base_path=None, **kwargs):
+        super().__init__(url, f"{base}+{adapter}" if adapter else base, **kwargs)
+        self.base, self.adapter = base, adapter
+        self.base_path = base_path if base_path is not None else ollama_blob(base)
+        self._lora: list[dict] | None = None
+
+    @property
+    def label(self) -> str:
+        with_adapter = f"the S18 {self.adapter!r} adapter" if self.adapter else "no adapter"
+        return f"{self.base} with {with_adapter} (llama-server)"
+
+    def server(self) -> dict:
+        """The weights the server runs, checked against this arm's."""
+        props = self.client.get(f"{self.url}/props").json()
+        loaded = self.client.get(f"{self.url}/lora-adapters").json()
+        if not self.base_path or props.get("model_path") != self.base_path:
+            raise SystemExit(
+                f"Error: llama-server at {self.url} runs {props.get('model_path')!r}, "
+                f"not {self.base}'s GGUF ({self.base_path!r})."
+            )
+        ours = [a for a in loaded if Path(a["path"]).name == f"{self.adapter}.lora.gguf"]
+        if self.adapter and len(ours) != 1:
+            raise SystemExit(f"Error: llama-server has no {self.adapter}.lora.gguf loaded.")
+        return {"model_path": props["model_path"], "adapter": ours[0]["path"] if ours else None}
+
+    def lora(self) -> list[dict]:
+        if self._lora is None:
+            adapter = self.server()["adapter"]
+            loaded = self.client.get(f"{self.url}/lora-adapters").json()
+            self._lora = [
+                {"id": a["id"], "scale": 1.0 if a["path"] == adapter else 0.0} for a in loaded
+            ]
+        return self._lora
+
+    def generate(self, hunk: str) -> Completion:
+        payload = {"prompt": self.prompt(hunk), "lora": self.lora(), **LLAMACPP_OPTIONS}
+        data = post_json(self.client, f"{self.url}/completion", payload, sleep=self.sleep)
+        text, tokens_in = data.get("content", ""), data.get("tokens_evaluated", 0)
+        return Completion(text, tokens_in, data.get("tokens_predicted", 0))
+
+
+def file_sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return f"sha256:{h.hexdigest()}"
+
+
 def load_shots(n: int) -> list[dict]:
     with open(FEWSHOT_SOURCE) as f:
         return pick_fewshot([json.loads(line) for line in f], n)
@@ -324,6 +450,9 @@ def make_system(name: str):
 
 
 def make_system_spec(spec: dict):
+    if spec.get("server") == "llamacpp":
+        url = os.environ.get("LLAMACPP_URL", LLAMACPP_URL)
+        return LlamaCppBackend(url, spec["base"], spec["adapter"])
     if spec["backend"] == "local":
         url = os.environ.get("OLLAMA_URL", OLLAMA_URL)
         if spec.get("shots"):
@@ -377,7 +506,14 @@ def system_info(name: str, backend) -> dict:
         info["checked"] = checked
         if not checked.get("reviewer_context", True):
             info["context"] = "diff only; the verifier also sees retrieved code"
-    if info["backend"] == "local":
+    if isinstance(backend, LlamaCppBackend):
+        weights = backend.server()
+        info |= {"options": LLAMACPP_OPTIONS, "temperature": LLAMACPP_OPTIONS["temperature"]}
+        info |= {"server": "llama-server", "shots": 0, "base": backend.base}
+        info["digest"] = file_sha256(weights["model_path"])
+        info["adapter"] = backend.adapter
+        info["adapter_digest"] = weights["adapter"] and file_sha256(weights["adapter"])
+    elif info["backend"] == "local":
         info |= {"options": LOCAL_OPTIONS, "temperature": LOCAL_OPTIONS["temperature"]}
         info["shots"] = spec.get("shots", 0)
         info["digest"] = ollama_digest(model)
