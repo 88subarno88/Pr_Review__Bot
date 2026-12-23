@@ -23,7 +23,10 @@ MODULES = {
 # Comment types that ask for a change to the code (S6's labels); the rest are
 # questions, style and nits.
 ACTIONABLE = {"bug", "security", "performance", "design"}
-FILTERS = ("all", "actionable", "changed")
+FILTERS = ("all", "actionable", "changed", "teacher-bug")
+# Data sets under finetune/data: v2's human comments, or S19's teacher comments
+# (data/distill.py), the same hunks with the 7B teacher's comment as the target.
+DATA = ("v2", "distill")
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,7 @@ class Arm:
     filter: str = "all"
     fraction: float = 1.0
     epochs: float = 1.0
+    data: str = "v2"
 
     @property
     def alpha(self) -> int:
@@ -63,6 +67,9 @@ ARMS = {
         replace(REF, name="size-50", fraction=0.5),
         replace(REF, name="base-1.5b", model="1.5b"),
         replace(REF, name="base-7b", model="7b"),
+        # S19: the student, distilled from the 7B teacher's comments.
+        replace(REF, name="distill", data="distill"),
+        replace(REF, name="distill-bugs", data="distill", filter="teacher-bug"),
     ]
 }
 
@@ -74,6 +81,8 @@ def keep(row: dict, filter: str) -> bool:
         return row.get("comment_type") in ACTIONABLE
     if filter == "changed":
         return bool(row.get("changed_after_comment"))
+    if filter == "teacher-bug":  # the teacher's comment names one of the ten bug types
+        return row.get("teacher_category") is not None
     raise ValueError(f"unknown filter {filter!r}; use one of {FILTERS}")
 
 

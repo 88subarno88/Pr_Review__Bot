@@ -221,7 +221,7 @@ PRICES = json.loads((Path(__file__).parent / "prices.json").read_text())["models
 
 def price_of(system: dict) -> dict | None:
     """$ per million tokens for a run's system; local models are free."""
-    if system.get("backend") == "local":
+    if system.get("backend") in ("local", "ollama-json"):
         return {"input": 0.0, "output": 0.0}
     return PRICES.get(system.get("model"))
 

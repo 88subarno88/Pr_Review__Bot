@@ -95,6 +95,7 @@ def output_row(case: Case, result: ReviewResult | None, error: str | None, laten
         "trace": result.trace or None,  # the agent's steps and every tool call (S13)
         # Findings before the threshold, with votes, verdict and score (S14).
         "candidates": result.candidates or None,
+        "confidence": result.confidence,  # the local model's, for S19's router
         "errors": result.errors,
         "latency_s": round(latency, 3),
         "calls": usage.calls,

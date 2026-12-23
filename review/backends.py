@@ -60,6 +60,9 @@ class Completion:
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float | None = None
+    # Mean log-probability of the reply's tokens, if the server returned them (S19's
+    # confidence signal: closer to 0 is surer).
+    logprob: float | None = None
 
 
 class ReviewBackend(Protocol):
@@ -272,6 +275,12 @@ def clean_comment(text: str) -> str:
     return "\n".join(p for p in parts if p)
 
 
+def mean_logprob(tokens: list[dict] | None) -> float | None:
+    """The mean of Ollama's per-token log-probabilities, or None without them."""
+    values = [t["logprob"] for t in tokens or [] if "logprob" in t]
+    return sum(values) / len(values) if values else None
+
+
 def hunk_finding(path: str, hunk: str, reply: str) -> Finding | None:
     """The local model's reply as a finding spanning the hunk, or None if it said nothing.
 
@@ -330,11 +339,15 @@ class LocalBackend:
             "prompt": self.prompt(hunk),
             "raw": True,
             "stream": False,
+            "logprobs": True,  # sampling is unchanged; they are the router's signal
             "options": LOCAL_OPTIONS,
         }
         data = post_json(self.client, f"{self.url}/api/generate", payload, sleep=self.sleep)
         return Completion(
-            data.get("response", ""), data.get("prompt_eval_count", 0), data.get("eval_count", 0)
+            data.get("response", ""),
+            data.get("prompt_eval_count", 0),
+            data.get("eval_count", 0),
+            logprob=mean_logprob(data.get("logprobs")),
         )
 
     def review(self, request: ReviewRequest) -> ReviewResult:
@@ -357,6 +370,9 @@ class LocalBackend:
                     reply = self.generate(hunk)
                     result.usage.add(reply.input_tokens, reply.output_tokens, reply.cost_usd)
                     result.raw.append(reply.text)
+                    if reply.logprob is not None:  # the PR is as sure as its least sure hunk
+                        known = result.confidence if result.confidence is not None else 0.0
+                        result.confidence = min(known, reply.logprob)
                     finding = hunk_finding(f.path, hunk, reply.text)
                     if finding:
                         result.findings.append(finding)

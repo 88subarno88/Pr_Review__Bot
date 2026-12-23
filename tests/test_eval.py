@@ -572,7 +572,14 @@ def test_legacy_outputs_reproduce_the_s3_copy_rate(tmp_path):
 
 def test_every_system_has_a_backend_and_free_text_flag():
     for name, spec in systems.SYSTEMS.items():
-        assert spec["backend"] in {"local", "gemini", "openai", "claude-code", "analyzers"}, name
+        assert spec["backend"] in {
+            "local",
+            "gemini",
+            "openai",
+            "ollama-json",
+            "claude-code",
+            "analyzers",
+        }, name
         assert isinstance(spec["free_text"], bool), name
 
 

@@ -1,0 +1,9 @@
+# S19's student: ollama create pr-reviewer-distill -f Modelfile.distill
+# The merged GGUF is distill.Q4_K_M.gguf on the Hub repo Ssubarno/pr-reviewer-ablations
+# (finetune/src/run_arms.py); download it into gguf/. No SYSTEM or TEMPLATE, as
+# for v1.1: the bot and the eval send the complete raw training prompt.
+FROM ./gguf/distill.Q4_K_M.gguf
+PARAMETER temperature 0.2
+PARAMETER num_predict 100
+PARAMETER repeat_penalty 1.2
+PARAMETER stop "<|im_end|>"

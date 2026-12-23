@@ -18,6 +18,9 @@ finetune/adapters/
 finetune/data/raw/
 # Resume cache of label_comments.py; the labels are in the split files.
 finetune/data/v2/labels.jsonl
+# Resume caches of distill.py; the teacher's comments and labels are in distill/{train,val}.jsonl.
+finetune/data/distill/teacher.jsonl
+finetune/data/distill/labels.jsonl
 finetune/results/preds_cache.json
 
 # Clones of the benchmark seed repos (python -m bench.build fetches them).
