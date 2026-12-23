@@ -77,6 +77,11 @@ def parse_args(argv=None):
     p.add_argument("--push", metavar="REPO", help="upload GGUFs to this Hub repo (HF_TOKEN)")
     p.add_argument("--wandb", action="store_true", help="log to Weights & Biases")
     p.add_argument("--resume", action="store_true", help="continue from the last checkpoint")
+    p.add_argument(
+        "--export-only",
+        action="store_true",
+        help="skip training: load the adapter saved in --out and export its GGUFs",
+    )
     return p.parse_args(argv)
 
 
@@ -97,6 +102,8 @@ def main(argv=None):
     arm = arms.ARMS[args.arm] if args.arm else None
     model_id, rank, alpha, modules, epochs = settings(args).values()
     name = args.arm or args.out.name
+    if args.export_only:
+        return export_saved(name, args)
     args.out.mkdir(parents=True, exist_ok=True)
     if arm:
         (args.out / "arm.json").write_text(json.dumps(arm.describe(), indent=2) + "\n")
@@ -181,24 +188,57 @@ def main(argv=None):
         shutil.rmtree(args.out / "checkpoints", ignore_errors=True)
 
 
+def find_ggufs(roots: list[Path], since: float) -> list[Path]:
+    """GGUF files written after `since` under any of `roots`.
+
+    Unsloth's output folder has changed between versions (the given directory,
+    or a sibling `<dir>_gguf`), so look in all the likely places.
+    """
+    found = set()
+    for root in roots:
+        if root.is_dir():
+            found.update(p for p in root.rglob("*.gguf") if p.stat().st_mtime >= since)
+    return sorted(found)
+
+
 def export_gguf(model, tokenizer, name: str, args) -> None:
+    import time
+
     out = args.gguf_dir or args.out / "gguf"
+    start = time.time() - 1
     model.save_pretrained_gguf(str(out), tokenizer, quantization_method=args.quant)
-    files = sorted(Path(out).rglob("*.gguf"))
+    roots = [out, Path(f"{out}_gguf"), Path.cwd()]  # not /content: Drive is mounted there
+    files = find_ggufs(roots, start)
+    print("GGUFs written:", *files, sep="\n  ")
     if not args.push:
-        print("GGUFs:", *files, sep="\n  ")
         return
+    picked = [(path, gguf_name(name, path, args.quant)) for path in files]
+    picked = [(path, target) for path, target in picked if target]
+    missing = {f"{name}.{q.upper()}.gguf" for q in args.quant} - {t for _, t in picked}
+    if missing:
+        # Keep everything on disk so nothing is lost; the run can be exported again.
+        raise RuntimeError(f"no file found for {sorted(missing)}; written: {files}")
     from huggingface_hub import HfApi
 
     api = HfApi(token=os.environ.get("HF_TOKEN"))
     api.create_repo(args.push, private=True, exist_ok=True)
-    for path in files:
-        target = gguf_name(name, path, args.quant)
-        if target is None:
-            continue
+    for path, target in picked:
         api.upload_file(path_or_fileobj=str(path), path_in_repo=target, repo_id=args.push)
         print(f"uploaded {target} to {args.push}")
-    shutil.rmtree(out, ignore_errors=True)  # the merged weights are large; the Hub has them
+    for path in {out, Path(f"{out}_gguf")}:  # the merged weights are large; the Hub has them
+        shutil.rmtree(path, ignore_errors=True)
+
+
+def export_saved(name: str, args) -> None:
+    """Export GGUFs from an adapter already saved in --out (no training)."""
+    from unsloth import FastLanguageModel
+
+    if not (args.out / "adapter_config.json").exists():
+        raise SystemExit(f"no adapter in {args.out}; train this arm first")
+    model, tokenizer = FastLanguageModel.from_pretrained(
+        str(args.out), max_seq_length=config.MAX_SEQ_LEN, load_in_4bit=True
+    )
+    export_gguf(model, tokenizer, name, args)
 
 
 if __name__ == "__main__":

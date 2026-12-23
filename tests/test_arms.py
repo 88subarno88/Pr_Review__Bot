@@ -76,3 +76,20 @@ def test_gguf_names():
     assert train.gguf_name("r8", Path("unsloth.Q4_K_M.gguf"), wanted) == "r8.Q4_K_M.gguf"
     assert train.gguf_name("ref", Path("model-q8_0.gguf"), wanted) == "ref.Q8_0.gguf"
     assert train.gguf_name("ref", Path("unsloth.F16.gguf"), wanted) is None
+
+
+def test_find_ggufs_looks_beside_the_folder_and_skips_old_files(tmp_path):
+    import os
+
+    out = tmp_path / "gguf"
+    (tmp_path / "gguf_gguf").mkdir()
+    new = tmp_path / "gguf_gguf" / "unsloth.Q4_K_M.gguf"
+    new.write_text("x")
+    old = tmp_path / "old.Q4_K_M.gguf"
+    old.write_text("x")
+    os.utime(old, (0, 0))
+    assert train.find_ggufs([out, tmp_path / "gguf_gguf", tmp_path], since=1) == [new]
+
+
+def test_export_only_flag():
+    assert train.parse_args(["--out", "x", "--arm", "ref", "--export-only"]).export_only
