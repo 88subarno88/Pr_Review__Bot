@@ -1,0 +1,36 @@
+{
+  "teacher": {
+    "model": "qwen2.5-coder:7b",
+    "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+    "options": {
+      "temperature": 0.2,
+      "num_predict": 100,
+      "repeat_penalty": 1.2
+    }
+  },
+  "system_prompt_sha256": "35a1d3524218a6933c90c4ec1a649ad8397f1cd3fd441ea385246fed52211781",
+  "classifier": {
+    "spec": "ollama:qwen2.5:7b",
+    "provider": "ollama",
+    "model": "qwen2.5:7b",
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+  },
+  "splits": {
+    "train": {
+      "rows": 9950,
+      "said_nothing": 0,
+      "unparsed": 0,
+      "kept": 9950,
+      "bug_comments": 430,
+      "sha256": "e1c05bdd52a3c8fa7ce6a75bb913c7dce2c33c31950aa6a89000003aa0601b2e"
+    },
+    "val": {
+      "rows": 1165,
+      "said_nothing": 0,
+      "unparsed": 0,
+      "kept": 1165,
+      "bug_comments": 42,
+      "sha256": "bda2953ad421b9a321ec3bcd91c65a69630089cf97bfe24624cf531e444a17bb"
+    }
+  }
+}

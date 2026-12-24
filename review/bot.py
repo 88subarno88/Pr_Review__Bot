@@ -96,6 +96,15 @@ def main():
         if not isinstance(json_backend, JsonBackend) or os.environ.get("AGENT"):
             raise SystemExit("Error: ANALYZERS=1 needs a JSON backend (gemini or openai).")
         backend = WithAnalyzers(backend)
+    if os.environ.get("ROUTE_BELOW"):
+        # S19: the local model first, this backend only for PRs it is unsure of.
+        from review.backends import LOCAL_MODEL, OLLAMA_URL, LocalBackend
+        from review.router import Router
+
+        local = LocalBackend(
+            os.environ.get("OLLAMA_URL", OLLAMA_URL), os.environ.get("LOCAL_MODEL", LOCAL_MODEL)
+        )
+        backend = Router(local, backend, float(os.environ["ROUTE_BELOW"]))
 
     gh = Github(os.environ["GITHUB_TOKEN"])
     repo = gh.get_repo(os.environ["REPO_NAME"])

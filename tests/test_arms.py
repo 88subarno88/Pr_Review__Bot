@@ -17,14 +17,22 @@ def rows():
 
 
 def test_each_arm_changes_one_thing_from_the_reference():
-    ref = arms.REF.describe()
+    # distill-bugs is S19's filter on the distilled data, so it is compared to distill.
     for arm in arms.ARMS.values():
+        base = arms.ARMS["distill" if arm.name == "distill-bugs" else "ref"].describe()
         changed = {
             k
             for k, v in arm.describe().items()
-            if v != ref[k] and k not in ("name", "alpha", "model_id", "target_modules")
+            if v != base[k] and k not in ("name", "alpha", "model_id", "target_modules")
         }
         assert len(changed) == (0 if arm is arms.REF else 1), arm.name
+
+
+def test_teacher_bug_filter_keeps_rows_the_teacher_labelled():
+    rows = [{"teacher_category": "sql_injection"}, {"teacher_category": None}, {}]
+    assert arms.select(rows, arms.ARMS["distill-bugs"]) == [0]
+    assert arms.ARMS["distill"].data == arms.ARMS["distill-bugs"].data == "distill"
+    assert set(a.data for a in arms.ARMS.values()) <= set(arms.DATA)
 
 
 def test_reference_is_v11_recipe_for_one_epoch():

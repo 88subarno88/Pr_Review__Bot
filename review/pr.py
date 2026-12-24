@@ -77,6 +77,9 @@ class ReviewResult:
     # Every finding before the confidence threshold, with its votes, verdict and
     # score (review.verify); empty when no check ran.
     candidates: list[dict] = field(default_factory=list)
+    # The local model's confidence: the lowest mean token log-probability over its
+    # hunks (S19's router escalates below a threshold); None if not measured.
+    confidence: float | None = None
 
 
 def approx_tokens(text: str) -> int:

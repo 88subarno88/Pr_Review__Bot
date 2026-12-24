@@ -1,4 +1,4 @@
-"""Train every S18 arm in one go, uploading each adapter to the Hub as it finishes.
+"""Train every S18 and S19 arm in one go, uploading each adapter to the Hub as it finishes.
 
 Made for a Kaggle background run (finetune/S18_kaggle.ipynb), which may last up
 to 12 hours. Run it again after a stop and it skips the arms already on the Hub
@@ -22,6 +22,8 @@ REPO = "Ssubarno/pr-reviewer-ablations"
 # Cheapest first, so a stop loses the least; ref and r8 last, as they were
 # already trained once on Colab (their adapters are in Drive).
 ORDER = [
+    "distill-bugs",
+    "distill",
     "size-25",
     "data-actionable",
     "size-50",
@@ -34,6 +36,9 @@ ORDER = [
     "r8",
 ]
 NEEDED = ("adapter_config.json", "adapter_model.safetensors", "log_history.json")
+# S19's students are served by Ollama, which no longer loads adapters, so they also
+# get a merged Q4_K_M GGUF (<arm>.Q4_K_M.gguf at the repo's root).
+GGUF_ARMS = ("distill", "distill-bugs")
 TRAIN = Path(__file__).with_name("train.py")
 
 assert sorted(ORDER) == sorted(arms.ARMS)
@@ -97,6 +102,11 @@ def main(argv=None) -> int:
             continue
         upload(api, args.repo, arm, out)
         print(f"=== {arm}: done in {(time.time() - start) / 60:.0f} min, uploaded", flush=True)
+        if arm in GGUF_ARMS:  # after the upload, so a failed export loses no adapter
+            export = [*cmd[:2], "--arm", arm, "--out", str(out), "--export-only"]
+            if subprocess.run([*export, "--push", args.repo]).returncode != 0:
+                print(f"=== {arm}: GGUF export FAILED; the adapter is on the Hub", flush=True)
+                failed.append(f"{arm} (GGUF)")
 
     left = todo(args.arms, done_on_hub(api, args.repo))
     print(f"\nnot on the Hub yet: {' '.join(left) or 'none'}", flush=True)

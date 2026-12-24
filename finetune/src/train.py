@@ -67,7 +67,7 @@ def gguf_name(arm: str, path: Path, wanted: list[str]) -> str | None:
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--out", type=Path, required=True, help="where to save the LoRA adapter")
-    p.add_argument("--data", type=Path, default=config.FINETUNE_DIR / "data" / "v2")
+    p.add_argument("--data", type=Path, help="default data/v2, or the arm's data set")
     p.add_argument("--arm", choices=sorted(arms.ARMS), help="an S18 ablation arm")
     p.add_argument("--epochs", type=float, help=f"default {config.EPOCHS}, or the arm's")
     p.add_argument("--max-steps", type=int, default=-1, help="for a quick smoke run")
@@ -132,7 +132,8 @@ def main(argv=None):
         random_state=config.SEED,
     )
 
-    files = {"train": str(args.data / "train.jsonl"), "validation": str(args.data / "val.jsonl")}
+    data_dir = args.data or config.FINETUNE_DIR / "data" / (arm.data if arm else "v2")
+    files = {"train": str(data_dir / "train.jsonl"), "validation": str(data_dir / "val.jsonl")}
     data = load_dataset("json", data_files=files)
     if arm:
         data["train"] = data["train"].select(arms.select(data["train"].to_list(), arm))

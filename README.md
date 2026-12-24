@@ -221,6 +221,47 @@ rank, layers and data size are within noise, and a Q8_0 base scores the same as
 Q4_K_M at 1.5x the memory. Full tables, intervals and the
 data-size chart: [docs/ablations.md](docs/ablations.md).
 
+### Distillation and the router (S19)
+
+Human review comments teach the 3B to write like a reviewer, not to find bugs
+(S18). So S19 trains it on a teacher's comments instead:
+
+1. **Teacher:** untuned Qwen2.5-Coder-7B (Apache 2.0) reviews all 11,115 train
+   and val hunks (`finetune/data/distill.py`). Its free-text comments find more
+   seeded bugs (recall 0.75) than its JSON findings (0.57), so the students learn
+   the free text.
+2. **Labels:** `qwen2.5:7b` tags each teacher comment with a bug type, or none
+   (430 of 9,950 train comments name a bug).
+3. **Students** (3B, 1 epoch, one Kaggle run, `finetune/S19_kaggle.ipynb`):
+   `distill` on every teacher comment, `distill-bugs` on the bug comments only.
+
+| Model (seeded suite, 3 runs) | Recall | Precision | F1 |
+|---|---|---|---|
+| 3B untuned | 0.67 [0.61, 0.73] | 0.87 | 0.76 |
+| 3B `distill` | 0.66 [0.59, 0.72] | 0.91 | 0.76 |
+| 3B `distill-bugs` | **0.73 [0.67, 0.78]** | 0.90 | 0.80 |
+| 7B teacher (untuned) | 0.75 [0.69, 0.81] | 0.91 | 0.82 |
+| Claude Haiku (whole PR) | 0.90 [0.86, 0.94] | 0.73 | 0.81 |
+
+`distill-bugs` is the first fine-tune that beats the untuned 3B (+0.06 recall,
+paired p 0.016). It reaches 97% of the teacher's recall at the 3B's size and
+speed (0.4 s per hunk). Training on every teacher comment changes nothing.
+
+**Router** (`review/router.py`): review with the local student first, and send
+the PR to the frontier model only when the student is unsure. The bot measures
+how unsure the student is by the mean token log-probability of its replies. On
+the seeded suite, escalating the 40% least-confident PRs to Haiku gives recall
+0.86 [0.82, 0.90], against 0.90 for Haiku alone, at 58% lower cost ($0.0004 per
+PR). The paired difference there (-0.04, p 0.066) is not significant, but it is
+not shown to be zero either. Escalating 30% costs 68% less, but recall falls
+0.07 (p 0.006).
+
+![Recall against $ per PR as the escalated share grows](docs/router.svg)
+
+Log-probability, rerun agreement and a logistic model on diff size rank the
+student's failures about equally well (AUROC 0.63–0.67). Each one clearly beats
+random escalation. Full tables: [docs/router.md](docs/router.md).
+
 ---
 
 ## Serving
@@ -285,6 +326,10 @@ SAMPLES=3 MIN_SCORE=1 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 
 # Also have a second call check each finding; keep those scoring >= 0.5
 SAMPLES=3 VERIFY=1 MIN_SCORE=0.5 REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
+
+# Local student first; send the PR to BACKEND only when its confidence is low (S19)
+ROUTE_BELOW=-0.754 LOCAL_MODEL=pr-reviewer-distill-bugs BACKEND=openai \
+  REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 ```
 
 Every backend returns the same thing: a list of `Finding`s (`review/findings.py`),
@@ -886,6 +931,18 @@ positives.
   from its calls, so their latency is an estimate.
 - Analyzer triage is measured only with Haiku, which needs it least; the local
   3B models (free text, one hunk at a time) can't take the reports yet.
+- S19's teacher labels come from `qwen2.5:7b`, the same model that scores the
+  students on seeded bugs. Its labels are noisy (2 of 4 wrong in a spot check).
+  `distill-bugs` may partly have learned to write what that classifier calls a
+  bug, so its gain needs a check with a different scorer.
+- The students write free text, like the teacher, not `Finding` JSON. They are
+  1-epoch runs, trained once.
+- The router threshold is tuned and measured on the same 241 seeded cases, so
+  the cost saving is optimistic. It is not yet checked on real PRs.
+- Licences: the 7B teacher is Apache 2.0. The 3B base (and so the students)
+  has the Qwen research licence, which does not allow commercial use. Claude
+  Haiku is only the router's frontier model, never a teacher, because
+  Anthropic's terms do not allow training competing models on its output.
 
 ## Where each model fits
 
@@ -893,8 +950,12 @@ positives.
   seeded bugs, and misses most null checks, race conditions and wrong operators.
 - Local 3B fine-tune (v1.1): same cost; finds fewer seeded bugs (0.40) but
   writes the better comment on two in three real hunks.
+- Local 3B distilled (`distill-bugs`, S19): same cost and speed; finds 0.73 of
+  seeded bugs, close to the untuned 7B teacher (0.75).
 - Claude Haiku: finds nine in ten seeded bugs for under a tenth of a cent per
   hunk, at 4–6 s; the stronger choice when the code may leave the machine.
+- Router (student first, Haiku when unsure): 0.86 recall at 58% less than Haiku
+  alone, sending 40% of PRs out.
 
 The `BACKEND` switch lets you pick per run.
 

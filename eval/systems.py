@@ -134,6 +134,27 @@ SYSTEMS = {
     },
     # Any OpenAI-compatible server: OPENAI_BASE_URL, OPENAI_MODEL, OPENAI_API_KEY.
     "openai": {"backend": "openai", "model": None, "free_text": False},
+    # S19's teacher: the untuned Qwen2.5-Coder-7B (Apache 2.0, so its outputs may
+    # train another model) on Ollama's OpenAI-compatible API, with the bot's JSON
+    # prompt and schema; once, and as haiku-pr-sc-verify's pipeline on the diff only.
+    "qwen7b-pr": {"backend": "ollama-json", "model": "qwen2.5-coder:7b", "free_text": False},
+    "qwen7b-pr-sc-verify": {
+        "backend": "ollama-json",
+        "model": "qwen2.5-coder:7b",
+        "free_text": False,
+        "checked": {"samples": 3, "verify": True},
+    },
+    # S19's local tier on Ollama, whose runs record each review's confidence (mean
+    # token log-probability) for the router sweep (eval/router.py): the untuned 3B
+    # (base-3b again, which predates logprobs) and the two students distilled from
+    # the 7B's free-text comments, as merged Q4_K_M GGUFs (finetune/Modelfile.distill*).
+    "s19-none-3b": {"backend": "local", "model": "qwen2.5-coder:3b", "free_text": True},
+    "s19-distill": {"backend": "local", "model": "pr-reviewer-distill", "free_text": True},
+    "s19-distill-bugs": {
+        "backend": "local",
+        "model": "pr-reviewer-distill-bugs",
+        "free_text": True,
+    },
 }
 
 # S18: the ablation arms (finetune/src/arms.py), each a LoRA adapter on the same Q4
@@ -467,6 +488,9 @@ def make_system_spec(spec: dict):
         if spec.get("per_hunk"):
             return GeminiHunkBackend(_env("GEMINI_API_KEY"), spec["model"])
         return GeminiBackend(_env("GEMINI_API_KEY"), spec["model"])
+    if spec["backend"] == "ollama-json":
+        url = os.environ.get("OLLAMA_URL", OLLAMA_URL).rstrip("/")
+        return OpenAICompatBackend(f"{url}/v1", spec["model"])
     return OpenAICompatBackend(
         _env("OPENAI_BASE_URL"), _env("OPENAI_MODEL"), os.environ.get("OPENAI_API_KEY")
     )
@@ -519,6 +543,8 @@ def system_info(name: str, backend) -> dict:
         info["digest"] = ollama_digest(model)
     else:
         info["temperature"] = None  # the provider's default
+    if info["backend"] == "ollama-json":
+        info["digest"] = ollama_digest(model)
     if info["backend"] == "claude-code":
         info |= {
             "cli": claude_version(),

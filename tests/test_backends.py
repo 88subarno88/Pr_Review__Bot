@@ -15,6 +15,7 @@ from review.backends import (
     clean_comment,
     hunk_finding,
     make_backend,
+    mean_logprob,
 )
 from review.findings import REVIEW_SCHEMA
 from review.http import ProviderError, post_json
@@ -250,6 +251,27 @@ def test_local_reviews_each_hunk_and_drops_empty_replies(respx_mock):
     findings = LocalBackend().review(request).findings
     assert route.call_count == 2
     assert [(f.line_start, f.claim) for f in findings] == [(1, "Off by one in the loop.")]
+
+
+def test_local_confidence_is_the_least_sure_hunks_mean_logprob(respx_mock):
+    patch = "@@ -1,2 +1,2 @@\n-a = 1\n+a = 2\n@@ -10,2 +10,3 @@\n b = 1\n+c = 2\n"
+    lp = [{"logprob": -0.2}, {"logprob": -0.4}]
+    route = respx_mock.post(OLLAMA).mock(
+        side_effect=[
+            httpx.Response(200, json={"response": "Off by one.", "logprobs": lp}),
+            httpx.Response(200, json={"response": "Fine.", "logprobs": [{"logprob": -0.1}]}),
+        ]
+    )
+    request = ReviewRequest("t", "", [ChangedFile("a.py", "modified", patch)])
+    result = LocalBackend().review(request)
+    assert sent_json(route)["logprobs"] is True
+    assert result.confidence == pytest.approx(-0.3)
+
+
+def test_local_confidence_is_none_without_logprobs(respx_mock):
+    respx_mock.post(OLLAMA).respond(json=fixture("ollama_generate.json"))
+    assert LocalBackend().review(REQUEST).confidence is None
+    assert mean_logprob([]) is None and mean_logprob(None) is None
 
 
 def test_local_reports_hunks_over_budget_instead_of_dropping_them(respx_mock):
