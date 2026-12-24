@@ -117,7 +117,7 @@ class AgentBackend:
 
     def review(self, request: ReviewRequest) -> ReviewResult:
         workspace = getattr(request, "workspace", None) or self.workspace
-        base, skipped = build_pr_prompt(request)
+        base, skipped = build_pr_prompt(request, **getattr(self.inner, "prompt_options", {}))
         result = ReviewResult(skipped=skipped)
         if base is None:
             return result

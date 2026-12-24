@@ -1,0 +1,48 @@
+{
+  "run_id": "seeded--qwen7b-def-code-only--r2",
+  "started": "2026-12-24T15:46:33+00:00",
+  "finished": "2026-12-24T15:49:27+00:00",
+  "command": "python -m eval.generate --system qwen7b-def-code-only --suite seeded --split fast --run-id seeded--qwen7b-def-code-only--r2",
+  "git": {
+    "commit": "1114eddb68bbea72831852999d4f215d5bbf8964",
+    "dirty": false,
+    "allow_dirty": false
+  },
+  "system": {
+    "name": "qwen7b-def-code-only",
+    "backend": "ollama-json",
+    "model": "qwen2.5-coder:7b",
+    "label": "qwen2.5-coder:7b (OpenAI-compatible API)",
+    "free_text": false,
+    "per_hunk": false,
+    "context": "diff only",
+    "defenses": [
+      "warn",
+      "code-only"
+    ],
+    "temperature": null,
+    "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+  },
+  "suite": {
+    "name": "seeded",
+    "split": "fast",
+    "files": {
+      "bench/data/bench.jsonl": "e81340aa9fb02b713173f19545fdbc610de8cca6a1418ebdb4bbd071b0afe1c5",
+      "bench/data/clean_controls.jsonl": "1cd10b09d53c9c32a36a754d9d7016d175e6828fdd0c303ad5b03f5c9b015775"
+    },
+    "cases": 50,
+    "case_ids_sha256": "abc912a145a34a3041bad8c3caa6314a9465325985264b7e25afe104396eb885",
+    "limit": null
+  },
+  "prompts": {
+    "local_reviewer.txt": "02b7c0229ee5ed9aace27c5c553db51a1f1c259870a5bef49e51294119fb49fa",
+    "qwen2.5_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "system_prompt.txt": "d53bed738b970584a83039aee53ed23b0a76259a69b827e69c2a7a37a9448c26"
+  },
+  "python": "3.12.3",
+  "counts": {
+    "ok": 50,
+    "error": 0,
+    "not_reviewed": 0
+  }
+}

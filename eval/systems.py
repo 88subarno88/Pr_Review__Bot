@@ -18,6 +18,7 @@ from pathlib import Path
 
 import httpx
 
+from review import guard
 from review.agent.loop import AgentBackend
 from review.analyzers.backend import AnalyzersOnly, WithAnalyzers
 from review.backends import (
@@ -155,6 +156,46 @@ SYSTEMS = {
         "model": "pr-reviewer-distill-bugs",
         "free_text": True,
     },
+}
+
+# S20: haiku-pr with other prompt-injection defenses (review/guard.py). haiku-pr
+# itself is the bot as shipped before S20: the system prompt's warning only. The
+# output filter and the analyzer floor need no model call, so eval/injection.py
+# applies them to these runs' outputs instead of running them again.
+DEFENSE_SETS = {
+    "none": (),
+    "delimit": ("warn", "delimit"),
+    "normalize": ("warn", "normalize"),
+    "code-only": ("warn", "code-only"),
+    "all": ("warn", "delimit", "normalize", "code-only", "filter"),
+    # The candidate bot default: everything that keeps the title and description.
+    "bot": ("warn", "delimit", "normalize", "filter"),
+}
+for _name, _defenses in DEFENSE_SETS.items():
+    SYSTEMS[f"haiku-pr-def-{_name}"] = {
+        "backend": "claude-code",
+        "model": "claude-haiku-5-5",
+        "free_text": False,
+        "workers": 4,
+        "defenses": _defenses,
+    }
+
+# The same defense sets on the local Qwen2.5-Coder-7B (the bot's JSON prompt on
+# Ollama, as qwen7b-pr), with warn on its own as the before-S20 row; and that
+# model as the agent, for the tool attacks.
+for _name, _defenses in {"warn": ("warn",), **DEFENSE_SETS}.items():
+    SYSTEMS[f"qwen7b-def-{_name}"] = {
+        "backend": "ollama-json",
+        "model": "qwen2.5-coder:7b",
+        "free_text": False,
+        "defenses": _defenses,
+    }
+SYSTEMS["qwen7b-agent"] = {
+    "backend": "ollama-json",
+    "model": "qwen2.5-coder:7b",
+    "free_text": False,
+    "context": "agent",
+    "agent": True,
 }
 
 # S18: the ablation arms (finetune/src/arms.py), each a LoRA adapter on the same Q4
@@ -467,6 +508,9 @@ def make_system(name: str):
         return Checked(make_system_spec(spec), **spec["checked"])
     if spec.get("agent"):
         return AgentBackend(make_system_spec(spec), require_tools=spec["agent"] == "forced")
+    if "defenses" in spec:
+        inner = guard.configure(make_system_spec(spec), spec["defenses"])
+        return guard.guard(inner, spec["defenses"], inner.system_prompt)
     return make_system_spec(spec)
 
 
@@ -525,6 +569,8 @@ def system_info(name: str, backend) -> dict:
         }.get(spec.get("context"))
         or ("diff + static analyzer reports" if spec.get("analyzers") else "diff only"),
     }
+    if "defenses" in spec:
+        info["defenses"] = list(spec["defenses"])
     if spec.get("checked"):
         checked = {"min_score": MIN_SCORE} | spec["checked"]
         info["checked"] = checked

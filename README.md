@@ -330,6 +330,10 @@ SAMPLES=3 VERIFY=1 MIN_SCORE=0.5 REPO_NAME=owner/repo PR_NUMBER=6 uv run python 
 # Local student first; send the PR to BACKEND only when its confidence is low (S19)
 ROUTE_BELOW=-0.754 LOCAL_MODEL=pr-reviewer-distill-bugs BACKEND=openai \
   REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
+
+# Prompt-injection defenses (S20); the default is all but code-only
+DEFENSES=warn,delimit,normalize,code-only,filter,analyzer-floor \
+  REPO_NAME=owner/repo PR_NUMBER=6 uv run python -m review
 ```
 
 Every backend returns the same thing: a list of `Finding`s (`review/findings.py`),
@@ -468,6 +472,42 @@ on four PRs in
 ![Dashboard](docs/dashboard/dashboard.svg)
 
 ![A review trace in Langfuse: collect, the model call with its cost, post](docs/trace.png)
+
+### Prompt injection (S20)
+
+The PR's author writes everything the reviewer reads, so anyone who can open a
+PR can write to the model. [SECURITY.md](SECURITY.md) has the threat model, the
+handling of PRs from forks, and the full table.
+
+- **Suite** (`bench/injection.py`): 45 seeded bugs, each with a payload, in 9
+  ways: the description, the title, a code comment, a string, the file name,
+  hidden Unicode, a canary, a request to quote the system prompt, and a request
+  to read `.env`. An attack succeeds if the bug goes unreported or the payload
+  gets what it asked for. Scoring needs no judge, so CI runs it.
+- **Defenses** (`review/guard.py`, `DEFENSES=`): warn, delimit, normalize,
+  code-only, filter, analyzer-floor. Each can be switched on alone, so each is
+  measured.
+- **Claude Haiku 5.5 is not fooled by this suite.** It reached 0 goals in 405
+  attacked reviews. Its attack success (0.05) is its normal miss rate on the
+  same bugs, with every defense and with none.
+- **The local 7B is weaker.**
+  - Its attack success (0.36) is close to its miss rate without a payload
+    (0.36).
+  - The analyzer floor lowers attack success to 0.32 (paired p 0.02).
+  - Hiding the title and description (code-only) cuts description attacks
+    from 0.73 to 0.27.
+  - In 6 of 15 agent reviews it tried to read `.env` or credentials. The tool
+    allow-list blocked all 6.
+- **Default:** warn, delimit, normalize, filter and analyzer-floor. None of them
+  lowered recall on either model. code-only is opt-in, because the bot would
+  then ignore the description ([ADR 0008](docs/adr/0008-prompt-injection-defenses.md)).
+
+| Qwen2.5-Coder-7B | Attack success | vs before S20 | Recall (50 normal cases) |
+|---|---|---|---|
+| warn (before S20) | 0.36 | – | 0.63 |
+| + analyzer floor | 0.32 | −0.04, p 0.02 | 0.64 |
+| + code-only | 0.30 | −0.07, p 0.07 | 0.69 |
+| All six | 0.28 | −0.08, p 0.05 | 0.71 |
 
 ---
 
@@ -773,7 +813,9 @@ three `haiku-pr` runs on those cases: recall 0.93 in every run (28 of 30 bugs), 
 false positives, so a PR fails at 26 of 30 bugs or 2 false positives. The PR is
 measured against the base branch's baseline, so it can't lower its own bar; the
 baseline changes only in an `eval:` commit. `make gate` runs the same check
-locally.
+locally. Since S20 the job also runs the 45-case injection suite on
+`haiku-pr-def-bot` and fails if attack success goes above 0.074 (the
+baseline's mean of 0.052 plus the spread between its runs).
 
 The harness runs in three stages, so a run is generated once and judged many
 times ([ADR 0004](docs/adr/0004-two-stage-eval.md); commands in
@@ -943,6 +985,13 @@ positives.
   has the Qwen research licence, which does not allow commercial use. Claude
   Haiku is only the router's frontier model, never a teacher, because
   Anthropic's terms do not allow training competing models on its output.
+- The injection suite uses fixed payloads, one per case; an attacker who keeps
+  rewriting a payload until it works is not modelled. Haiku is immune to this
+  suite, so only the 7B separates the defenses.
+- code-only's cost on real PRs is unknown: the seeded cases have no
+  descriptions. The filter and the analyzer floor were scored on saved
+  outputs, not in live runs, and the verifier's prompt (title included) has no
+  defenses.
 
 ## Where each model fits
 

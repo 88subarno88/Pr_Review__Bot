@@ -180,15 +180,35 @@ def build_pr_prompt(
     max_tokens: int = MAX_PROMPT_TOKENS,
     max_diff_tokens: int = MAX_DIFF_TOKENS,
     max_base_tokens: int = MAX_BASE_FILE_TOKENS,
+    *,
+    tag: str | None = None,
+    metadata: bool = True,
 ) -> tuple[str | None, list[Skipped]]:
     """The user turn for a whole-PR review, within a token budget.
 
     Diffs come first; pre-change files are added while the budget lasts. Returns
-    (None, skipped) if no diff fits, so the caller can skip the model call.
+    (None, skipped) if no diff fits, so the caller can skip the model call. With
+    `tag` (S20's delimit defense), everything the PR's author wrote goes inside
+    <tag> tags; with metadata=False (code-only), the title and description are left out.
     """
-    header = [f"## PR: {request.title}", ""]
-    if request.body and request.body.strip():
-        header += ["Description:", request.body.strip(), ""]
+
+    def untrusted(text: str) -> str:
+        if tag is None:
+            return text
+        from review.guard import enclose  # review.guard imports this module
+
+        return enclose(text, tag)
+
+    if metadata:
+        header = (
+            ["## PR title", untrusted(request.title), ""]
+            if tag
+            else [f"## PR: {request.title}", ""]
+        )
+        if request.body and request.body.strip():
+            header += ["Description:", untrusted(request.body.strip()), ""]
+    else:
+        header = ["## PR (title and description withheld; review the code only)", ""]
     used = approx_tokens("\n".join(header))
 
     skipped, diffs = [], {}
@@ -226,9 +246,15 @@ def build_pr_prompt(
     for f in request.files:
         if f.path not in diffs:
             continue
-        sections += [f"### {f.path} ({f.status})", f"```diff\n{diffs[f.path]}\n```"]
+        if tag:
+            sections += [
+                f"### File ({f.status})",
+                untrusted(f"path: {f.path}\n```diff\n{diffs[f.path]}\n```"),
+            ]
+        else:
+            sections += [f"### {f.path} ({f.status})", f"```diff\n{diffs[f.path]}\n```"]
         if f.path in bases:
-            sections += ["Full file before the change:", f"```\n{bases[f.path]}\n```"]
+            sections += ["Full file before the change:", untrusted(f"```\n{bases[f.path]}\n```")]
         sections.append("")
     sections += context_section(request.context)
     return "\n".join(sections), skipped

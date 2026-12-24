@@ -64,5 +64,10 @@ def bot_env(monkeypatch):
         "SAMPLES",
         "VERIFY",
         "MIN_SCORE",
+        "DEFENSES",
     ):
         monkeypatch.delenv(key, raising=False)
+    # The default analyzer floor runs the analyzers; no tools or rule downloads here.
+    import review.analyzers.runner as runner
+
+    monkeypatch.setattr(runner, "run_analyzers", lambda units, tools: ({k: [] for k in units}, []))

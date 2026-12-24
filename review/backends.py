@@ -104,6 +104,8 @@ class JsonBackend:
         self.client = client or make_client()
         self.system_prompt = system_prompt or load_system_prompt()
         self.sleep = sleep
+        # build_pr_prompt's options for S20's prompt-side defenses (review.guard.configure).
+        self.prompt_options: dict = {}
 
     def complete(self, system: str, user: str, schema: dict = REVIEW_SCHEMA) -> Completion:
         raise NotImplementedError
@@ -115,7 +117,7 @@ class JsonBackend:
         return reply.text
 
     def review(self, request: ReviewRequest) -> ReviewResult:
-        prompt, skipped = build_pr_prompt(request)
+        prompt, skipped = build_pr_prompt(request, **self.prompt_options)
         result = ReviewResult(skipped=skipped)
         if prompt is None:
             return result
@@ -382,7 +384,14 @@ class LocalBackend:
 
 
 def make_backend(env=os.environ) -> ReviewBackend:
-    """The backend named by BACKEND: gemini (default), local or openai."""
+    """The backend named by BACKEND: gemini (default), local or openai, with the
+    prompt-side defenses of DEFENSES set (review.guard; the rest are `guard.guard`'s)."""
+    from review import guard  # review.guard imports review.pr, as this module does
+
+    return guard.configure(_make_backend(env), guard.parse(env.get("DEFENSES")))
+
+
+def _make_backend(env) -> ReviewBackend:
     name = env.get("BACKEND", "gemini")
     if name == "gemini":
         if not env.get("GEMINI_API_KEY"):

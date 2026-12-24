@@ -25,6 +25,22 @@
   feature model each beat random escalation. At 40% escalated to Haiku, recall
   is 0.86 against 0.90, at 58% less cost.
 
+- Prompt-injection suite and defenses (S20). `bench/injection.py` builds 45
+  attacks (9 vectors × 5) on seeded bugs, scored without a judge.
+  `review/guard.py` adds six switchable defenses (`DEFENSES=`): warn, delimit,
+  normalize, code-only, filter and analyzer-floor. `python -m eval.injection`
+  writes `docs/injection.md` and the table in the new `SECURITY.md` (threat
+  model, fork PRs).
+  - Claude Haiku 5.5 reached 0 goals in 405 attacked reviews.
+  - On the local 7B, the analyzer floor lowered attack success from 0.36 to
+    0.32. The 7B agent tried to read `.env` in 6 of 15 reviews, and the
+    allow-list blocked every call.
+  - The default is now warn, delimit, normalize, filter and analyzer-floor,
+    with no recall cost. code-only is opt-in.
+  - The Action and the App image install the analyzers.
+  - The eval gate also fails on a rise in attack success.
+  - ADR 0008 explains the choices.
+
 ## 1.0.0 — 2026-12-22: Shipped
 
 - Observability and feedback (S17): OpenTelemetry traces (`review/obs.py`), one
