@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-24: Distilled, routed, red-teamed
+
+- Docs for reviewers (S21). The README is now a short summary: the demo,
+  headline numbers with intervals, one architecture diagram, what moved the
+  numbers, and what didn't work. The detail moved into `docs/`:
+  `report.md` (technical report: every experiment, lessons, limitations),
+  `methodology.md` (benchmark, judge check, CI gate), `training.md` (data,
+  training, distillation, serving) and `bot.md` (the bot and the App).
+  `make reproduce` now checks `eval/results.md`, which holds every table.
 
 - Fine-tuning ablations (S18): ten one-factor arms (`finetune/src/arms.py`)
   trained in one Kaggle run (`finetune/S18_kaggle.ipynb`, `run_arms.py`), each

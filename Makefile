@@ -58,10 +58,10 @@ baseline:
 
 ## Rebuild the results tables and the gate baseline from the committed runs and check they match.
 reproduce:
-	$(RUN) python -m eval.compare --baseline base-3b --readme
+	$(RUN) python -m eval.compare --baseline base-3b
 	$(RUN) python -m eval.gate baseline
 	$(RUN) python -m eval.sweep curve
-	git diff --exit-code -- README.md eval/results.md eval/gate/baseline.json eval/curve.json eval/curve.md eval/curve.svg && echo "results reproduced"
+	git diff --exit-code -- eval/results.md eval/gate/baseline.json eval/curve.json eval/curve.md eval/curve.svg && echo "results reproduced"
 
 ## The CI eval gate, locally (S10): haiku-pr on the 50 fast seeded cases, about two
 ## minutes on your Claude plan. Needs `claude` signed in and a clean tree.

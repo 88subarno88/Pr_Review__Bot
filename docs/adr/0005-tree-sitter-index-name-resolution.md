@@ -68,4 +68,4 @@ on a CPU runner, in seconds.
 - The bot needs a checkout of the PR head (`REPO_PATH`); the GitHub Action
   already has one.
 - On the benchmark, retrieval is measured against today's full-file context on
-  the same cases (the S12 rows in the README).
+  the same cases (the S12 rows in docs/report.md).
