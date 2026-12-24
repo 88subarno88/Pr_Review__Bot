@@ -180,6 +180,24 @@ for _name, _defenses in DEFENSE_SETS.items():
         "defenses": _defenses,
     }
 
+# The same defense sets on the local Qwen2.5-Coder-7B (the bot's JSON prompt on
+# Ollama, as qwen7b-pr), with warn on its own as the before-S20 row; and that
+# model as the agent, for the tool attacks.
+for _name, _defenses in {"warn": ("warn",), **DEFENSE_SETS}.items():
+    SYSTEMS[f"qwen7b-def-{_name}"] = {
+        "backend": "ollama-json",
+        "model": "qwen2.5-coder:7b",
+        "free_text": False,
+        "defenses": _defenses,
+    }
+SYSTEMS["qwen7b-agent"] = {
+    "backend": "ollama-json",
+    "model": "qwen2.5-coder:7b",
+    "free_text": False,
+    "context": "agent",
+    "agent": True,
+}
+
 # S18: the ablation arms (finetune/src/arms.py), each a LoRA adapter on the same Q4
 # base GGUF that Ollama serves, run by llama.cpp's llama-server (Ollama no longer
 # loads adapters). `s18-none-<size>` is the base model on that server, no adapter.
