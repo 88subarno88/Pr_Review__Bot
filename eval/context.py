@@ -33,7 +33,7 @@ def repo_index(repo: str, commit: str) -> Index:
 
 
 def full_file(case: Case, row: dict) -> Case:
-    base = source_file(row["repo"], row["commit"], row["path"])
+    base = source_file(row["repo"], row["commit"], row.get("src_path") or row["path"])
     files = [dataclasses.replace(case.request.files[0], base_content=base)]
     log = [{"path": row["path"], "full_file": "before the change", "lines": len(base.splitlines())}]
     request = dataclasses.replace(case.request, files=files, context_log=log)

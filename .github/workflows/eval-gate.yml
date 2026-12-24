@@ -3,6 +3,8 @@ name: Eval gate
 # The bot's prompt on 50 fixed seeded cases (eval/gate), when a PR changes what
 # the reviewer sees or how it's scored. Fails on a recall drop or a rise in false
 # positives beyond the baseline's run-to-run spread; posts the numbers on the PR.
+# Since S20 also runs the bot's defenses on the 45 prompt-injection cases, and
+# fails if more attacks succeed than the baseline's spread allows.
 on:
   pull_request:
     paths:
@@ -24,7 +26,7 @@ jobs:
     # Secrets aren't given to PRs from forks.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -56,6 +58,8 @@ jobs:
           fi
           uv run --frozen python -m eval.generate --system haiku-pr --suite seeded \
             --split fast --run-id gate --runs-dir "$RUNS"
+          uv run --frozen python -m eval.generate --system haiku-pr-def-bot \
+            --suite injection --run-id gate-injection --runs-dir "$RUNS"
       - name: Score them
         run: uv run --frozen python -m eval.judge --runs-dir "$RUNS" seeded --run gate
       - name: Compare with the baseline
@@ -63,6 +67,7 @@ jobs:
         run: |
           set +e
           uv run --frozen python -m eval.gate --runs-dir "$RUNS" check --run gate \
+            --injection-run gate-injection \
             --baseline "$RUNNER_TEMP/baseline.json" --report "$RUNNER_TEMP/gate.md"
           echo "status=$?" >> "$GITHUB_OUTPUT"
       - name: Post the result on the PR
@@ -84,7 +89,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: eval-gate-run
-          path: ${{ env.RUNS }}/gate
+          path: |
+            ${{ env.RUNS }}/gate
+            ${{ env.RUNS }}/gate-injection
           if-no-files-found: ignore
       - name: Fail on a regression
         if: steps.gate.outputs.status != '0'

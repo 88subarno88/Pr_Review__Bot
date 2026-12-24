@@ -21,7 +21,7 @@ from pathlib import Path
 
 from github import Github, GithubException
 
-from review import inline, obs
+from review import guard, inline, obs
 from review.analyzers.backend import WithAnalyzers
 from review.backends import JsonBackend, make_backend
 from review.pr import ChangedFile, ReviewRequest
@@ -105,6 +105,10 @@ def main():
             os.environ.get("OLLAMA_URL", OLLAMA_URL), os.environ.get("LOCAL_MODEL", LOCAL_MODEL)
         )
         backend = Router(local, backend, float(os.environ["ROUTE_BELOW"]))
+    # S20: request- and output-side defenses around everything above (review/guard.py).
+    backend = guard.guard(
+        backend, guard.parse(os.environ.get("DEFENSES")), getattr(json_backend, "system_prompt", "")
+    )
 
     gh = Github(os.environ["GITHUB_TOKEN"])
     repo = gh.get_repo(os.environ["REPO_NAME"])

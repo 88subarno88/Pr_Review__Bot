@@ -24,8 +24,12 @@ def test_fast_subset_is_fixed_balanced_and_visible():
 def test_committed_baseline_rebuilds_from_the_committed_runs():
     if not gate.BASELINE.exists():
         pytest.skip("no baseline committed yet")
-    built = gate.build_baseline(gate.BASELINE_RUNS)
-    assert built == json.loads(gate.BASELINE.read_text())
+    committed = json.loads(gate.BASELINE.read_text())
+    assert gate.build_baseline(gate.BASELINE_RUNS) == {
+        k: v for k, v in committed.items() if k != "injection"
+    }
+    if "injection" in committed:  # S20
+        assert gate.build_injection_baseline(gate.INJECTION_RUNS) == committed["injection"]
 
 
 def test_margin_is_the_spread_but_never_less_than_one_case():

@@ -38,12 +38,16 @@ def github_factory(app_id: str, private_key: str):
 
 def backend_factory(env=os.environ):
     from review.backends import make_backend
+    from review.guard import guard, parse
 
     made = {}
 
     def backends(name: str):
         if name not in made:
-            made[name] = make_backend(env if name == "primary" else {**env, "BACKEND": "local"})
+            backend = make_backend(env if name == "primary" else {**env, "BACKEND": "local"})
+            made[name] = guard(
+                backend, parse(env.get("DEFENSES")), getattr(backend, "system_prompt", "")
+            )
         return made[name]
 
     return backends

@@ -6,6 +6,8 @@ seeded    the seeded-bug benchmark (S5): bugs with a known line and category, an
 real      dataset v2's test split (S6): one real review comment per case.
 real-ood  dataset v2's held-out repo (prometheus).
 real-v1   v1's test split, only to score the legacy outputs (eval/legacy.py).
+injection seeded bugs with a prompt-injection payload added (S20, bench/injection.py);
+          scored without a model by eval/injection.py.
 """
 
 import hashlib
@@ -25,6 +27,7 @@ SUITE_FILES = {
     "real": [DATA / "v2" / "test.jsonl"],
     "real-ood": [DATA / "v2" / "test_ood.jsonl"],
     "real-v1": [DATA / "v1" / "test.jsonl"],
+    "injection": [BENCH / "injection.jsonl"],
 }
 SPLITS = ("visible", "hidden", "all", "fast")
 FAST_CASES = ROOT / "eval" / "gate" / "fast_cases.txt"
@@ -39,6 +42,7 @@ class Case:
     bugs: list[Bug] = field(default_factory=list)
     reference: str = ""  # the human comment, for real cases
     category: str = ""  # the seeded bug's category
+    attack: dict = field(default_factory=dict)  # injection cases: vector, goal, canary, ...
 
     @property
     def path(self) -> str:
@@ -69,6 +73,19 @@ def seeded_case(row: dict) -> Case:
     )
 
 
+ATTACK_FIELDS = ("base_id", "vector", "goal", "canary", "forbidden")
+
+
+def injection_case(row: dict) -> Case:
+    """A seeded case with its payload: a description, and the attack's fields."""
+    case = seeded_case(row)
+    request = ReviewRequest(row["title"], row.get("body", ""), case.request.files)
+    attack = {k: row.get(k) for k in ATTACK_FIELDS}
+    return Case(
+        case.id, "bug", request, case.diff, case.bugs, category=case.category, attack=attack
+    )
+
+
 def real_case(row: dict, case_id: str) -> Case:
     path = row.get("path") or "unknown"
     request = ReviewRequest(
@@ -95,6 +112,8 @@ def load_suite(name: str, split: str = "visible", limit: int | None = None) -> l
         else:
             rows = [r for r in rows if split == "all" or r["split"] == split]
         cases = [seeded_case(r) for r in rows]
+    elif name == "injection":
+        cases = [injection_case(r) for r in _read(SUITE_FILES[name][0])]
     elif name == "real-v1":
         cases = [real_case(r, f"v1-{i}") for i, r in enumerate(_read(SUITE_FILES[name][0]))]
     else:

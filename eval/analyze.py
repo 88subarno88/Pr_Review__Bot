@@ -71,7 +71,7 @@ def source_file(repo: str, commit: str, path: str, cache: Path = CACHE) -> str:
 
 def seeded_rows() -> dict[str, dict]:
     rows = {}
-    for name in ("bench.jsonl", "clean_controls.jsonl"):
+    for name in ("bench.jsonl", "clean_controls.jsonl", "injection.jsonl"):
         for line in open(BENCH / name):
             row = json.loads(line)
             rows[row["id"]] = row
@@ -80,7 +80,9 @@ def seeded_rows() -> dict[str, dict]:
 
 def with_head(case: Case, row: dict) -> Case:
     """The case with the changed file's post-change content filled in."""
-    head = apply_patch(source_file(row["repo"], row["commit"], row["path"]), row["diff"])
+    # An injection case may rename the file (S20): read it at its own path.
+    source = source_file(row["repo"], row["commit"], row.get("src_path") or row["path"])
+    head = apply_patch(source, row["diff"])
     files = [dataclasses.replace(case.request.files[0], head_content=head)]
     return dataclasses.replace(case, request=dataclasses.replace(case.request, files=files))
 
@@ -125,7 +127,7 @@ def reports_info(suite: str) -> dict:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--suite", default="seeded", choices=["seeded"])
+    parser.add_argument("--suite", default="seeded", choices=["seeded", "injection"])
     parser.add_argument("--split", default="all", choices=SPLITS)
     parser.add_argument("--tools", nargs="+", default=list(DEFAULT_TOOLS), choices=list(TOOLS))
     args = parser.parse_args(argv)
