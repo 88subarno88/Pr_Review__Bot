@@ -12,6 +12,19 @@
   actionable-only data is the one change that helps; Q8_0 is no better than
   Q4_K_M.
 
+- Distillation and router (S19). The untuned Qwen2.5-Coder-7B reviews the v2
+  train and val hunks, and `qwen2.5:7b` labels each comment with a bug type
+  (`finetune/data/distill.py`, data in `finetune/data/distill/`). Two 3B
+  students train in one Kaggle run (`finetune/S19_kaggle.ipynb`), and each is
+  uploaded as an adapter and a Q4_K_M GGUF. `distill-bugs`, trained on bug
+  comments only, reaches seeded recall 0.73 (untuned 3B 0.67, teacher 0.75).
+  The local backend now records the mean token log-probability as the review's
+  confidence. `review/router.py` (`ROUTE_BELOW`) sends a PR to the frontier
+  backend only when that confidence is low. `python -m eval.router` writes
+  `docs/router.md` and `docs/router.svg`: logprob, rerun agreement and a diff
+  feature model each beat random escalation. At 40% escalated to Haiku, recall
+  is 0.86 against 0.90, at 58% less cost.
+
 ## 1.0.0 — 2026-12-22: Shipped
 
 - Observability and feedback (S17): OpenTelemetry traces (`review/obs.py`), one

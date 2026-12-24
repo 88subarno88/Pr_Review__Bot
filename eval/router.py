@@ -295,11 +295,17 @@ def report(data: dict, curves: dict[str, list[dict]], teacher: list[m.Arrays] | 
         rows.append([signal, *cells])
     lines += table(header, rows) + [""]
 
-    best = max(
-        (s for s in curves if s != "random"),
-        key=lambda s: np.mean([p["recall"][0] for p in curves[s]]),
-        default="random",
-    )
+    # The bot can only route on logprob (one call, no reruns), so that sets the
+    # operating point when recorded; otherwise the signal with the best mean recall.
+    if "logprob" in curves:
+        best, why = "logprob", "the one the bot uses: a single call, no reruns"
+    else:
+        best = max(
+            (s for s in curves if s != "random"),
+            key=lambda s: np.mean([p["recall"][0] for p in curves[s]]),
+            default="random",
+        )
+        why = "highest mean recall over the sweep"
     op = operating_point(curves[best])
     top = curves[best][-1]
     diff = m.paired_bootstrap(op["mixed"], top["mixed"], m.recall, strata)
@@ -307,13 +313,28 @@ def report(data: dict, curves: dict[str, list[dict]], teacher: list[m.Arrays] | 
     lines += [
         "## Operating point",
         "",
-        f"With the best signal (**{best}**, highest mean recall over the sweep), the cheapest "
+        f"With the **{best}** signal ({why}), the cheapest "
         f"share whose recall interval overlaps all-{frontier}'s is **{op['share']:.0%} "
         f"escalated**: recall {fmt_ci(*op['recall'])} against {fmt_ci(*top['recall'])}, at "
         f"${op['cost']:.4f} per PR, {saving:.0%} less than all-{frontier}. Paired on the same "
         f"cases, the recall difference is {fmt_ci(diff['diff'], diff['low'], diff['high'])}, "
         f"p {fmt_p(diff['p'])}.",
     ]
+    if diff["high"] < 0:
+        # Overlapping intervals can still hide a real paired loss: also give the
+        # cheapest share whose paired interval includes no loss.
+        for p in curves[best]:
+            d = m.paired_bootstrap(p["mixed"], top["mixed"], m.recall, strata)
+            if d["high"] >= 0:
+                break
+        lines.append(
+            f"That is a real loss on the paired test. The cheapest share with no significant "
+            f"paired loss is **{p['share']:.0%} escalated**: recall {fmt_ci(*p['recall'])}, "
+            f"difference {fmt_ci(d['diff'], d['low'], d['high'])}, p {fmt_p(d['p'])}, at "
+            f"${p['cost']:.4f} per PR, {1 - p['cost'] / all_frontier:.0%} less than "
+            f"all-{frontier}."
+        )
+        op = p
     if best == "logprob":
         conf = data["signals"]["logprob"][0]
         lines.append(

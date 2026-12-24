@@ -1,0 +1,50 @@
+{
+  "run_id": "seeded--s19-distill--r3",
+  "started": "2026-12-24T11:10:27+00:00",
+  "finished": "2026-12-24T11:11:53+00:00",
+  "command": "python -m eval.generate --system s19-distill --suite seeded --run-id seeded--s19-distill--r3",
+  "git": {
+    "commit": "84a6958979128c78d14a30b2c5119d1f5fb28de3",
+    "dirty": false,
+    "allow_dirty": false
+  },
+  "system": {
+    "name": "s19-distill",
+    "backend": "local",
+    "model": "pr-reviewer-distill",
+    "label": "the fine-tuned local model (pr-reviewer-distill, Ollama)",
+    "free_text": true,
+    "per_hunk": true,
+    "context": "diff only",
+    "options": {
+      "temperature": 0.2,
+      "num_predict": 100,
+      "repeat_penalty": 1.2
+    },
+    "temperature": 0.2,
+    "shots": 0,
+    "digest": "1168f86e7a447989560c4ace04af07ae207e1c0392c0eec1eb52a78b409275d0"
+  },
+  "suite": {
+    "name": "seeded",
+    "split": "visible",
+    "files": {
+      "bench/data/bench.jsonl": "e81340aa9fb02b713173f19545fdbc610de8cca6a1418ebdb4bbd071b0afe1c5",
+      "bench/data/clean_controls.jsonl": "1cd10b09d53c9c32a36a754d9d7016d175e6828fdd0c303ad5b03f5c9b015775"
+    },
+    "cases": 241,
+    "case_ids_sha256": "c32adada8c2e84d3d37483e7f1b1dcf9691c14ac43348ee5f4bfed2fc2cf5aaa",
+    "limit": null
+  },
+  "prompts": {
+    "local_reviewer.txt": "02b7c0229ee5ed9aace27c5c553db51a1f1c259870a5bef49e51294119fb49fa",
+    "qwen2.5_chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "system_prompt.txt": "d53bed738b970584a83039aee53ed23b0a76259a69b827e69c2a7a37a9448c26"
+  },
+  "python": "3.12.3",
+  "counts": {
+    "ok": 241,
+    "error": 0,
+    "not_reviewed": 0
+  }
+}
