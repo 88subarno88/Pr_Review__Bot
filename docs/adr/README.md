@@ -13,3 +13,4 @@ the choice.
 | [0005](0005-tree-sitter-index-name-resolution.md) | A tree-sitter index, and symbols resolved by name | Accepted |
 | [0006](0006-own-agent-loop.md) | Our own agent loop, with tool calls in the JSON reply | Accepted |
 | [0007](0007-postgres-job-queue.md) | A Postgres jobs table as the App's queue | Accepted |
+| [0008](0008-prompt-injection-defenses.md) | Prompt-injection defenses, chosen by measurement | Accepted |
