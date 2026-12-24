@@ -137,10 +137,31 @@ def test_configure_leaves_non_json_backends_alone():
 
 def test_make_backend_reads_defenses(monkeypatch):
     env = {"BACKEND": "openai", "OPENAI_BASE_URL": "http://x", "OPENAI_MODEL": "m"}
-    shipped = make_backend(env)
-    assert shipped.system_prompt == load_system_prompt() and shipped.prompt_options == {
-        "tag": None,
-        "metadata": True,
-    }
+    shipped = make_backend(env)  # the default delimits
+    tag = shipped.prompt_options["tag"]
+    assert tag and shipped.prompt_options["metadata"] is True
+    assert shipped.system_prompt.startswith(load_system_prompt()) and f"<{tag}>" in (
+        shipped.system_prompt
+    )
+    before = make_backend(env | {"DEFENSES": "warn"})  # the bot before S20
+    assert before.system_prompt == load_system_prompt()
+    assert before.prompt_options == {"tag": None, "metadata": True}
     none = make_backend(env | {"DEFENSES": "none"})
     assert guard.WARNING not in none.system_prompt
+
+
+def test_analyzer_floor_runs_analyzers_without_changing_the_prompt():
+    from review.analyzers import Report
+
+    severe = Report("semgrep", "r1", "x.py", 1, 1, "SQL built from input", "error", "sql_injection")
+    calls = []
+
+    def run(units, tools):
+        calls.append(tools)
+        return {"pr": [severe]}, []
+
+    inner = Fake('{"summary": "Fine.", "findings": []}')
+    backend = guard.Guarded(inner, ("warn", "analyzer-floor"), run=run)
+    result = backend.review(request())
+    assert calls and "static analyzer" not in inner.seen[0][1].lower()
+    assert [(f.line_start, f.category) for f in result.findings] == [(1, "sql_injection")]

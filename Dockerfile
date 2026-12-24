@@ -10,13 +10,13 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv \
 WORKDIR /srv
 # Dependencies first, so a code change doesn't reinstall them.
 COPY pyproject.toml uv.lock README.md LICENSE ./
-RUN uv sync --frozen --no-dev --group app --no-install-project
+RUN uv sync --frozen --no-dev --group app --group analyzers --no-install-project
 
 COPY review review
 COPY app app
 COPY prompts prompts
 COPY eval/prices.json eval/prices.json
-RUN uv sync --frozen --no-dev --group app
+RUN uv sync --frozen --no-dev --group app --group analyzers
 
 RUN useradd --system --uid 10001 app
 USER app

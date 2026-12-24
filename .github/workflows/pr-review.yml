@@ -20,11 +20,11 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install the bot from the lock file
-        run: uv sync --frozen --no-dev
+        run: uv sync --frozen --no-dev --group analyzers
       - name: Run the review bot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO_NAME: ${{ github.repository }}
-        run: uv run --frozen --no-dev python -m review
+        run: uv run --frozen --no-dev --group analyzers python -m review
